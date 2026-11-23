@@ -1,5 +1,5 @@
 # Data (downloaded separately, see README)
-data/
+/data/
 
 # Virtual environment
 .venv/

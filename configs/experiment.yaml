@@ -5,6 +5,12 @@
 master_seed: 20261115
 
 # Data: StatsBomb Open Data, season 2015/16 for the leagues.
+# github.com/statsbomb/open-data now redirects to github.com/hudl/open-data. All files are
+# read from one fixed commit, so a later change of the repository cannot change the data.
+data_source:
+  repository: hudl/open-data
+  commit: 4b73468fc5b0f1950f9f66fada70ad3a4f9327cb
+
 competitions:
   core:
     - {name: Premier League, competition_id: 2, season_id: 27, matches: 380}

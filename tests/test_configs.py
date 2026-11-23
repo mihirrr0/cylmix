@@ -1,6 +1,7 @@
 """The config files parse and hold the fixed values of the experimental design."""
 
 import math
+import re
 from pathlib import Path
 
 import pytest
@@ -71,6 +72,14 @@ def test_experiment_seed_zones_bootstrap():
     assert config["zone_grid"] == [16, 12]
     assert math.prod(config["zone_grid"]) == 192
     assert config["bootstrap"] == {"n_resamples": 5000, "interval_level": 0.95}
+
+
+def test_experiment_data_source_is_pinned_to_one_commit():
+    source = load("experiment.yaml")["data_source"]
+    assert set(source) == {"repository", "commit"}
+    assert source["repository"] == "hudl/open-data"
+    # A full commit SHA, not a branch name: the data cannot change under the project.
+    assert re.fullmatch(r"[0-9a-f]{40}", source["commit"])
 
 
 def test_experiment_pitch_and_filter():
