@@ -23,7 +23,7 @@ data repository). Its obligations for this project:
 | Raw files | 1,621 (6 match lists, 1,615 event files) |
 | Master seed | 20261115 |
 | Config | `configs/experiment.yaml`, SHA-256 `f7043089545b5d734c78c4e01fb9f91bb42bc25af9222592cf8ad184320bdc0c` |
-| Code version | `6e7159ffd7d345cdcb51f16c7fbb9033463fe728 plus uncommitted changes` |
+| Code version | `3ad37572e8aac346667c574979cf769e97f6c05a` |
 | `passes.parquet` SHA-256 | `46e07f4211d8b176a51dfafa6f459e797ce0b38ee8f18e7aece508a16d1d974e` |
 | `actions.parquet` SHA-256 | `be3b1ebc49e94014540cbca9c4c0b392f1b249938176cd0d25e4b12b471829f6` |
 | Split mapping SHA-256 | `5e896e152fea5b35cde206a5baf8919aa09d3192c1d6c95a15aadbf26d08207d` |
