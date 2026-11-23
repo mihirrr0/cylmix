@@ -44,3 +44,8 @@ Data source: StatsBomb. This project uses
 The data is not included in this repository. Its use is subject to the StatsBomb Public
 Data User Agreement (`LICENSE.pdf` in the data repository), which does not allow
 redistribution or commercial use of the data.
+
+## License
+
+The code in this repository is released under the MIT License (see `LICENSE`). The
+license covers the code only. It does not cover the StatsBomb data.
