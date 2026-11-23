@@ -53,11 +53,13 @@ def test_numerics_initialization():
     assert init == {
         "subsample_size": 100_000,
         "kmeanspp_lambda": 1,
+        "resultant_floor": 1e-6,
         "max_lloyd_steps": 10,
         "n_short_runs": 10,
         "short_run_iterations": 20,
         "n_full_runs": 3,
     }
+    assert isinstance(init["resultant_floor"], float)
 
 
 def test_numerics_gmm4_and_compute():

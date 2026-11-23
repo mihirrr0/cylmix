@@ -15,7 +15,8 @@ em:
   kappa_max: 1.0e+3
   # Smallest effective size of a component (sum of responsibilities, in passes).
   min_effective_size: 200
-  # Largest number of component re-initializations in one fit.
+  # Largest number of component re-initializations in one EM run (the short run, the
+  # full run and each stage of the two-stage hierarchical fit count separately).
   max_reinitializations: 100
 
 # Stable start: seeding on a subsample, short runs, then full runs of the best seeds.
@@ -25,6 +26,8 @@ initialization:
   # k-means++ seeding with the cylindrical distance. lambda sets the relative
   # contribution of the direction term.
   kmeanspp_lambda: 1
+  # Floor of 1 - R^2 in the direction term of the distance (R: mean resultant length).
+  resultant_floor: 1.0e-6
   max_lloyd_steps: 10
   # Short-run multi-start on the subsample.
   n_short_runs: 10

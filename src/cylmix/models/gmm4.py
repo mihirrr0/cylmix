@@ -1,0 +1,501 @@
+"""GMM4: a Gaussian mixture on the start and end point of a pass.
+
+The reference model without circular geometry. With r = exp(ell) and the end point
+e = s + r u(theta), the model is a full-covariance Gaussian mixture p4 on
+y = (s_x, s_y, e_x, e_y), fitted with scikit-learn.
+
+All families are compared in one measure, Lebesgue measure on z = (s, ell) times arc length
+on theta. The map (ell, theta) -> e has the Jacobian de = r^2 d ell d theta, so
+
+    p(z, theta) = p4(s, e) r^2,    log p(z, theta) = log p4(s, e) + 2 ell.
+"""
+
+import json
+import operator
+import warnings
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, ClassVar, Self
+
+import numpy as np
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.mixture import GaussianMixture
+
+from cylmix.config import load_config
+from cylmix.distributions import gaussian_logpdf, log_weight_override
+from cylmix.em import (
+    CONVERGED,
+    MAX_ITERATIONS,
+    NUMERICAL_FAILURE,
+    EMControls,
+    FitReport,
+    NumericalFailure,
+    check_finite_data,
+    chunk_bounds,
+)
+from cylmix.params import DIM_GMM4, DIM_LINEAR, n_params
+from cylmix.seeds import stream
+
+GMM4_STREAM = "gmm4-start"
+# Start rules of scikit-learn that ``fit_gmm4`` accepts.
+_INIT_RULES: tuple[str, ...] = ("kmeans", "k-means++", "random", "random_from_data")
+# Number of leading entries of y that form the start position s.
+_DIM_S = 2
+
+
+def start_end_points(z: np.ndarray, theta: np.ndarray) -> np.ndarray:
+    """y = (s_x, s_y, e_x, e_y) with e = s + exp(ell) u(theta), shape (N, 4)."""
+    z = np.asarray(z, dtype=float)
+    theta = np.asarray(theta, dtype=float)
+    if z.ndim != 2 or z.shape[1] != DIM_LINEAR or theta.shape != (z.shape[0],):
+        raise ValueError(f"expected z (N, 3) and theta (N,), got {z.shape} and {theta.shape}")
+    r = np.exp(z[:, 2])
+    y = np.empty((z.shape[0], DIM_GMM4))
+    y[:, :2] = z[:, :2]
+    y[:, 2] = z[:, 0] + r * np.cos(theta)
+    y[:, 3] = z[:, 1] + r * np.sin(theta)
+    return y
+
+
+def pass_coordinates(y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Inverse of ``start_end_points``: z = (s, log |e - s|) and theta = direction of e - s."""
+    y = np.asarray(y, dtype=float)
+    dx, dy = y[:, 2] - y[:, 0], y[:, 3] - y[:, 1]
+    z = np.column_stack([y[:, 0], y[:, 1], np.log(np.hypot(dx, dy))])
+    return z, np.arctan2(dy, dx)
+
+
+def _logsumexp(a: np.ndarray, axis: int) -> np.ndarray:
+    """log sum exp(a) along ``axis``. A slice of -inf gives -inf."""
+    top = a.max(axis=axis, keepdims=True)
+    top = np.where(np.isfinite(top), top, 0.0)
+    with np.errstate(divide="ignore"):
+        return np.log(np.exp(a - top).sum(axis=axis)) + np.squeeze(top, axis=axis)
+
+
+class GMM4:
+    """Mixture sum_j pi_j N4(y; m_j, C_j) on y = (s, e), with densities in the common measure.
+
+    Shapes: ``weights`` (K,), ``means`` (K, 4), ``cov`` (K, 4, 4). The class holds plain
+    arrays only and computes all densities itself.
+    """
+
+    family: ClassVar[str] = "GMM4"
+
+    def __init__(self, weights: np.ndarray, means: np.ndarray, cov: np.ndarray) -> None:
+        self.weights = np.array(weights, dtype=float)
+        self.means = np.array(means, dtype=float)
+        self.cov = np.array(cov, dtype=float)
+        k = self.weights.shape[0] if self.weights.ndim == 1 else 0
+        expected = {"weights": (k,), "means": (k, DIM_GMM4), "cov": (k, DIM_GMM4, DIM_GMM4)}
+        for name, shape in expected.items():
+            value = getattr(self, name)
+            if value.shape != shape:
+                raise ValueError(f"{name} has shape {value.shape}, expected {shape}")
+            if not np.all(np.isfinite(value)):
+                raise ValueError(f"{name} is not finite")
+            value.setflags(write=False)
+        if k < 1 or np.any(self.weights < 0.0) or abs(self.weights.sum() - 1.0) > 1e-9:
+            raise ValueError("weights must be non-negative and sum to 1")
+        self._chol = np.linalg.cholesky(self.cov)
+        with np.errstate(divide="ignore"):
+            self._log_weights = np.log(self.weights)
+
+    @property
+    def K(self) -> int:
+        """Number of components."""
+        return self.weights.shape[0]
+
+    @property
+    def n_params(self) -> int:
+        """Free parameters q = (K - 1) + 14 K."""
+        return n_params(self.family, self.K)
+
+    # ----- log-densities -------------------------------------------------------------
+
+    def _log_weight_override(self, weights: np.ndarray | None, n: int) -> np.ndarray:
+        """log of the weights used in place of pi: None, a vector (K,) or a matrix (N, K).
+
+        An override must be finite, non-negative and sum to 1 along the last axis within
+        1e-8, else ``ValueError``.
+        """
+        if weights is None:
+            return self._log_weights
+        return log_weight_override(weights, self.K, n)
+
+    def component_log_prob(self, z: np.ndarray, theta: np.ndarray) -> np.ndarray:
+        """log p_j(z, theta) = log N4((s, e); m_j, C_j) + 2 ell, shape (N, K).
+
+        The mixture weight is not included. For a huge ell the end point exp(ell) u(theta)
+        overflows. Such a point is absurdly far from every component: its log-density is
+        below the most negative double, and the result is -inf, as for the other
+        families. A row with a NaN or an infinite input gives NaN.
+        """
+        z = np.asarray(z, dtype=float)
+        theta = np.asarray(theta, dtype=float)
+        # The overflow of a far point is expected here and handled below.
+        with np.errstate(over="ignore", invalid="ignore"):
+            y = start_end_points(z, theta)
+            out = np.empty((y.shape[0], self.K))
+            # Blocks of rows: the whitened residuals of all components need 4 K values per row.
+            for a, b in chunk_bounds(y.shape[0]):
+                out[a:b] = gaussian_logpdf(y[a:b], self.means, self.cov)
+            out += 2.0 * z[:, 2, None]
+        # With finite inputs a NaN can only come from an overflow (inf - inf or inf * 0).
+        finite_input = np.isfinite(z).all(axis=1) & np.isfinite(theta)
+        out[np.isnan(out) & finite_input[:, None]] = -np.inf
+        return out
+
+    def _mix(self, log_components: np.ndarray, weights: np.ndarray | None) -> np.ndarray:
+        log_components += self._log_weight_override(weights, log_components.shape[0])
+        return _logsumexp(log_components, axis=1)
+
+    def log_prob(
+        self, z: np.ndarray, theta: np.ndarray, weights: np.ndarray | None = None
+    ) -> np.ndarray:
+        """log p(z, theta) = log sum_j w_j p_j(z, theta), shape (N,).
+
+        ``weights`` replaces pi: a vector (K,) or one row per observation (N, K). It must
+        be finite, non-negative and sum to 1 along the last axis within 1e-8.
+        """
+        return self._mix(self.component_log_prob(z, theta), weights)
+
+    def responsibilities(
+        self, z: np.ndarray, theta: np.ndarray, weights: np.ndarray | None = None
+    ) -> np.ndarray:
+        """r_nj = w_j p_j(z_n, theta_n) / sum_i w_i p_i(z_n, theta_n), shape (N, K)."""
+        out = self.component_log_prob(z, theta)
+        out += self._log_weight_override(weights, out.shape[0])
+        out -= _logsumexp(out, axis=1)[:, None]
+        return np.exp(out, out=out)
+
+    def component_log_prob_s(self, s: np.ndarray) -> np.ndarray:
+        """log p_j(s) = log N(s; m_j,s, C_j,ss), shape (N, K).
+
+        The start position is the first block of y, so its marginal in each component is
+        the Gaussian with the s block of the mean and of the covariance.
+        """
+        s = np.asarray(s, dtype=float)
+        if s.ndim != 2 or s.shape[1] != _DIM_S:
+            raise ValueError(f"expected s (N, 2), got {s.shape}")
+        out = np.empty((s.shape[0], self.K))
+        for a, b in chunk_bounds(s.shape[0]):
+            out[a:b] = gaussian_logpdf(
+                s[a:b], self.means[:, :_DIM_S], self.cov[:, :_DIM_S, :_DIM_S]
+            )
+        return out
+
+    def log_prob_s(self, s: np.ndarray, weights: np.ndarray | None = None) -> np.ndarray:
+        """log p(s) = log sum_j w_j N(s; m_j,s, C_j,ss), shape (N,)."""
+        return self._mix(self.component_log_prob_s(s), weights)
+
+    def component_log_prob_s_theta(self, s: np.ndarray, theta: np.ndarray) -> np.ndarray:
+        """Not available: p_j(s, theta) of a Gaussian on (s, e) has no closed form."""
+        raise NotImplementedError(
+            "GMM4 has no closed form for p(s, theta): the integral over the pass length of a "
+            "Gaussian on the end point is not elementary. Use log_prob (joint) and log_prob_s "
+            "(start); the forecast score is their difference."
+        )
+
+    def log_prob_s_theta(
+        self, s: np.ndarray, theta: np.ndarray, weights: np.ndarray | None = None
+    ) -> np.ndarray:
+        """Not available, see ``component_log_prob_s_theta``."""
+        return self.component_log_prob_s_theta(s, theta)
+
+    def cond_ell_params(self, s: np.ndarray, theta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Not available: ell given s and theta is not Gaussian in a GMM4 component."""
+        raise NotImplementedError(
+            "GMM4 has no Gaussian law of ell given (s, theta): the model is Gaussian in the "
+            "end point, not in the log length. Only the joint and the start scores are defined."
+        )
+
+    # ----- sampling ------------------------------------------------------------------
+
+    def sample(self, n: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Draw n points. Returns ``z`` (n, 3), ``theta`` (n,) in [-pi, pi] and the labels.
+
+        label ~ pi, y = m_j + L_j e with e ~ N(0, I) and C_j = L_j L_j^T, then
+        ell = log |e - s| and theta = direction of e - s.
+        """
+        labels = rng.choice(self.K, size=n, p=self.weights)
+        noise = rng.standard_normal((n, DIM_GMM4))
+        y = self.means[labels] + np.einsum("nij,nj->ni", self._chol[labels], noise)
+        z, theta = pass_coordinates(y)
+        return z, theta, labels
+
+    # ----- storage -------------------------------------------------------------------
+
+    def to_json(self) -> str:
+        """Plain JSON text. Floats are written with their shortest exact representation."""
+        parameters = {
+            "weights": self.weights.tolist(),
+            "means": self.means.tolist(),
+            "cov": self.cov.tolist(),
+        }
+        payload = {"family": self.family, "n_components": self.K, "parameters": parameters}
+        return json.dumps(payload, indent=1)
+
+    @classmethod
+    def from_json(cls, text: str) -> Self:
+        """Rebuild a model from ``to_json`` text. The parameters come back bit for bit."""
+        payload = json.loads(text)
+        if payload["family"] != cls.family:
+            raise ValueError(f"JSON holds family {payload['family']!r}, expected {cls.family!r}")
+        return cls(**{name: np.array(value) for name, value in payload["parameters"].items()})
+
+
+# ----- fit -----------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class GMM4Controls:
+    """Controls of the scikit-learn fit, read from the ``gmm4`` block of the config file."""
+
+    covariance_type: str
+    init: str
+    n_starts: int
+
+    @classmethod
+    def from_mapping(cls, gmm4: Mapping[str, Any]) -> "GMM4Controls":
+        """Build the controls from the ``gmm4`` block of the numerics config."""
+        return cls(**dict(gmm4))
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> "GMM4Controls":
+        """Read the ``gmm4`` block of a numerics config file."""
+        return cls.from_mapping(load_config(path)["gmm4"])
+
+
+@dataclass(frozen=True)
+class GMM4Fit:
+    """Result of ``fit_gmm4``: the kept model, its report and the reports of all starts."""
+
+    model: GMM4
+    report: FitReport
+    start_reports: tuple[FitReport, ...]
+
+
+def _start_report(
+    status: str, trace: tuple[float, ...], n: int, seed: dict[str, Any], error: str | None = None
+) -> FitReport:
+    """Report of one start. ``trace[i]`` is the mean log-likelihood after i updates.
+
+    ``error`` is the reason of a failed start, for example the text of the scikit-learn
+    error.
+    """
+    iterations = max(len(trace) - 1, 0)
+    return FitReport(
+        family=GMM4.family,
+        status=status,
+        iterations=iterations,
+        n_reinitializations=0,
+        safeguards=(),
+        safeguards_final=(),
+        log_likelihood=trace[-1] if trace else float("nan"),
+        best_iteration=iterations,
+        n_points=n,
+        trace=trace,
+        seed=seed,
+        error=error,
+    )
+
+
+def _run_start(
+    estimator: GaussianMixture, y: np.ndarray, shift: float, controls: EMControls
+) -> tuple[bool, list[float]]:
+    """Run one scikit-learn start under the stop rule of this project.
+
+    scikit-learn stops when the mean log-likelihood changes by less than ``tol`` in
+    absolute value. The rule here is relative: |l(t+1) - l(t)| <= tolerance (1 + |l(t)|).
+    So the start runs in rounds with a warm start: each round continues the same EM
+    sequence with ``tol = tolerance (1 + |l|)`` for the latest l, and after each round the
+    rule is checked on the last two values. The first round is one update, which gives
+    the first l. Rounds change only where scikit-learn pauses, not the EM updates.
+
+    ``shift`` = 2 mean(ell) turns the scikit-learn value (measure of y) into the common
+    measure. Returns whether the rule was met within the iteration limit, and the mean
+    log-likelihood of every iterate that scikit-learn evaluated.
+    """
+    trace: list[float] = []
+    estimator.set_params(tol=controls.stop_tolerance, max_iter=1)
+    while len(trace) < controls.max_iterations:
+        with warnings.catch_warnings():
+            # A round that ends at its iteration limit is not a failure of the start.
+            warnings.simplefilter("ignore", ConvergenceWarning)
+            estimator.fit(y)
+        trace.extend(float(bound) + shift for bound in estimator.lower_bounds_)
+        if len(trace) >= 2 and abs(trace[-1] - trace[-2]) <= controls.stop_tolerance * (
+            1.0 + abs(trace[-2])
+        ):
+            return True, trace
+        estimator.set_params(
+            tol=controls.stop_tolerance * (1.0 + abs(trace[-1])),
+            max_iter=max(controls.max_iterations - len(trace), 1),
+        )
+    return False, trace
+
+
+def _check_fit_inputs(
+    K: int, z: np.ndarray, theta: np.ndarray, controls: EMControls, gmm4_controls: GMM4Controls
+) -> np.ndarray:
+    """Check the arguments of ``fit_gmm4`` and return y = (s, e), shape (N, 4).
+
+    A wrong argument raises ``ValueError`` here, before any start runs. So an error that
+    scikit-learn raises later, inside a start, is a numerical failure of that start.
+    """
+    if K < 1:
+        raise ValueError(f"K must be at least 1, got {K}")
+    if controls.max_iterations < 1:
+        raise ValueError("a scikit-learn start needs at least one iteration")
+    if not (np.isfinite(controls.stop_tolerance) and controls.stop_tolerance >= 0.0):
+        raise ValueError(f"stop_tolerance must be finite and >= 0, got {controls.stop_tolerance}")
+    floor = controls.covariance_eigenvalue_floor
+    if not (np.isfinite(floor) and floor >= 0.0):
+        raise ValueError(f"covariance_eigenvalue_floor must be finite and >= 0, got {floor}")
+    if gmm4_controls.covariance_type != "full":
+        raise ValueError(
+            f"GMM4 has full covariances, got covariance_type {gmm4_controls.covariance_type!r}"
+        )
+    if gmm4_controls.init not in _INIT_RULES:
+        raise ValueError(f"unknown init {gmm4_controls.init!r}, expected one of {_INIT_RULES}")
+    if gmm4_controls.n_starts < 1:
+        raise ValueError(f"n_starts must be at least 1, got {gmm4_controls.n_starts}")
+    with np.errstate(over="ignore", invalid="ignore"):
+        y = start_end_points(z, theta)
+    check_finite_data(z, theta)
+    if not np.all(np.isfinite(y)):
+        raise ValueError("the end point of a pass is not finite: exp(ell) overflows")
+    if y.shape[0] < max(K, 2):
+        raise ValueError(f"{y.shape[0]} observations are too few for {K} components")
+    return y
+
+
+def fit_gmm4(
+    K: int,
+    z: np.ndarray,
+    theta: np.ndarray,
+    controls: EMControls,
+    master_seed: int,
+    *,
+    gmm4_controls: GMM4Controls,
+    stream_keys: tuple[int, ...] = (),
+) -> GMM4Fit:
+    """Fit GMM4-K with ``sklearn.mixture.GaussianMixture`` and keep the best start.
+
+    Each of the ``n_starts`` starts is one scikit-learn estimator with ``n_init=1`` and its
+    own seed (stream ``gmm4-start`` with the keys K, the start number and then
+    ``stream_keys``). This is the same procedure as ``n_init = n_starts``: several
+    independent starts, of which the one with the highest training log-likelihood is
+    kept. It is not the same random numbers: scikit-learn draws all its starts from one
+    random state, one after the other, and here each start has its own stream. This also
+    gives one report per start.
+
+    ``stream_keys`` are extra integers for the seed stream. Two calls with the same master
+    seed and K use the same random numbers, also on different data. Give each data set
+    that needs its own random numbers (a simulation replicate, a shuffled copy) its own
+    keys. The keys are recorded in the seed of every report.
+
+    How the numerical controls map to scikit-learn:
+
+    - Stop rule: the rule of this project, |change| <= stop_tolerance (1 + |mean log-lik|)
+      with the log-likelihood in the common measure, see ``_run_start``. scikit-learn
+      evaluates the log-likelihood of an iterate and then updates it once more, so the
+      returned parameters are one update past the iterate at which the rule was met.
+    - ``max_iterations`` is the largest number of updates of one start.
+    - ``reg_covar = covariance_eigenvalue_floor``. scikit-learn adds this value to the
+      diagonal of every covariance in every update, whether the covariance is near
+      singular or not. So an update is not the exact M-step, and this regularization is
+      always on. scikit-learn has no eigenvalue floor, no weight floor, no minimum
+      component size and no re-initialization, so the report lists no safeguards, and
+      it cannot show the effect of ``reg_covar``.
+
+    The report of a start holds the status, the number of updates and the trace of the
+    mean training log-likelihood in the common measure. The values before the last one
+    are those of scikit-learn plus 2 mean(ell). The last one belongs to the returned
+    parameters and is computed by this module.
+
+    Errors. The arguments are checked first: a wrong shape, a NaN or an infinite value in
+    ``z`` or ``theta``, fewer observations than components or an unknown control raises
+    ``ValueError``. After that, an error that scikit-learn raises inside a start (for
+    example a covariance that is not positive definite) makes this start a
+    ``numerical-failure``, with the text of the error in ``report.error``. A start with a
+    non-finite log-likelihood is a ``numerical-failure`` too. Failed starts stay in
+    ``start_reports``.
+
+    If all starts failed, the result is the failed start with the highest finite
+    log-likelihood of its returned parameters (ties: the lower start number). Its status
+    is ``numerical-failure`` and it is flagged. If no start returned parameters with a
+    finite log-likelihood, ``NumericalFailure`` is raised.
+    """
+    K = operator.index(K)
+    keys = tuple(operator.index(key) for key in stream_keys)
+    z = np.asarray(z, dtype=float)
+    theta = np.asarray(theta, dtype=float)
+    y = _check_fit_inputs(K, z, theta, controls, gmm4_controls)
+    n = y.shape[0]
+    shift = 2.0 * float(z[:, 2].mean())
+    fitted: list[GMM4 | None] = []
+    reports: list[FitReport] = []
+    for start in range(gmm4_controls.n_starts):
+        seed: dict[str, Any] = {
+            "master_seed": int(master_seed),
+            "stream": GMM4_STREAM,
+            "keys": [K, start, *keys],
+        }
+        if keys:
+            seed["stream_keys"] = list(keys)
+        # scikit-learn takes a 32-bit integer seed.
+        random_state = int(stream(master_seed, GMM4_STREAM, K, start, *keys).generate_state(1)[0])
+        estimator = GaussianMixture(
+            n_components=K,
+            covariance_type=gmm4_controls.covariance_type,
+            init_params=gmm4_controls.init,
+            n_init=1,
+            warm_start=True,
+            reg_covar=controls.covariance_eigenvalue_floor,
+            random_state=random_state,
+        )
+        try:
+            converged, trace = _run_start(estimator, y, shift, controls)
+        except (ValueError, np.linalg.LinAlgError) as error:
+            # The arguments were checked above, so this is a failure of the numbers:
+            # scikit-learn raises ValueError for a covariance that is not positive
+            # definite and for a tolerance that is not finite (after a non-finite
+            # log-likelihood).
+            fitted.append(None)
+            reports.append(
+                _start_report(
+                    NUMERICAL_FAILURE, (), n, seed, error=f"{type(error).__name__}: {error}"
+                )
+            )
+            continue
+        model = GMM4(estimator.weights_, estimator.means_, estimator.covariances_)
+        trace.append(float(model.log_prob(z, theta).sum() / n))
+        if np.all(np.isfinite(trace)):
+            status, error_text = (CONVERGED if converged else MAX_ITERATIONS), None
+        else:
+            status, error_text = NUMERICAL_FAILURE, "a mean log-likelihood is not finite"
+        fitted.append(model)
+        reports.append(_start_report(status, tuple(trace), n, seed, error=error_text))
+
+    scores = [
+        report.log_likelihood if report.status != NUMERICAL_FAILURE else -np.inf
+        for report in reports
+    ]
+    kept = int(np.argmax(scores))
+    if not np.isfinite(scores[kept]):
+        # All starts failed. Nothing is dropped: keep the best failed start, if one has
+        # parameters with a finite log-likelihood. ``max`` keeps the first of equal values.
+        usable = [
+            start
+            for start, report in enumerate(reports)
+            if fitted[start] is not None and np.isfinite(report.log_likelihood)
+        ]
+        if not usable:
+            raise NumericalFailure(
+                f"all {len(reports)} starts of GMM4-{K} failed without usable parameters"
+            )
+        kept = max(usable, key=lambda start: reports[start].log_likelihood)
+    return GMM4Fit(model=fitted[kept], report=reports[kept], start_reports=tuple(reports))
