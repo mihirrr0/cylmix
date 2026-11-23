@@ -1,0 +1,39 @@
+# Parameter budgets of the central comparison.
+#
+# Free parameters of a K-component mixture: q = (K - 1) + K * c, with c per component:
+#   IND   3 + 6 + 2 = 11
+#   CYL   11 + 6 = 17
+#   HIER  3 + 6 + (L - 1) + 2 L = 17 for L = 3
+#   GMM4  4 + 10 = 14
+# IND, CYL and HIER match the budget exactly. GMM4 cannot (14 K + K - 1 never hits
+# these values), so it takes the closest K and must stay within the tolerance below.
+
+# L: direction components per parent in HIERF and HIERI.
+hier_children: 3
+
+# Largest allowed relative gap between the GMM4 q and the budget q.
+gmm4_tolerance: 0.05
+
+budgets:
+  B1:
+    q: 71
+    K: {IND: 6, CYL: 4, HIERF: 4, HIERI: 4, GMM4: 5}
+    gmm4_q: 74
+  B2:
+    q: 143
+    K: {IND: 12, CYL: 8, HIERF: 8, HIERI: 8, GMM4: 10}
+    gmm4_q: 149
+  B3:
+    q: 287
+    K: {IND: 24, CYL: 16, HIERF: 16, HIERI: 16, GMM4: 19}
+    gmm4_q: 284
+  B4:
+    q: 575
+    K: {IND: 48, CYL: 32, HIERF: 32, HIERI: 32, GMM4: 38}
+    gmm4_q: 569
+
+# Secondary comparison at equal K: CYL-K against IND-K for each K in the CYL list.
+# The IND list is the union of these K and the budget K above.
+equal_k_ablation:
+  CYL: [4, 8, 16, 32]
+  IND: [4, 6, 8, 12, 16, 24, 32, 48]

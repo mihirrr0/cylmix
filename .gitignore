@@ -1,0 +1,17 @@
+# Data (downloaded separately, see README)
+data/
+
+# Virtual environment
+.venv/
+
+# Python and tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# macOS
+.DS_Store

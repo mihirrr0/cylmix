@@ -1,0 +1,46 @@
+# Numerical controls of the estimation (EM with exact M-steps).
+
+em:
+  max_iterations: 1000
+  # Stop when |change of mean log-lik| <= stop_tolerance * (1 + |mean log-lik|).
+  stop_tolerance: 1.0e-6
+  # Floor of the mixture weights.
+  weight_floor: 1.0e-9
+  # Floor of the covariance eigenvalues.
+  covariance_eigenvalue_floor: 1.0e-6
+  # Ridge of the cylindrical regression: B = s12 (s22 + ridge * I)^-1.
+  ridge: 1.0e-6
+  # Allowed range of the von Mises concentration.
+  kappa_min: 1.0e-6
+  kappa_max: 1.0e+3
+  # Smallest effective size of a component (sum of responsibilities, in passes).
+  min_effective_size: 200
+  # Largest number of component re-initializations in one fit.
+  max_reinitializations: 100
+
+# Stable start: seeding on a subsample, short runs, then full runs of the best seeds.
+initialization:
+  # Random training subsample used for the seeding and the short runs (passes).
+  subsample_size: 100000
+  # k-means++ seeding with the cylindrical distance. lambda sets the relative
+  # contribution of the direction term.
+  kmeanspp_lambda: 1
+  max_lloyd_steps: 10
+  # Short-run multi-start on the subsample.
+  n_short_runs: 10
+  short_run_iterations: 20
+  # Short runs kept (best subsample log-likelihood) and run to convergence on the
+  # full training set.
+  n_full_runs: 3
+
+# Gaussian reference model on (s_x, s_y, e_x, e_y), fitted with scikit-learn.
+gmm4:
+  covariance_type: full
+  init: k-means++
+  n_starts: 3
+
+# If the estimated fitting time of one phase is above the limit, fit on a fixed random
+# sample of training passes drawn by match.
+compute:
+  max_phase_hours: 8
+  fallback_sample_size: 500000

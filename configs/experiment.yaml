@@ -1,0 +1,44 @@
+# Fixed constants of the experiment.
+
+# All other seeds are derived from this one with numpy.random.SeedSequence and
+# named child streams.
+master_seed: 20261115
+
+# Data: StatsBomb Open Data, season 2015/16 for the leagues.
+competitions:
+  core:
+    - {name: Premier League, competition_id: 2, season_id: 27, matches: 380}
+    - {name: La Liga, competition_id: 11, season_id: 27, matches: 380}
+    - {name: Serie A, competition_id: 12, season_id: 27, matches: 380}
+    - {name: Ligue 1, competition_id: 7, season_id: 27, matches: 377}
+  # Never used for fitting. Models stay frozen and are scored one time.
+  external:
+    - {name: Bundesliga, competition_id: 9, season_id: 27, matches: 34}
+    - {name: FIFA World Cup 2018, competition_id: 43, season_id: 3, matches: 64}
+
+# Pitch in metres, and the StatsBomb coordinate range it is converted from.
+pitch:
+  length_m: 105
+  width_m: 68
+  statsbomb_x_max: 120
+  statsbomb_y_max: 80
+
+# Passes shorter than this are dropped (after dequantization).
+min_pass_length_m: 1.0
+
+# Split by match, in time order, inside each competition:
+# n_train = floor(train_fraction * n), n_val = floor(val_fraction * n),
+# and the test split takes the remaining matches.
+split:
+  train_fraction: 0.70
+  val_fraction: 0.15
+  expected_matches: {train: 1061, val: 227, test: 229}
+
+# Zones of the decision metrics: 16 x 12 = 192 zones.
+zone_grid: [16, 12]
+
+# Uncertainty of paired score differences: resample whole matches with replacement
+# inside each competition, percentile interval.
+bootstrap:
+  n_resamples: 5000
+  interval_level: 0.95
