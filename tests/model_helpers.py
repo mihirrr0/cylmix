@@ -7,7 +7,7 @@ import numpy as np
 
 from cylmix.em import EMControls
 from cylmix.init import InitControls
-from cylmix.models import CYL, HIER, IND
+from cylmix.models import CYL, GMM4, HIER, IND
 
 NUMERICS = Path(__file__).resolve().parents[1] / "configs" / "numerics.yaml"
 
@@ -59,6 +59,25 @@ def random_hier(rng: np.random.Generator, k: int, n_children: int = 3, spread: f
         rng.uniform(-np.pi, np.pi, size=(k, n_children)),
         rng.uniform(0.3, 8.0, size=(k, n_children)),
     )
+
+
+def random_gmm4(
+    rng: np.random.Generator,
+    k: int,
+    spread: float = 20.0,
+    pass_scale: float = 12.0,
+    cov_scale: float = 6.0,
+) -> GMM4:
+    """Random mixture on (s, e) in metres: starts on a pitch-like area, passes of some metres.
+
+    ``pass_scale`` is the typical distance between the mean start and the mean end of a
+    component and ``cov_scale`` the size of the random part of its covariance.
+    """
+    factor = rng.normal(size=(k, 4, 4))
+    cov = factor @ factor.transpose(0, 2, 1) * cov_scale + 4.0 * np.eye(4)
+    start = np.array([52.0, 34.0]) + spread * rng.normal(size=(k, 2))
+    means = np.hstack([start, start + pass_scale * rng.normal(size=(k, 2))])
+    return GMM4(rng.dirichlet(np.full(k, 5.0)), means, cov)
 
 
 def unit(theta: np.ndarray) -> np.ndarray:

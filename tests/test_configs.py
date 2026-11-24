@@ -68,6 +68,34 @@ def test_numerics_gmm4_and_compute():
     assert config["compute"] == {"max_phase_hours": 8, "fallback_sample_size": 500_000}
 
 
+def test_numerics_scoring():
+    scoring = load("numerics.yaml")["scoring"]
+    assert scoring == {
+        "theta_nodes": 720,
+        "panel_nodes": 180,
+        "feasible_mc_samples": 5_000_000,
+        "feasible_mc_block": 250_000,
+        "chunk_rows": 16,
+        "feasible_tolerance_m": 1e-9,
+        "quadrature_check_passes": 2000,
+        "log_g_tolerance": 1e-9,
+        "quadrature_check_tolerance": 1e-6,
+    }
+    assert isinstance(scoring["feasible_tolerance_m"], float)
+    assert isinstance(scoring["log_g_tolerance"], float)
+
+
+def test_numerics_zones():
+    zones = load("numerics.yaml")["zones"]
+    assert zones == {
+        "panel_nodes": 180,
+        "convergence_tolerance": 1e-3,
+        "convergence_starts": 500,
+        "chunk_rows": 16,
+    }
+    assert isinstance(zones["convergence_tolerance"], float)
+
+
 def test_experiment_seed_zones_bootstrap():
     config = load("experiment.yaml")
     assert config["master_seed"] == 20261115

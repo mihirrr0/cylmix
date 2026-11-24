@@ -42,6 +42,47 @@ gmm4:
   init: k-means++
   n_starts: 3
 
+# Scores of held-out passes and the pitch-conditioned model.
+scoring:
+  # Equally spaced angle nodes theta_k = -pi + (k + 1/2) * 2 pi / n of p(s) of CYL.
+  theta_nodes: 720
+  # Gauss-Legendre nodes on each of the 8 panels of the edge-panel rule of G(s).
+  panel_nodes: 180
+  # Monte Carlo estimate of P(F), the feasible mass of a model: draws from the model.
+  feasible_mc_samples: 5000000
+  # Draws per block. Each block has its own random stream, so this value is part of
+  # the estimate.
+  feasible_mc_block: 250000
+  # Passes per block of the node kernel (memory only, no effect on the values).
+  chunk_rows: 16
+  # Slack in metres of the feasibility test of scored passes. The end point is rebuilt
+  # from (s, ell, theta) and can miss a border by rounding.
+  feasible_tolerance_m: 1.0e-9
+  # Quadrature check of a scoring run: passes in the fixed random sample on which the
+  # node counts are doubled.
+  quadrature_check_passes: 2000
+  # A log G(s) above this value is counted as G > 1 (a sign of a quadrature problem).
+  log_g_tolerance: 1.0e-9
+  # Largest change of log p(s) of CYL and of log G(s) under doubled nodes (in log units)
+  # that the quadrature check accepts.
+  quadrature_check_tolerance: 1.0e-6
+
+# Zone probabilities P(zone | s) of the decision metrics (16 x 12 zones).
+zones:
+  # Gauss-Legendre nodes on each of the 8 panels of the edge-panel rule, the nodes of
+  # G(s). Chosen by the convergence test: the smallest number, doubling from the 180
+  # of G(s), whose doubling changes the zone vectors by a mean total variation below
+  # the tolerance.
+  # Result of 2026-11-24 on 500 synthetic starts and random models of the four
+  # families: 180. Change from 180 to 360: mean 3.2e-5 to 9.7e-5, largest of one start
+  # 9.5e-5 to 9.3e-4. To be run again on the fitted models.
+  panel_nodes: 180
+  convergence_tolerance: 1.0e-3
+  # Start points of the convergence test.
+  convergence_starts: 500
+  # Start points per block (memory only, no effect on the values).
+  chunk_rows: 16
+
 # If the estimated fitting time of one phase is above the limit, fit on a fixed random
 # sample of training passes drawn by match.
 compute:
