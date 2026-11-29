@@ -1,0 +1,85 @@
+{
+ "model": "IND-12",
+ "family": "IND",
+ "n_components": 12,
+ "n_params": 143,
+ "model_file": "results/models/sim/G-CYL/seed0/IND-12.json",
+ "model_sha256": "e9d481eed6666497839cef3add48d7beb6319f1ea1ed74cfa29f3f127eedbc45",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 4453,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8875874,
+  "standard_error": 0.0001412628807303886,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.11241259999999997,
+  "leak_given_start": 0.11121004451050329
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 7.993605777301127e-15,
+  "log_G_mean_change": 2.5858447327831156e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.30080905211684,
+  "A": -8.765162145960897,
+  "D": -1.6419652340317805,
+  "L": -0.8936816721241633,
+  "F": -2.535646906155944,
+  "log_H": null,
+  "log_G": null,
+  "J_B": null,
+  "A_B": null,
+  "D_B": null,
+  "L_B": null,
+  "F_B": null,
+  "feasible": 0.91094
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 1851,
+  "log_G": 1827,
+  "J_B": 4453,
+  "A_B": 1827,
+  "D_B": 1851,
+  "L_B": 4453,
+  "F_B": 4453,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-CYL/seed0/IND-12.parquet"
+}

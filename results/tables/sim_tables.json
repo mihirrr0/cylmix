@@ -1,0 +1,207 @@
+{
+ "master_seed": 20261115,
+ "bootstrap": {
+  "n_resamples": 5000,
+  "interval_level": 0.95,
+  "seed_stream": "bootstrap",
+  "seed_keys": {
+   "G-IND/seed0": [
+    1,
+    0
+   ],
+   "G-IND/seed1": [
+    1,
+    1
+   ],
+   "G-IND/seed2": [
+    1,
+    2
+   ],
+   "G-IND/seed3": [
+    1,
+    3
+   ],
+   "G-IND/seed4": [
+    1,
+    4
+   ],
+   "G-CYL/seed0": [
+    2,
+    0
+   ],
+   "G-CYL/seed1": [
+    2,
+    1
+   ],
+   "G-CYL/seed2": [
+    2,
+    2
+   ],
+   "G-CYL/seed3": [
+    2,
+    3
+   ],
+   "G-CYL/seed4": [
+    2,
+    4
+   ],
+   "G-BND/seed0": [
+    3,
+    0
+   ],
+   "G-BND/seed1": [
+    3,
+    1
+   ],
+   "G-BND/seed2": [
+    3,
+    2
+   ],
+   "G-BND/seed3": [
+    3,
+    3
+   ],
+   "G-BND/seed4": [
+    3,
+    4
+   ]
+  }
+ },
+ "rows": "raw scores use all held-out passes; scores ending in _B use the feasible held-out passes only (columns n and n_feasible)",
+ "config": {
+  "simulation": "configs/simulation.yaml",
+  "simulation_sha256": "f298a6e5c954e84b79ee7affa8f5f96bf821f1727ceb375df041a979e39b9f40",
+  "experiment": "configs/experiment.yaml"
+ },
+ "outputs": [
+  "results/tables/sim_table1_G-IND_seed0.csv",
+  "results/tables/sim_table1_G-IND_seed1.csv",
+  "results/tables/sim_table1_G-IND_seed2.csv",
+  "results/tables/sim_table1_G-IND_seed3.csv",
+  "results/tables/sim_table1_G-IND_seed4.csv",
+  "results/tables/sim_table1_G-CYL_seed0.csv",
+  "results/tables/sim_table1_G-CYL_seed1.csv",
+  "results/tables/sim_table1_G-CYL_seed2.csv",
+  "results/tables/sim_table1_G-CYL_seed3.csv",
+  "results/tables/sim_table1_G-CYL_seed4.csv",
+  "results/tables/sim_table1_G-BND_seed0.csv",
+  "results/tables/sim_table1_G-BND_seed1.csv",
+  "results/tables/sim_table1_G-BND_seed2.csv",
+  "results/tables/sim_table1_G-BND_seed3.csv",
+  "results/tables/sim_table1_G-BND_seed4.csv",
+  "results/tables/sim_scores.csv",
+  "results/tables/sim_paired.csv",
+  "results/tables/sim_summary.csv",
+  "results/tables/sim_fits.csv",
+  "results/figures/sim_paired_difference.pdf",
+  "results/figures/sim_paired_difference.png",
+  "results/figures/sim_paired_difference.txt"
+ ],
+ "score_summaries_sha256": {
+  "G-IND/seed0/IND-8": "571dfc61c5025881b06dcf4ac5b597f7d5d4041bdc7317fd3c2cdeeaecf26117",
+  "G-IND/seed0/IND-12": "ecd98a4f816c0487fa1634acd90831b7e65eb1ca0446a3acde565a660e0e4842",
+  "G-IND/seed0/CYL-8": "e84d0b01f92eff761d85e78d8952df682b5a70bf295b39174888cce61becc80d",
+  "G-IND/seed0/HIERF-8": "4c5fd329eff51c43927aeb6658be80c642cbfe8687786890a42c7245df337c20",
+  "G-IND/seed0/HIERI-8": "c46db68845cdd67b8af6a12b7e9f4621979498fe36b942fbcb5ab689d8e42b94",
+  "G-IND/seed0/TRUE": "ff0d7c831c0995014c804ae5ccca2c856f5428e08a37fe823f5930c44ef2af6f",
+  "G-IND/seed1/IND-8": "3d6f20728e0a71755738d18ed9853eb28b0ec263d6406317111182fc5c907ff0",
+  "G-IND/seed1/IND-12": "889adc483030b2dc110951b228ae54a0ac24d9ec4677ded7ee5554bd93761caa",
+  "G-IND/seed1/CYL-8": "d320d976f393c1c8a4f475a3bbf9e48931febc155360556f917fbf1323caa48b",
+  "G-IND/seed1/HIERF-8": "98e17c051e15cadbe70d5cd0f771a8c92c9ccb947f1135f322091d92c9be1356",
+  "G-IND/seed1/HIERI-8": "ed296e52f0f4ae840cf0f49816e7cf67392a59f7ae99866a4429748b3333bfc9",
+  "G-IND/seed1/TRUE": "7ec3c309cb06c12eaac270611da79a44a93c6f6a475302c6bc3da0fdc59f9be9",
+  "G-IND/seed2/IND-8": "d1cc91ab61943299a83be308f76164333897db2fb5638f659919e56d37eeb717",
+  "G-IND/seed2/IND-12": "7e38bac9993b8461bbe3541abd3d0e118102f9e454349eee2178f61a826be9d5",
+  "G-IND/seed2/CYL-8": "15c359a1baf43ead7cb932387613f1476dfedc1404e2cb48e618455b67187cb7",
+  "G-IND/seed2/HIERF-8": "44a98478a841bdcb0629662584f913340e91501ff4b33173fcc3063362fe3139",
+  "G-IND/seed2/HIERI-8": "0cb552a7125bb388f7b845f0bd19d2c46a4a32274fa7cfee1ac11d335f958f55",
+  "G-IND/seed2/TRUE": "6c11e79f467853cce53e874a18c0f990e0b91fd7a2a96315fbd4893c7cfd1b49",
+  "G-IND/seed3/IND-8": "fd1d4df92bf33a2036ab4f9185e121bfeee89db15b773e8213f7651755ec1ae5",
+  "G-IND/seed3/IND-12": "7562c756ff74a59bf843dc261a72159ad757e30df4c8e4f73235f8dfe0b99d60",
+  "G-IND/seed3/CYL-8": "1086db764dca26c21bab2d96501ab285e92bd1c8b3cfc60cebbc647abe3f7652",
+  "G-IND/seed3/HIERF-8": "526ec932634c4054379329fcff81d4ce79545ee952d23f41ec09b0e42dbe4a76",
+  "G-IND/seed3/HIERI-8": "17414e314cc0c186945c0a19bd42e3d59e7b8b63dff5ff802412a6bb25886e6e",
+  "G-IND/seed3/TRUE": "9a402553f6031bcd3f9233a829b9f74ffaf0b8618891888b8757beef2a81bc19",
+  "G-IND/seed4/IND-8": "3d586c3d47f25a1b609ebb765bb39041c75da0767c658147ba26848780c92615",
+  "G-IND/seed4/IND-12": "aba178bfebcd2d5061872175fa3d9dba9b45174f4f3b51d099b1788e562dd9a0",
+  "G-IND/seed4/CYL-8": "0959169628e9f2c7de0f0ba2f504ad0d45bc253541cc55454458f5061102c911",
+  "G-IND/seed4/HIERF-8": "060e0d980b451786b7891e00ec2121aacb012348bfab35d7726ae7eceea05ac8",
+  "G-IND/seed4/HIERI-8": "897ace73e47d5860428b81b8f1b14ebc381183327adf89d9c5356445c6114c75",
+  "G-IND/seed4/TRUE": "30f4fbbacd5977c4bf90195abd2641b3b7267988500607c35613db51bb7e001f",
+  "G-CYL/seed0/IND-8": "522dc1f9f9784f1f8cf1f073a8c4beda5e2c6090a6be75eca9e640a0aeb6e97e",
+  "G-CYL/seed0/IND-12": "3cbbbb3ba63be144f9705ff64686e5ef9e6b83fa706fe0fb381cced2d1914d0c",
+  "G-CYL/seed0/CYL-8": "381a0a2739e8dade358f181e131e08c5c57327da91de628d204b0ed8581395e5",
+  "G-CYL/seed0/HIERF-8": "dac64dceaefc462bca842e2a445567f37700baed1078e235549738cb5669114f",
+  "G-CYL/seed0/HIERI-8": "a34901aa9c086e480be4b14e64858c57bab98dd0cb09da2edd6848788c2858bd",
+  "G-CYL/seed0/TRUE": "7a64fedcfbd3e1879dc041e9c1ac2d4d6e5785e2fc5448c4fa29381a445bf24a",
+  "G-CYL/seed1/IND-8": "be7c9f71d574dfd33a663848b7056281ccdf837d8b0a1f4697d6cae6798fb198",
+  "G-CYL/seed1/IND-12": "9f3d74aa7f62cc0ee60e4ceee536fc4579603735abb5e3cbe29f415704883652",
+  "G-CYL/seed1/CYL-8": "e8680088d6df071bb13aab9aeb1cc34b2d926abbffe57ee4fab69738873ce055",
+  "G-CYL/seed1/HIERF-8": "622869f3823d130efa781050b12a603a72e369452eb49116fe4211e55ef55e46",
+  "G-CYL/seed1/HIERI-8": "97ad9fa3e1530ac740e3f884798761ead932188fc5529178c96b1152e0a879b1",
+  "G-CYL/seed1/TRUE": "25ae1298c7335d94e84d2e503f7cd665828645aa2d6a1b4b483db362430ed583",
+  "G-CYL/seed2/IND-8": "8258cae03f927a35a80da2c1bac7c4bc58b9a1ddd6e46c814732747117947dc3",
+  "G-CYL/seed2/IND-12": "ee2a89712a0efeda98a82c41e31293f4b9f5125f9d63cdb86ce3ac40b98ca29f",
+  "G-CYL/seed2/CYL-8": "3ce7618781d3e6233608d0248fd6777b0bf649bc23b1d8e3bd526db4f2b89c9f",
+  "G-CYL/seed2/HIERF-8": "c090b52a55df76d514cd9c9b7e3be36a1273060b2d1671250d6010ca437e6d9e",
+  "G-CYL/seed2/HIERI-8": "75fbeca86df70a558f27d536a28f24f08f8830fa4fffb6b3f97ff4fae9ee0e6b",
+  "G-CYL/seed2/TRUE": "1977de07aef7c0b9cf0e3fa33a715c894dbca1d2e52ee5d273275dea82cfc9c8",
+  "G-CYL/seed3/IND-8": "301deda5e6fcc5f2c63503d0723005f7eca082b2959b331656ffec36d08ca2ee",
+  "G-CYL/seed3/IND-12": "0f336a8792ae682fccc202585bf12ba6e7fa09195cffbc99bbc23cf70e7885ff",
+  "G-CYL/seed3/CYL-8": "4b91d8e8193b1125247792ecbccfb583c07e8eb3f344e2ca7728a27ece02db37",
+  "G-CYL/seed3/HIERF-8": "c4eff640d43812ddcbc5292e2b3ee97d8dbad520d7759a5cb1fc261afa7ea005",
+  "G-CYL/seed3/HIERI-8": "ec3f971696cf1d0b5c2654d22280660b89ee257279018c3f45998a83eb5e302f",
+  "G-CYL/seed3/TRUE": "63117c17628cbb5ae96f0e5c2d244934d631d7efa411ec617c1ff009a4574793",
+  "G-CYL/seed4/IND-8": "aae0d982b0c24949cb4e5b4a593163650c54f1d07a7f46c4e84b7c7edc32389c",
+  "G-CYL/seed4/IND-12": "23540acc27f8018c92799aa6cecf8895c1a5893aae33dfaee54c685c55d8c892",
+  "G-CYL/seed4/CYL-8": "a78571a02798c2b8a9606cfe3c7242554668a0803293f577da718a06ab39a68e",
+  "G-CYL/seed4/HIERF-8": "21f308a1deb0d2bac8cc11ae351b0a4e08489cfb855c4732fed80b1eac3df3d9",
+  "G-CYL/seed4/HIERI-8": "94ec7ccabe7daec0e7bd0de78d91c282519b6f0efdc80dcd3751623e7b8c240b",
+  "G-CYL/seed4/TRUE": "508c46c7959973ef8a2acd73a36bd6e8477420d8e85c4cabd2fb8c5d2f0351c3",
+  "G-BND/seed0/IND-8": "0401340019b4cdd371796487d0d63ece04e6f0ad560995c3ff7774f09e685266",
+  "G-BND/seed0/IND-12": "adffa54d0fdc4a9543fa1e190553c92224a53fc01f8fe8f17b1c77b33880e44d",
+  "G-BND/seed0/CYL-8": "4bb447009ea34d540e844b1e93e927672871ac03c9d136ab57471a9beb3f46c9",
+  "G-BND/seed0/HIERF-8": "3021aec3a29e7430cd1a4c222a606526718d7f918a8da5297370c896cbc27041",
+  "G-BND/seed0/HIERI-8": "a79280a08665065241229f29db85a46cf46dee8f5d339b2a386f375aa9206ff1",
+  "G-BND/seed0/TRUE": "9b743a6a337149b0d08fa700f8ef7d5e01ebe32462de4bbea2c19644ccd2e68e",
+  "G-BND/seed1/IND-8": "a06464a6bcf9dfe1ff99f798a363b147aa8cecc1092c327b984cff426c806fab",
+  "G-BND/seed1/IND-12": "62a188b9a8662929780f85f2654be9b6cabdb2585b4730e162e283e844d8ede0",
+  "G-BND/seed1/CYL-8": "47db9fdae58151765dd1ce116a9ffcd74999ce5529d68ba2ff087f5cb1175ac5",
+  "G-BND/seed1/HIERF-8": "08b90c08660d3bdf436755fdc143e58ec0732effa077180e37029b859524a9ab",
+  "G-BND/seed1/HIERI-8": "faa302457c88dc845542959130ea9e3322d82e44055d8bb25e74dd638e7f7422",
+  "G-BND/seed1/TRUE": "a14896a837f0a0c1a51ebeacf711f688ecf17eae5573a287ed22b310949a8b4a",
+  "G-BND/seed2/IND-8": "be12922bea714a2b6e4f187d156dae78ed03f18be2f7740028fd518e6686286a",
+  "G-BND/seed2/IND-12": "9a0de32794d69ecd641cfd5e8177b65f612a3573bbd61b2c38741cc75f99d4b1",
+  "G-BND/seed2/CYL-8": "d9e992176f44a37d99d6a1bc52eeee229c049c76d95c09c3e4005bcc80542807",
+  "G-BND/seed2/HIERF-8": "b48771444b8732c243457961853d4270fe56b464d6a43e03b9c98ce1e75cd485",
+  "G-BND/seed2/HIERI-8": "43f02582a13730869c7964d8911c11bb08fbe3bc3dd954cf5f22f90b788c10a8",
+  "G-BND/seed2/TRUE": "3a5f5125d1e0a7d598ff610b1f55e4f5b2927464a60be13d41d1ce6540952ca7",
+  "G-BND/seed3/IND-8": "1e0d762bc0296089b4de89103a103bf908ccbae893ce2d93da325db990a740ca",
+  "G-BND/seed3/IND-12": "45fcc4ee7b9fe548e2018e72cdaa024fa5710f1da6e88dc0473279a4a575e327",
+  "G-BND/seed3/CYL-8": "69defc8ebce5284fdb36f0629c37b125ead2f5cdce080d2b83157dc0add760da",
+  "G-BND/seed3/HIERF-8": "25bfaf05cf284566b9ccf640d5d1173c44a790355ee9f31a00ae16591a080c31",
+  "G-BND/seed3/HIERI-8": "943cac6a431a1ff4ca837e66033780f9d9008482e5086403bfd2f80e7af10ae3",
+  "G-BND/seed3/TRUE": "9cda19f20fccd033148082b6979e225da98279c0cf64c8cc817d006933c0b5f0",
+  "G-BND/seed4/IND-8": "eb1cd02ef93a079e014b0129cc3449661b7b22ea48e6f1a0c6cda8500ce1ef4c",
+  "G-BND/seed4/IND-12": "6b77e0d24d603a9af0d034d0db1ff70a2c137a0d0c86c6c26d7640dd6a6fb998",
+  "G-BND/seed4/CYL-8": "543b2fbc224e092fdd867e194c8e6b2befb5343f878d34f4e69fbe13405edc45",
+  "G-BND/seed4/HIERF-8": "d8689f9443a1a030a8ddb2fd5ec05eba521331b4167b87498452510454a0318b",
+  "G-BND/seed4/HIERI-8": "4b12360874a750084e1a8a28905eb73020c46408cf4ac0106e3031bfaf3bf8ba",
+  "G-BND/seed4/TRUE": "367180066bdcba5c8c1c72e18d3b7c42869f95285686d769f24af008bfe01130"
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "git_untracked_code": [
+  "configs/simulation.yaml",
+  "scripts/03_fit.py",
+  "scripts/04_fit_and_score_sim.py",
+  "scripts/04_simulate.py",
+  "scripts/05_make_tables.py",
+  "src/cylmix/fitting.py",
+  "src/cylmix/provenance.py",
+  "src/cylmix/rehearsal.py",
+  "src/cylmix/rehearsal_report.py",
+  "src/cylmix/simulate.py",
+  "src/cylmix/tables.py"
+ ]
+}

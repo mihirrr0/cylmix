@@ -1,0 +1,85 @@
+{
+ "model": "IND-12",
+ "family": "IND",
+ "n_components": 12,
+ "n_params": 143,
+ "model_file": "results/models/sim/G-CYL/seed4/IND-12.json",
+ "model_sha256": "03949438263dbf4bac01a1c74767a058551f134a410e069bd63e1a1fe8e17781",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 4444,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8887494,
+  "standard_error": 0.00014062283171636104,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.11125059999999998,
+  "leak_given_start": 0.10835480578484681
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 8.049116928532385e-15,
+  "log_G_mean_change": 2.5182442936477757e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.299938244315054,
+  "A": -8.757484100495954,
+  "D": -1.6450585855838906,
+  "L": -0.8973955582352111,
+  "F": -2.5424541438191013,
+  "log_H": null,
+  "log_G": null,
+  "J_B": null,
+  "A_B": null,
+  "D_B": null,
+  "L_B": null,
+  "F_B": null,
+  "feasible": 0.91112
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 1785,
+  "log_G": 1760,
+  "J_B": 4444,
+  "A_B": 1760,
+  "D_B": 1785,
+  "L_B": 4444,
+  "F_B": 4444,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-CYL/seed4/IND-12.parquet"
+}

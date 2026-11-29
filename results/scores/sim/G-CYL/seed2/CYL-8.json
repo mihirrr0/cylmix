@@ -1,0 +1,85 @@
+{
+ "model": "CYL-8",
+ "family": "CYL",
+ "n_components": 8,
+ "n_params": 143,
+ "model_file": "results/models/sim/G-CYL/seed2/CYL-8.json",
+ "model_sha256": "c85895f77ac901fdcc29e14d700025c9f172172d6baffccd5008a452c7ce9a20",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 4478,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.9090398,
+  "standard_error": 0.00012859738878838873,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.09096020000000005,
+  "leak_given_start": 0.08919820036088222
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": 1.7763568394002505e-15,
+  "log_p_s_mean_change": 1.2079226507921704e-16,
+  "log_G_max_change": 9.547918011776346e-15,
+  "log_G_mean_change": 3.0049712718138722e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.239410764947566,
+  "A": -8.757724146505081,
+  "D": -1.6285509593708523,
+  "L": -0.8531356590716302,
+  "F": -2.481686618442483,
+  "log_H": null,
+  "log_G": null,
+  "J_B": null,
+  "A_B": null,
+  "D_B": null,
+  "L_B": null,
+  "F_B": null,
+  "feasible": 0.91044
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 1795,
+  "log_G": 1743,
+  "J_B": 4478,
+  "A_B": 1743,
+  "D_B": 1795,
+  "L_B": 4478,
+  "F_B": 4478,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-CYL/seed2/CYL-8.parquet"
+}

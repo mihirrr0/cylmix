@@ -1,0 +1,85 @@
+{
+ "model": "IND-8",
+ "family": "IND",
+ "n_components": 8,
+ "n_params": 95,
+ "model_file": "results/models/sim/G-IND/seed2/IND-8.json",
+ "model_sha256": "4b3c803e13031e9981da58d72303fb6ea893e6af89627e5b98abb27b7d4d7afe",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 5885,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8811178,
+  "standard_error": 0.00014474061111046895,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.11888220000000005,
+  "leak_given_start": 0.11858797077605533
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 7.771561172376096e-15,
+  "log_G_mean_change": 3.048207519729118e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.300436452142051,
+  "A": -8.739180553684907,
+  "D": -1.661390192819966,
+  "L": -0.8998657056371786,
+  "F": -2.5612558984571443,
+  "log_H": null,
+  "log_G": null,
+  "J_B": null,
+  "A_B": null,
+  "D_B": null,
+  "L_B": null,
+  "F_B": null,
+  "feasible": 0.8823
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 1412,
+  "log_G": 1349,
+  "J_B": 5885,
+  "A_B": 1349,
+  "D_B": 1412,
+  "L_B": 5885,
+  "F_B": 5885,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-IND/seed2/IND-8.parquet"
+}

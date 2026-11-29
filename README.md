@@ -63,6 +63,26 @@ It uses the master seed of `configs/experiment.yaml`, and a second run gives the
 files byte for byte. `results/data_card.md` describes the filters, the split and the
 coordinate convention.
 
+## Simulation study
+
+Before the real experiment, the full pipeline runs on synthetic passes with a known
+truth. Three generators are built from fits on the training split: samples of the fitted
+IND-8 (no link inside components), samples of the fitted CYL-8 (a link inside
+components), and samples of the fitted IND-8 kept only when the pass is on the pitch (a
+link from the pitch boundary only). Each has 5 seeds, 200,000 training passes and 50,000
+held-out passes.
+
+```
+uv run python scripts/03_fit.py IND 8 data/processed/passes.parquet results/models
+uv run python scripts/03_fit.py CYL 8 data/processed/passes.parquet results/models
+uv run python scripts/04_simulate.py            # 15 synthetic sets into data/sim/
+uv run python scripts/04_fit_and_score_sim.py   # 75 fits and 90 scorings, about 20 minutes
+uv run python scripts/05_make_tables.py --config configs/simulation.yaml
+```
+
+The settings are in `configs/simulation.yaml`. The tables are `results/tables/sim_*.csv`
+and the figure is `results/figures/sim_paired_difference.pdf`.
+
 ## License
 
 The code in this repository is released under the MIT License (see `LICENSE`). The

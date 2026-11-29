@@ -1,0 +1,85 @@
+{
+ "model": "IND-12",
+ "family": "IND",
+ "n_components": 12,
+ "n_params": 143,
+ "model_file": "results/models/sim/G-BND/seed2/IND-12.json",
+ "model_sha256": "f76935f14582c4a6c362c0fd921aaa5bf3b3d2dfc3a565d08e4d8e1408e26a0a",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.9438854,
+  "standard_error": 0.00010292303111241916,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.056114600000000014,
+  "leak_given_start": 0.04541533960557808
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 7.299716386910404e-15,
+  "log_G_mean_change": 3.1355959495549257e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.04984577168257,
+  "A": -8.618588761102984,
+  "D": -1.5946316554099018,
+  "L": -0.8366253551696832,
+  "F": -2.431257010579585,
+  "log_H": -0.04102241719341336,
+  "log_G": -0.04758934073571749,
+  "J_B": -10.992095253171474,
+  "A_B": -8.608427583327607,
+  "D_B": -1.5880647318675973,
+  "L_B": -0.7956029379762698,
+  "F_B": -2.3836676698438675,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-BND/seed2/IND-12.parquet"
+}

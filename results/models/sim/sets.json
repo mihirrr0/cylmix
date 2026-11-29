@@ -1,0 +1,908 @@
+{
+ "master_seed": 20261115,
+ "n_train": 200000,
+ "n_held_out": 50000,
+ "passes_per_match": 1000,
+ "sets": [
+  {
+   "generator": "G-IND",
+   "seed_index": 0,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      1,
+      0
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      1,
+      0
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      1,
+      0
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      1,
+      0
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 176301,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 44085,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-IND/seed0/passes.parquet",
+   "passes_sha256": "5a499567e481b36f638a98e7eeb1c8913b6db0c66a0df253562e2048b4c0ccef",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-IND",
+   "seed_index": 1,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      1,
+      1
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      1,
+      1
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      1,
+      1
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      1,
+      1
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 176201,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 44109,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-IND/seed1/passes.parquet",
+   "passes_sha256": "b4397a1f7f3ed5015a16c8a11b386f5c6e08ea92cd7a27fb798b4f6c234fd7ac",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-IND",
+   "seed_index": 2,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      1,
+      2
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      1,
+      2
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      1,
+      2
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      1,
+      2
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 176095,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 44115,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-IND/seed2/passes.parquet",
+   "passes_sha256": "4a197dc0085048c97464c390291c249aebf768646fdbfe84c5edceb12e757986",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-IND",
+   "seed_index": 3,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      1,
+      3
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      1,
+      3
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      1,
+      3
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      1,
+      3
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 176057,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 43965,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-IND/seed3/passes.parquet",
+   "passes_sha256": "fce20a19ab81ad04bbcb67981249c7d77534c1f4a68794f2c3da0709faffc8a4",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-IND",
+   "seed_index": 4,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      1,
+      4
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      1,
+      4
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      1,
+      4
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      1,
+      4
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 175961,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 44171,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-IND/seed4/passes.parquet",
+   "passes_sha256": "8e28b4aeb314e3a67f5827c463263b18baf7f793629056bd1ffc1e36259e0030",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-CYL",
+   "seed_index": 0,
+   "source_model_file": "results/models/CYL-8.json",
+   "source_model_sha256": "d6d04921092ee74ad201d71e46ffd9d9e9185ac2beda8a0a2afe024eaa7e3a48",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      2,
+      0
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      2,
+      0
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      2,
+      0
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      2,
+      0
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 182030,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 45547,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-CYL/seed0/passes.parquet",
+   "passes_sha256": "00cd18ce3c7f66cf55621dd9b0584f01b82e385b00543ea28e672c9488c9874b",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-CYL",
+   "seed_index": 1,
+   "source_model_file": "results/models/CYL-8.json",
+   "source_model_sha256": "d6d04921092ee74ad201d71e46ffd9d9e9185ac2beda8a0a2afe024eaa7e3a48",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      2,
+      1
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      2,
+      1
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      2,
+      1
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      2,
+      1
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 182107,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 45582,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-CYL/seed1/passes.parquet",
+   "passes_sha256": "94144829abca0834a2b7fcfd66e439ec100db72714638190f271061d99bc45cc",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-CYL",
+   "seed_index": 2,
+   "source_model_file": "results/models/CYL-8.json",
+   "source_model_sha256": "d6d04921092ee74ad201d71e46ffd9d9e9185ac2beda8a0a2afe024eaa7e3a48",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      2,
+      2
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      2,
+      2
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      2,
+      2
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      2,
+      2
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 181602,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 45522,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-CYL/seed2/passes.parquet",
+   "passes_sha256": "eaf4c2faf622be0e09922acf80fb04a4ab4e0d72f0cd97eeaa1e40119372c69c",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-CYL",
+   "seed_index": 3,
+   "source_model_file": "results/models/CYL-8.json",
+   "source_model_sha256": "d6d04921092ee74ad201d71e46ffd9d9e9185ac2beda8a0a2afe024eaa7e3a48",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      2,
+      3
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      2,
+      3
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      2,
+      3
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      2,
+      3
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 181556,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 45527,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-CYL/seed3/passes.parquet",
+   "passes_sha256": "8c870a9e2c000bd93236f52cdd305fbc94c980ca08a7e6d15eb3aba7dc8fa2f9",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-CYL",
+   "seed_index": 4,
+   "source_model_file": "results/models/CYL-8.json",
+   "source_model_sha256": "d6d04921092ee74ad201d71e46ffd9d9e9185ac2beda8a0a2afe024eaa7e3a48",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      2,
+      4
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      2,
+      4
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      2,
+      4
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      2,
+      4
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 200000,
+     "n_feasible": 181919,
+     "acceptance_rate": null
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 50000,
+     "n_feasible": 45556,
+     "acceptance_rate": null
+    }
+   },
+   "passes_file": "data/sim/G-CYL/seed4/passes.parquet",
+   "passes_sha256": "1c48e18f5bd60a86fd603942fd82380b9094a0fa15a996433a9f8509371585a8",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-BND",
+   "seed_index": 0,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      3,
+      0
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      3,
+      0
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      3,
+      0
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      3,
+      0
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 300000,
+     "n_feasible": 264609,
+     "acceptance_rate": 0.88203
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 100000,
+     "n_feasible": 88137,
+     "acceptance_rate": 0.88137
+    }
+   },
+   "passes_file": "data/sim/G-BND/seed0/passes.parquet",
+   "passes_sha256": "3ab12a3e9589e755e69de4455fca0c00056e3ef04e48367d04810bfb029fbb44",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-BND",
+   "seed_index": 1,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      3,
+      1
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      3,
+      1
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      3,
+      1
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      3,
+      1
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 300000,
+     "n_feasible": 264397,
+     "acceptance_rate": 0.8813233333333333
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 100000,
+     "n_feasible": 88204,
+     "acceptance_rate": 0.88204
+    }
+   },
+   "passes_file": "data/sim/G-BND/seed1/passes.parquet",
+   "passes_sha256": "36728449ce31d6c417ced62a07b76772a3058db02f3d4e947ea4844688d082c4",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-BND",
+   "seed_index": 2,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      3,
+      2
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      3,
+      2
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      3,
+      2
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      3,
+      2
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 300000,
+     "n_feasible": 264193,
+     "acceptance_rate": 0.8806433333333333
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 100000,
+     "n_feasible": 88059,
+     "acceptance_rate": 0.88059
+    }
+   },
+   "passes_file": "data/sim/G-BND/seed2/passes.parquet",
+   "passes_sha256": "eac986a9bc7978d20291e3106a7a67ebb53a58ec7b3e45a120e18c7e25f9844a",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-BND",
+   "seed_index": 3,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      3,
+      3
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      3,
+      3
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      3,
+      3
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      3,
+      3
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 300000,
+     "n_feasible": 264094,
+     "acceptance_rate": 0.8803133333333333
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 100000,
+     "n_feasible": 88003,
+     "acceptance_rate": 0.88003
+    }
+   },
+   "passes_file": "data/sim/G-BND/seed3/passes.parquet",
+   "passes_sha256": "e1b75d43cc32f4dcbf6baa94cb2190676ef4e8753c38fd68b83f561d854b9fff",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  },
+  {
+   "generator": "G-BND",
+   "seed_index": 4,
+   "source_model_file": "results/models/IND-8.json",
+   "source_model_sha256": "53e5f214b9e9850ee45dc8d28866eb074b2c62a3d9651434d4cc6901b094da90",
+   "seed_streams": {
+    "train": {
+     "name": "simulation-train",
+     "keys": [
+      3,
+      4
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      4075934786,
+      3,
+      4
+     ]
+    },
+    "held_out": {
+     "name": "simulation-held-out",
+     "keys": [
+      3,
+      4
+     ],
+     "entropy": 20261115,
+     "spawn_key": [
+      2715308236,
+      3,
+      4
+     ]
+    }
+   },
+   "draws": {
+    "train": {
+     "n_kept": 200000,
+     "n_draws": 300000,
+     "n_feasible": 264176,
+     "acceptance_rate": 0.8805866666666666
+    },
+    "held_out": {
+     "n_kept": 50000,
+     "n_draws": 100000,
+     "n_feasible": 88129,
+     "acceptance_rate": 0.88129
+    }
+   },
+   "passes_file": "data/sim/G-BND/seed4/passes.parquet",
+   "passes_sha256": "c35c0bc740f03bbb21e7d17361fd0340b7b5d7e05b68a067373d1b8be90683cf",
+   "git_commit": "629333a00b26c53b56189b59feff218353442184",
+   "git_dirty": false,
+   "git_untracked_code": [
+    "configs/simulation.yaml",
+    "scripts/03_fit.py",
+    "scripts/04_simulate.py",
+    "src/cylmix/fitting.py",
+    "src/cylmix/provenance.py",
+    "src/cylmix/simulate.py"
+   ]
+  }
+ ]
+}

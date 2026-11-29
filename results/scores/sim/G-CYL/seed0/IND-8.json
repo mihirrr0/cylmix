@@ -1,0 +1,85 @@
+{
+ "model": "IND-8",
+ "family": "IND",
+ "n_components": 8,
+ "n_params": 95,
+ "model_file": "results/models/sim/G-CYL/seed0/IND-8.json",
+ "model_sha256": "eb09b57736ee780f8cbe16a75c29c4823fe5ecb2e1347c6e725ea114d927c983",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 4453,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8725344,
+  "standard_error": 0.00014914296551741217,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.12746559999999996,
+  "leak_given_start": 0.1247597993669492
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 8.049116928532385e-15,
+  "log_G_mean_change": 2.121854775216647e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.34331506424231,
+  "A": -8.76869712864095,
+  "D": -1.6529660088581133,
+  "L": -0.9216519267432474,
+  "F": -2.5746179356013603,
+  "log_H": null,
+  "log_G": null,
+  "J_B": null,
+  "A_B": null,
+  "D_B": null,
+  "L_B": null,
+  "F_B": null,
+  "feasible": 0.91094
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 1851,
+  "log_G": 1827,
+  "J_B": 4453,
+  "A_B": 1827,
+  "D_B": 1851,
+  "L_B": 4453,
+  "F_B": 4453,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-CYL/seed0/IND-8.parquet"
+}

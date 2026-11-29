@@ -1,0 +1,85 @@
+{
+ "model": "HIERF-8",
+ "family": "HIER",
+ "n_components": 8,
+ "n_params": 143,
+ "model_file": "results/models/sim/G-IND/seed1/HIERF-8.json",
+ "model_sha256": "0bd1a255b08d083b7e4eba0d420874144c438222c7c3cdb928037db6d1594366",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 5891,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8803362,
+  "standard_error": 0.00014515121423505902,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.11966379999999999,
+  "leak_given_start": 0.11928191524838337
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 8.382183835919932e-15,
+  "log_G_mean_change": 2.9152409652954957e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.299098022542932,
+  "A": -8.737323636107083,
+  "D": -1.6601080278282017,
+  "L": -0.9016663586076448,
+  "F": -2.561774386435846,
+  "log_H": null,
+  "log_G": null,
+  "J_B": null,
+  "A_B": null,
+  "D_B": null,
+  "L_B": null,
+  "F_B": null,
+  "feasible": 0.88218
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 1401,
+  "log_G": 1346,
+  "J_B": 5891,
+  "A_B": 1346,
+  "D_B": 1401,
+  "L_B": 5891,
+  "F_B": 5891,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-IND/seed1/HIERF-8.parquet"
+}

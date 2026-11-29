@@ -1,0 +1,83 @@
+# Simulation rehearsal: synthetic passes from three generators built on real-data fits
+# of the training split. Each generator is a fitted model and a rule.
+
+generators:
+  # Samples from the fitted IND-8: no dependence inside components.
+  G-IND: {model: IND-8, key: 1, feasible_only: false}
+  # Samples from the fitted CYL-8: dependence inside components.
+  G-CYL: {model: CYL-8, key: 2, feasible_only: false}
+  # Samples from the fitted IND-8, kept only if the pass starts on the pitch, ends on
+  # the pitch and is at least 1 m long. Dependence comes only from the pitch boundary.
+  G-BND: {model: IND-8, key: 3, feasible_only: true}
+
+# Replicates per generator: seed index 0 .. n_seeds - 1.
+n_seeds: 5
+# Passes per replicate.
+n_train: 200000
+n_held_out: 50000
+# Synthetic matches are blocks of this many passes, so that the match bootstrap of the
+# real data runs unchanged. All matches are in one synthetic competition.
+passes_per_match: 1000
+competition_id: 0
+
+# Named child streams of the master seed. The keys of a stream are the key of the
+# generator and the seed index, so the training and the held-out draws of every
+# replicate are independent.
+seed_streams:
+  train: simulation-train
+  held_out: simulation-held-out
+
+# Draws per block of the rejection sampler of a feasible-only generator. The blocks come
+# from one random stream, one after the other, so this value is part of the samples.
+rejection_block: 100000
+
+# Models fitted on the training rows of every synthetic set. IND-12, CYL-8, HIERF-8 and
+# HIERI-8 have the same number of free parameters (143); IND-8 has the same number of
+# components as CYL-8.
+fits:
+  models:
+    - {family: IND, K: 8}
+    - {family: IND, K: 12}
+    - {family: CYL, K: 8}
+    - {family: HIERF, K: 8}
+    - {family: HIERI, K: 8}
+  # Threads of one fit, and fits that run at the same time.
+  jobs: 4
+  workers: 2
+
+# Scoring of the fitted models and of the model of the generator on the held-out rows.
+scoring:
+  split: val
+  # Name of the model of the generator in file names and tables.
+  true_model: "TRUE"
+  jobs: 4
+  workers: 2
+
+# Tables and the figure of the rehearsal (scripts/05_make_tables.py).
+tables:
+  prefix: sim
+  metrics: [J, A, D, L, F, J_B, A_B, D_B, L_B, F_B]
+  # Plain per-pass standard error of the mean, reported for these metrics.
+  standard_error_metrics: [J, J_B]
+  # Paired differences "model minus reference": equal number of components, equal number
+  # of free parameters, and the model of the generator.
+  references: [IND-8, IND-12, "TRUE"]
+  # The match bootstrap of one set uses the key of the generator and the seed index as the
+  # keys of its seed stream, so all comparisons on one set share the resampled matches.
+  table1:
+    reference: IND-12
+    extra_references: [IND-8]
+    difference_metrics: [J, F, F_B]
+  summary:
+    comparisons:
+      - {model: CYL-8, reference: IND-8}
+      - {model: CYL-8, reference: IND-12}
+    metrics: [J, F, F_B]
+    # Best fitted model minus the model of the generator. A feasible-only generator is
+    # compared on the conditioned score, because its density is the conditioned model.
+    best_against_truth: {G-IND: J, G-CYL: J, G-BND: J_B}
+  figure:
+    name: paired_difference
+    model: CYL-8
+    reference: IND-8
+    panels: [J, F_B]

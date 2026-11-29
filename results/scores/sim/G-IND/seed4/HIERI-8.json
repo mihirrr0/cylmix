@@ -1,0 +1,85 @@
+{
+ "model": "HIERI-8",
+ "family": "HIER",
+ "n_components": 8,
+ "n_params": 143,
+ "model_file": "results/models/sim/G-IND/seed4/HIERI-8.json",
+ "model_sha256": "5a0447b035050b1a108b24493c1dc06ca37965d377ac695b40419db441602f11",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 5829,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8549228,
+  "standard_error": 0.00015749908319743325,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.14507720000000002,
+  "leak_given_start": 0.1446062104587075
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 6.661338147750939e-15,
+  "log_G_mean_change": 2.5421297011885004e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.34312316046726,
+  "A": -8.74116086646707,
+  "D": -1.6730054382165152,
+  "L": -0.9289568557836739,
+  "F": -2.6019622940001894,
+  "log_H": null,
+  "log_G": null,
+  "J_B": null,
+  "A_B": null,
+  "D_B": null,
+  "L_B": null,
+  "F_B": null,
+  "feasible": 0.88342
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 1401,
+  "log_G": 1324,
+  "J_B": 5829,
+  "A_B": 1324,
+  "D_B": 1401,
+  "L_B": 5829,
+  "F_B": 5829,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-IND/seed4/HIERI-8.parquet"
+}

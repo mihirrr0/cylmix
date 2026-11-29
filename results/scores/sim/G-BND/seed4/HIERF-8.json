@@ -1,0 +1,85 @@
+{
+ "model": "HIERF-8",
+ "family": "HIER",
+ "n_components": 8,
+ "n_params": 143,
+ "model_file": "results/models/sim/G-BND/seed4/HIERF-8.json",
+ "model_sha256": "08e2828a885d2711f5506f692e71b0659764f6238b20a4abac9602415bb072fd",
+ "split": "val",
+ "final": false,
+ "n_passes": 50000,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "629333a00b26c53b56189b59feff218353442184",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.9406152,
+  "standard_error": 0.00010569602218528379,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.059384800000000015,
+  "leak_given_start": 0.04791066304878229
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 8.32320323773672e-15,
+  "log_G_mean_change": 3.1371051589790253e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.04760639853559,
+  "A": -8.620731170141651,
+  "D": -1.5844302395965908,
+  "L": -0.8424449887973471,
+  "F": -2.4268752283939374,
+  "log_H": -0.04594207630830812,
+  "log_G": -0.05046443993587109,
+  "J_B": -10.986385248831766,
+  "A_B": -8.6099744603737,
+  "D_B": -1.5799078759690277,
+  "L_B": -0.7965029124890388,
+  "F_B": -2.3764107884580667,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/sim/G-BND/seed4/HIERF-8.parquet"
+}
