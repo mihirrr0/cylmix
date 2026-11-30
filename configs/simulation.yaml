@@ -1,6 +1,15 @@
 # Simulation rehearsal: synthetic passes from three generators built on real-data fits
 # of the training split. Each generator is a fitted model and a rule.
 
+# Folder of the fitted generator models <model>.json with their fit reports. These are
+# fits of IND-8 and CYL-8 on the real training passes with the controls of the file
+# "numerics" below. They are not the IND-8 and CYL-8 of the main experiment
+# (results/models/), which are fitted with configs/numerics.yaml.
+generator_models: results/models/sim/generators
+
+# Estimation and scoring controls of the rehearsal: the rule of SPEC version 1.2.
+numerics: configs/numerics_simulation.yaml
+
 generators:
   # Samples from the fitted IND-8: no dependence inside components.
   G-IND: {model: IND-8, key: 1, feasible_only: false}

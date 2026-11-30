@@ -1,8 +1,9 @@
 """Fit one model on the training passes of a data file and write it with a fit report.
 
 This is the one fitting path of all families (SPEC section 5). IND, CYL, HIERF and HIERI
-use the stable start of ``cylmix.init.fit``: seeding and short runs on a subsample, then
-the best short runs to convergence on all rows. GMM4 uses ``fit_gmm4``. The data file is
+use the stable start of ``cylmix.init.fit``: seeding and search runs on a subsample, then
+the best search runs to convergence on all rows. GMM4 uses ``fit_gmm4``, which follows the
+same rule on the same subsample. The data file is
 any parquet table with the model columns ``s_x, s_y, ell, theta`` and a ``split`` column:
 the real pass table or a synthetic one. Only its training rows are read.
 
@@ -12,6 +13,7 @@ log-likelihood of every final run, seed, config values, data file, code state an
 A fit that ends as ``numerical-failure`` is reported like any other fit.
 """
 
+import hashlib
 import json
 import logging
 import math
@@ -54,8 +56,8 @@ class Fitted:
     """Result of ``fit_family``.
 
     ``report`` is the report of the kept run and ``model`` its model. ``final_reports``
-    are the runs on all rows (the full runs of the stable start, or the starts of GMM4)
-    and ``short_reports`` the short runs on the subsample (none for GMM4).
+    are the runs on all rows (the full runs of the stable start) and ``short_reports``
+    the search runs on the subsample.
     ``config`` holds the config values that the fit used and ``wall_seconds`` its time.
     """
 
@@ -91,6 +93,29 @@ def load_training_arrays(path: str | Path, split: str = TRAIN) -> tuple[np.ndarr
     return z, theta
 
 
+def fit_controls(family: str, numerics: Mapping[str, Any]) -> dict[str, Any]:
+    """The config values that a fit of ``family`` uses, as plain dictionaries.
+
+    These are the blocks ``em`` and ``initialization`` of the numerics config, and
+    ``gmm4`` for GMM4. They go into the fit report, and ``controls_sha256`` of them tells
+    if a stored fit was made with the controls of a config file.
+    """
+    check_family(family)
+    config: dict[str, Any] = {
+        "em": asdict(EMControls.from_mapping(numerics["em"])),
+        "initialization": asdict(InitControls.from_mapping(numerics["initialization"])),
+    }
+    if family == GMM4_NAME:
+        config["gmm4"] = asdict(GMM4Controls.from_mapping(numerics["gmm4"]))
+    return config
+
+
+def controls_sha256(config: Mapping[str, Any]) -> str:
+    """SHA-256 of the fit controls ``config`` (``fit_controls``), from their sorted JSON text."""
+    text = json.dumps(config, sort_keys=True, allow_nan=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def fit_family(
     family: str,
     K: int,
@@ -111,19 +136,23 @@ def fit_family(
     check_family(family)
     keys = tuple(operator.index(key) for key in stream_keys)
     controls = EMControls.from_mapping(numerics["em"])
-    config: dict[str, Any] = {"em": asdict(controls)}
+    init_controls = InitControls.from_mapping(numerics["initialization"])
+    config = fit_controls(family, numerics)
     started = time.perf_counter()
     if family == GMM4_NAME:
-        gmm4_controls = GMM4Controls.from_mapping(numerics["gmm4"])
-        config["gmm4"] = asdict(gmm4_controls)
         done = fit_gmm4(
-            K, z, theta, controls, master_seed, gmm4_controls=gmm4_controls, stream_keys=keys
+            K,
+            z,
+            theta,
+            controls,
+            master_seed,
+            gmm4_controls=GMM4Controls.from_mapping(numerics["gmm4"]),
+            init_controls=init_controls,
+            stream_keys=keys,
         )
         model, report = done.model, done.report
-        final_reports, short_reports = done.start_reports, ()
+        final_reports, short_reports = done.full_reports, done.short_reports
     else:
-        init_controls = InitControls.from_mapping(numerics["initialization"])
-        config["initialization"] = asdict(init_controls)
         result = fit(
             family,
             K,
@@ -164,12 +193,13 @@ def time_iterations(
     """Time of one EM iteration on all rows, and the largest time of the whole fit.
 
     Compute rule of SPEC section 5: measure one iteration first, then estimate the total.
-    The start is the one of short run 0 of the fit (seeding on the subsample), followed
+    The start is the one of search run 0 of the fit (seeding on the subsample), followed
     by ``iterations`` EM iterations on all rows. The time of the seeding and of the set-up
     of the run is inside the measured time, so the value per iteration is a little high.
-    For GMM4 it is one scikit-learn start with ``iterations`` updates.
+    For GMM4 it is one scikit-learn run from its own start with ``iterations`` updates on
+    all rows, and one more update from the parameters it reached.
 
-    ``worst_case_seconds`` assumes that every run goes to the iteration limit: the short
+    ``worst_case_seconds`` assumes that every run goes to the iteration limit: the search
     runs on the subsample and the final runs on all rows. HIERI has two stages per run,
     each with its own limit, so its worst case is two times this value.
     """
@@ -179,21 +209,31 @@ def time_iterations(
     limited = replace(controls, max_iterations=int(iterations))
     n = int(theta.shape[0])
     started = time.perf_counter()
+    init_controls = InitControls.from_mapping(numerics["initialization"])
+    n_final = init_controls.n_full_runs
+    n_sub = min(n, init_controls.subsample_size)
+    short_equivalent = init_controls.n_short_runs * init_controls.short_run_iterations * n_sub / n
     if family == GMM4_NAME:
-        gmm4_controls = GMM4Controls.from_mapping(numerics["gmm4"])
+        # One search run on all rows with the wanted number of updates, and the shortest
+        # final run that the rule allows.
         done = fit_gmm4(
             K,
             z,
             theta,
-            limited,
+            replace(controls, max_iterations=1),
             master_seed,
-            gmm4_controls=replace(gmm4_controls, n_starts=1),
+            gmm4_controls=GMM4Controls.from_mapping(numerics["gmm4"]),
+            init_controls=replace(
+                init_controls,
+                subsample_size=n,
+                n_short_runs=1,
+                short_run_iterations=int(iterations),
+                n_full_runs=1,
+            ),
             stream_keys=keys,
         )
-        measured = done.report.iterations
-        n_final, short_equivalent = gmm4_controls.n_starts, 0.0
+        measured = done.short_reports[0].iterations + done.report.iterations
     else:
-        init_controls = InitControls.from_mapping(numerics["initialization"])
         plug_in = get_family(family)
         rows = subsample_rows(
             n, init_controls.subsample_size, stream(master_seed, SUBSAMPLE_STREAM, *keys)
@@ -202,10 +242,6 @@ def time_iterations(
         start = first_model(plug_in, K, z[rows], theta[rows], rng, controls, init_controls)
         _, report = run_fit(plug_in, start.model, z, theta, limited, n_jobs=n_jobs)
         measured = report.iterations
-        n_final = init_controls.n_full_runs
-        short_equivalent = (
-            init_controls.n_short_runs * init_controls.short_run_iterations * rows.shape[0] / n
-        )
     elapsed = time.perf_counter() - started
     per_iteration = elapsed / measured if measured else float("nan")
     return {
@@ -263,8 +299,10 @@ def fit_summary(fitted: Fitted) -> dict[str, Any]:
     ``final_log_likelihoods`` are the mean training log-likelihoods of all final runs, in
     run order, and ``final_log_likelihood_range`` is the largest minus the smallest
     finite one: the risk that comes from the start (SPEC section 5, initialization
-    step 4). ``seconds_per_iteration`` is the wall time over ``effective_iterations``. It
-    holds the time of the seeding too, so it is an upper value.
+    step 4). ``search_log_likelihoods`` are the subsample log-likelihoods at the end of
+    all search runs, in seed order; ``short_runs`` holds their status and iterations.
+    ``seconds_per_iteration`` is the wall time over ``effective_iterations``. It holds
+    the time of the seeding too, so it is an upper value.
     """
     report = fitted.report
     n = report.n_points
@@ -289,6 +327,7 @@ def fit_summary(fitted: Fitted) -> dict[str, Any]:
         "log_likelihood": _plain(report.log_likelihood),
         "final_log_likelihoods": values,
         "final_log_likelihood_range": (max(finite) - min(finite)) if finite else None,
+        "search_log_likelihoods": [_plain(run.log_likelihood) for run in fitted.short_reports],
         "n_final_runs_failed": sum(run.status == NUMERICAL_FAILURE for run in fitted.final_reports),
         "kept_final_run": next(i for i, run in enumerate(fitted.final_reports) if run is report),
         "final_runs": [run_summary(run) for run in fitted.final_reports],
@@ -329,6 +368,7 @@ def fit_to_files(
     report_file = out_dir / f"{name}.fit.json"
     keys = [operator.index(key) for key in stream_keys]
     numerics = load_config(numerics_file)
+    controls = fit_controls(family, numerics)
     code = git_state(repo)
     z, theta = load_training_arrays(data_file, split)
     n = int(theta.shape[0])
@@ -376,8 +416,9 @@ def fit_to_files(
         "config": {
             "numerics": shown(numerics_file, repo),
             "experiment": shown(experiment_file, repo),
-            **({} if fitted is None else fitted.config),
+            **controls,
         },
+        "controls_sha256": controls_sha256(controls),
         **code,
     }
     report_file.write_text(json.dumps(report, indent=1, allow_nan=False) + "\n")

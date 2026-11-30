@@ -62,6 +62,7 @@ def _mapping() -> dict:
         "competition_id": 0,
         "seed_streams": {"train": "simulation-train", "held_out": "simulation-held-out"},
         "rejection_block": 10,
+        "numerics": "configs/numerics_simulation.yaml",
         "fits": {
             "models": [{"family": "IND", "K": 8}, {"family": "CYL", "K": 8}],
             "jobs": 4,
@@ -190,6 +191,8 @@ def test_fit_commands_use_the_keys_of_the_set(setup):
         "1",
         "--jobs",
         "4",
+        "--numerics",
+        str(paths.root / "configs/numerics_simulation.yaml"),
     )
     # All models of one set share the keys.
     assert tasks[-2].command[6:9] == last.command[6:9]
@@ -211,6 +214,10 @@ def test_score_commands_read_the_held_out_rows(setup):
     )
     assert command[command.index("--results-dir") + 1] == str(
         paths.root / "results/scores/sim/G-A/seed0"
+    )
+    # The rehearsal is scored with its own controls file, as it is fitted.
+    assert command[command.index("--numerics") + 1] == str(
+        paths.root / "configs/numerics_simulation.yaml"
     )
     assert "--final" not in " ".join(" ".join(task.command) for task in tasks)
 

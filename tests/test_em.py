@@ -74,8 +74,8 @@ def _perturbed_start(truth, rng, family):
 def test_controls_come_from_the_config_file():
     controls = EMControls.from_yaml(NUMERICS)
     assert controls == EMControls(
-        max_iterations=1000,
-        stop_tolerance=1e-6,
+        max_iterations=5000,
+        stop_tolerance=1e-8,
         weight_floor=1e-9,
         covariance_eigenvalue_floor=1e-6,
         ridge=1e-6,

@@ -10,6 +10,11 @@ from cylmix.init import InitControls
 from cylmix.models import CYL, GMM4, HIER, IND
 
 NUMERICS = Path(__file__).resolve().parents[1] / "configs" / "numerics.yaml"
+# Estimation controls of the model tests: those of the simulation study (stop tolerance
+# 1e-6, 10 short runs of 20 iterations). The recorded numbers and the sizes of the small
+# test sets belong to these values, and this file does not change with the controls of
+# the main experiment. The tests of the main controls are in test_configs.py.
+FIT_NUMERICS = NUMERICS.with_name("numerics_simulation.yaml")
 
 # Typical size of (s_x, s_y, ell): metres, metres, log metres.
 SCALE = np.array([8.0, 6.0, 0.5])
@@ -17,12 +22,12 @@ CENTER = np.array([52.0, 34.0, 2.6])
 
 
 def em_controls(**changes) -> EMControls:
-    """Controls of the config file, with optional overrides for small test data."""
-    return replace(EMControls.from_yaml(NUMERICS), **changes)
+    """Controls of ``FIT_NUMERICS``, with optional overrides for small test data."""
+    return replace(EMControls.from_yaml(FIT_NUMERICS), **changes)
 
 
 def init_controls(**changes) -> InitControls:
-    return replace(InitControls.from_yaml(NUMERICS), **changes)
+    return replace(InitControls.from_yaml(FIT_NUMERICS), **changes)
 
 
 def random_parts(rng: np.random.Generator, k: int, spread: float = 2.5) -> dict[str, np.ndarray]:

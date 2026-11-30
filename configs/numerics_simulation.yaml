@@ -1,0 +1,98 @@
+# Numerical controls of the simulation rehearsal (SPEC section 9, Phase 4).
+#
+# The rehearsal and the two generator fits (results/models/sim/generators/) were run with
+# the estimation controls of SPEC version 1.2: 10 short runs of 20 EM iterations on the
+# subsample, the best 3 run on all rows, stop tolerance 1e-6, at most 1,000 iterations.
+# The main experiment uses configs/numerics.yaml (SPEC version 1.3, amendment 5). This
+# file keeps the old values, so that the rehearsal can be built again as it was:
+# scripts/04_fit_and_score_sim.py reads it (key "numerics" of configs/simulation.yaml).
+
+em:
+  max_iterations: 1000
+  # Stop when |change of mean log-lik| <= stop_tolerance * (1 + |mean log-lik|).
+  stop_tolerance: 1.0e-6
+  # Floor of the mixture weights.
+  weight_floor: 1.0e-9
+  # Floor of the covariance eigenvalues.
+  covariance_eigenvalue_floor: 1.0e-6
+  # Ridge of the cylindrical regression: B = s12 (s22 + ridge * I)^-1.
+  ridge: 1.0e-6
+  # Allowed range of the von Mises concentration.
+  kappa_min: 1.0e-6
+  kappa_max: 1.0e+3
+  # Smallest effective size of a component (sum of responsibilities, in passes).
+  min_effective_size: 200
+  # Largest number of component re-initializations in one EM run (the short run, the
+  # full run and each stage of the two-stage hierarchical fit count separately).
+  max_reinitializations: 100
+
+# Stable start: seeding on a subsample, short runs, then full runs of the best seeds.
+initialization:
+  # Random training subsample used for the seeding and the short runs (passes).
+  subsample_size: 100000
+  # k-means++ seeding with the cylindrical distance. lambda sets the relative
+  # contribution of the direction term.
+  kmeanspp_lambda: 1
+  # Floor of 1 - R^2 in the direction term of the distance (R: mean resultant length).
+  resultant_floor: 1.0e-6
+  max_lloyd_steps: 10
+  # Short-run multi-start on the subsample.
+  n_short_runs: 10
+  short_run_iterations: 20
+  # Short runs kept (best subsample log-likelihood) and run to convergence on the
+  # full training set.
+  n_full_runs: 3
+
+# Gaussian reference model on (s_x, s_y, e_x, e_y), fitted with scikit-learn. It is not a
+# model of the rehearsal. The block is here so that the file has every block of
+# configs/numerics.yaml.
+gmm4:
+  covariance_type: full
+  init: k-means++
+
+# Scores of held-out passes and the pitch-conditioned model.
+scoring:
+  # Equally spaced angle nodes theta_k = -pi + (k + 1/2) * 2 pi / n of p(s) of CYL.
+  theta_nodes: 720
+  # Gauss-Legendre nodes on each of the 8 panels of the edge-panel rule of G(s).
+  panel_nodes: 180
+  # Monte Carlo estimate of P(F), the feasible mass of a model: draws from the model.
+  feasible_mc_samples: 5000000
+  # Draws per block. Each block has its own random stream, so this value is part of
+  # the estimate.
+  feasible_mc_block: 250000
+  # Passes per block of the node kernel (memory only, no effect on the values).
+  chunk_rows: 16
+  # Slack in metres of the feasibility test of scored passes. The end point is rebuilt
+  # from (s, ell, theta) and can miss a border by rounding.
+  feasible_tolerance_m: 1.0e-9
+  # Quadrature check of a scoring run: passes in the fixed random sample on which the
+  # node counts are doubled.
+  quadrature_check_passes: 2000
+  # A log G(s) above this value is counted as G > 1 (a sign of a quadrature problem).
+  log_g_tolerance: 1.0e-9
+  # Largest change of log p(s) of CYL and of log G(s) under doubled nodes (in log units)
+  # that the quadrature check accepts.
+  quadrature_check_tolerance: 1.0e-6
+
+# Zone probabilities P(zone | s) of the decision metrics (16 x 12 zones).
+zones:
+  # Gauss-Legendre nodes on each of the 8 panels of the edge-panel rule, the nodes of
+  # G(s). Chosen by the convergence test: the smallest number, doubling from the 180
+  # of G(s), whose doubling changes the zone vectors by a mean total variation below
+  # the tolerance.
+  # Result of 2026-11-24 on 500 synthetic starts and random models of the four
+  # families: 180. Change from 180 to 360: mean 3.2e-5 to 9.7e-5, largest of one start
+  # 9.5e-5 to 9.3e-4. To be run again on the fitted models.
+  panel_nodes: 180
+  convergence_tolerance: 1.0e-3
+  # Start points of the convergence test.
+  convergence_starts: 500
+  # Start points per block (memory only, no effect on the values).
+  chunk_rows: 16
+
+# If the estimated fitting time of one phase is above the limit, fit on a fixed random
+# sample of training passes drawn by match.
+compute:
+  max_phase_hours: 8
+  fallback_sample_size: 500000

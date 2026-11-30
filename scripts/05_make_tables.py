@@ -1,5 +1,16 @@
 """Build score tables: means per model and paired differences to a reference (SPEC section 6).
 
+All tables, figures and the H1 file of the main experiment, for one split:
+
+    uv run python scripts/05_make_tables.py --config configs/main_experiment.yaml --split val
+    uv run python scripts/05_make_tables.py --config configs/main_experiment.yaml --split test
+
+This reads the fit reports, the score summaries and the per-pass scores of the models of
+``configs/budgets.yaml`` and writes ``results/tables/main/<split>/`` and
+``results/figures/main/<split>/`` (see ``cylmix.main_report`` for the files). The split
+``val`` gives ``h1_validation_preview``; only the split ``test`` gives ``h1_verdict``,
+and it also reads the score files of the external split and needs a clean git tree.
+
 All tables and the figure of the simulation rehearsal, from the config alone:
 
     uv run python scripts/05_make_tables.py --config configs/simulation.yaml
@@ -25,7 +36,9 @@ import json
 import logging
 from pathlib import Path
 
-from cylmix.config import load_config
+from cylmix.config import competitions, load_config
+from cylmix.main_report import MainPaths, build, require_clean_code, write
+from cylmix.main_tables import CONFIG_BLOCK, MainControls
 from cylmix.rehearsal import RehearsalControls, RehearsalPaths
 from cylmix.rehearsal_report import (
     ReportControls,
@@ -99,6 +112,47 @@ def simulation_tables(args: argparse.Namespace, master_seed: int, bootstrap: dic
     logging.info("%d files written, record in %s", len(outputs), record_file)
 
 
+def main_tables(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+    config: dict,
+    experiment: dict,
+    master_seed: int,
+) -> None:
+    """All tables, figures and the H1 file of the main experiment for one split."""
+    controls = MainControls.from_mappings(config, load_config(args.budgets))
+    if args.split is None:
+        parser.error("the main experiment needs --split")
+    if args.split == controls.verdict_split:
+        require_clean_code(args.repo, args.split)
+    paths = MainPaths.under(args.root, config)
+    names = {
+        group: {
+            int(entry["competition_id"]): str(entry["name"])
+            for entry in competitions(experiment)
+            if entry["group"] == group
+        }
+        for group in ("core", "external")
+    }
+    bootstrap = {
+        "master_seed": master_seed,
+        "n_resamples": int(experiment["bootstrap"]["n_resamples"]),
+        "level": float(experiment["bootstrap"]["interval_level"]),
+    }
+    result = build(controls, paths, args.split, names, **bootstrap)
+    outputs = write(
+        result,
+        controls,
+        paths,
+        **bootstrap,
+        config_files={"main": args.config, "budgets": args.budgets, "experiment": args.experiment},
+        report_block=config[CONFIG_BLOCK],
+        repo=args.repo,
+    )
+    logging.info("H1 rule on the split %s: %s", args.split, result.h1["outcome"])
+    logging.info("%d files written, record in %s", len(outputs), outputs[-1])
+
+
 def one_table(
     args: argparse.Namespace,
     parser: argparse.ArgumentParser,
@@ -133,6 +187,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "simulation.yaml")
     parser.add_argument("--experiment", type=Path, default=ROOT / "configs" / "experiment.yaml")
+    parser.add_argument("--budgets", type=Path, default=ROOT / "configs" / "budgets.yaml")
+    parser.add_argument(
+        "--split", choices=["val", "test"], help="split of the main experiment tables"
+    )
     parser.add_argument("--root", type=Path, default=ROOT, help="folder of data/ and results/")
     parser.add_argument("--repo", type=Path, default=ROOT, help="git repository of the code")
     parser.add_argument("--seed", type=int, help="master seed (default: the one of the config)")
@@ -155,6 +213,10 @@ def main(argv: list[str] | None = None) -> None:
     master_seed = int(args.seed if args.seed is not None else experiment["master_seed"])
     if args.scores:
         one_table(args, parser, master_seed, experiment["bootstrap"])
+        return
+    config = load_config(args.config)
+    if CONFIG_BLOCK in config:
+        main_tables(args, parser, config, experiment, master_seed)
     else:
         simulation_tables(args, master_seed, experiment["bootstrap"])
 

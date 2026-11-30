@@ -287,9 +287,17 @@ def test_gmm4_goes_through_its_own_fit(workspace):
     assert workspace["run"]("GMM4", 2, "gmm4") == 0
     report = workspace["report"]("gmm4", "GMM4-2")
     assert report["family"] == "GMM4" and report["status"] == CONVERGED
-    assert report["short_runs"] == [] and len(report["final_runs"]) == 3
+    # The start rule of the other families: search runs on the subsample, then final runs.
+    start = workspace["numerics"]["initialization"]
+    assert len(report["short_runs"]) == start["n_short_runs"]
+    assert len(report["final_runs"]) == start["n_full_runs"]
+    assert {run["n_points"] for run in report["short_runs"]} == {start["subsample_size"]}
+    assert {run["n_points"] for run in report["final_runs"]} == {N_TRAIN}
+    assert report["search_log_likelihoods"] == [
+        run["log_likelihood"] for run in report["short_runs"]
+    ]
     assert report["config"]["gmm4"] == workspace["numerics"]["gmm4"]
-    assert "initialization" not in report["config"]
+    assert report["config"]["initialization"] == start
     model = model_from_json((workspace["tmp"] / "gmm4" / "GMM4-2.json").read_text())
     assert model.family == "GMM4" and model.K == 2
 

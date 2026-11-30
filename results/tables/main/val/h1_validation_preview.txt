@@ -1,0 +1,14 @@
+VALIDATION PREVIEW, NOT THE H1 VERDICT.
+The decision rule of H1 is defined on the test split. This file applies the same rule to the validation split as a preview.
+Outcome of the rule on this split: helps
+Split: val. Score: F_B. Difference: CYL minus IND at equal parameter budget, in nats per pass.
+Interval: 95% percentile interval of the match bootstrap, 5000 resamples.
+
+budget     q  model   reference   difference       lower       upper  interval   better
+B1        71  CYL-4   IND-6         0.017874    0.014999    0.020880  above 0    CYL-4
+B2       143  CYL-8   IND-12        0.011078    0.008759    0.013309  above 0    CYL-8
+B3       287  CYL-16  IND-24        0.039337    0.036934    0.041820  above 0    CYL-16
+B4       575  CYL-32  IND-48        0.025449    0.023464    0.027458  above 0    CYL-32
+
+Intervals above 0: 4. Containing 0: 0. Below 0: 0.
+Rule: Delta = F_B(CYL) - F_B(IND) at each of the 4 budgets, with its 95% match-bootstrap interval. "helps": the interval is above 0 at 3 or 4 budgets. "does not help": the interval contains 0 or is below 0 at 3 or 4 budgets. "mixed": all other cases.

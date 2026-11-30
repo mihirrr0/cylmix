@@ -13,12 +13,13 @@ feasible passes only. Every table states both row counts, ``n`` and ``n_feasible
 """
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 from cylmix.stats import DEFAULT_LEVEL, DEFAULT_N_RESAMPLES, paired_bootstrap
 
@@ -88,28 +89,52 @@ class ScoreSet:
         """Values of ``metric`` of ``model`` on the passes that the metric uses."""
         return self.scores[model][metric].to_numpy(dtype=float)[self.rows(metric)]
 
+    def select(self, models: Sequence[str]) -> "ScoreSet":
+        """The same passes with the named models only, in the order given (no copy)."""
+        missing = [model for model in models if model not in self.scores]
+        if missing:
+            raise ValueError(f"models {missing} are not among the scored models {self.models}")
+        return ScoreSet(
+            passes=self.passes,
+            feasible=self.feasible,
+            scores={model: self.scores[model] for model in models},
+            n_params={model: self.n_params[model] for model in models},
+        )
 
-def score_set(
-    frames: Mapping[str, pd.DataFrame], n_params: Mapping[str, int | None] | None = None
+    def subset(self, rows: np.ndarray) -> "ScoreSet":
+        """All models on the passes of the boolean mask ``rows``, in the same pass order."""
+        rows = np.asarray(rows)
+        if rows.dtype != bool or rows.shape != (self.n,):
+            raise ValueError(f"rows must be a boolean mask of length {self.n}")
+        return ScoreSet(
+            passes=self.passes.loc[rows].reset_index(drop=True),
+            feasible=self.feasible[rows],
+            scores={
+                model: frame.loc[rows].reset_index(drop=True)
+                for model, frame in self.scores.items()
+            },
+            n_params=dict(self.n_params),
+        )
+
+
+def _joined(
+    tables: Iterable[tuple[str, pd.DataFrame]], n_params: Mapping[str, int | None]
 ) -> ScoreSet:
-    """Join the per-pass tables of several models and check that they describe the same passes.
+    """One ``ScoreSet`` from (model, table) pairs, read and checked one at a time.
 
-    Each table needs the identity columns and ``feasible``. The identity columns and
-    ``feasible`` must be equal in all tables, row by row.
+    Only the first table keeps its identity columns, so a lazy iterable of many large
+    tables needs the memory of the score columns alone.
     """
-    if not frames:
-        raise ValueError("no score tables were given")
-    n_params = dict(n_params or {})
-    first_name = next(iter(frames))
     needed = [*ID_COLUMNS, FEASIBLE]
-    for name, frame in frames.items():
+    first_name, first = "", None
+    scores: dict[str, pd.DataFrame] = {}
+    for name, frame in tables:
         missing = [column for column in needed if column not in frame.columns]
         if missing:
             raise ValueError(f"the score table of {name} has no column {missing}")
-    first = frames[first_name].reset_index(drop=True)
-    scores: dict[str, pd.DataFrame] = {}
-    for name, frame in frames.items():
         frame = frame.reset_index(drop=True)
+        if first is None:
+            first_name, first = name, frame[needed]
         if len(frame) != len(first):
             raise ValueError(
                 f"{name} has {len(frame)} passes and {first_name} has {len(first)}: "
@@ -122,6 +147,8 @@ def score_set(
                     "the models were not scored on the same passes"
                 )
         scores[name] = frame.drop(columns=needed)
+    if first is None:
+        raise ValueError("no score tables were given")
     return ScoreSet(
         passes=first[list(ID_COLUMNS)],
         feasible=first[FEASIBLE].to_numpy(dtype=bool),
@@ -130,21 +157,45 @@ def score_set(
     )
 
 
+def score_set(
+    frames: Mapping[str, pd.DataFrame], n_params: Mapping[str, int | None] | None = None
+) -> ScoreSet:
+    """Join the per-pass tables of several models and check that they describe the same passes.
+
+    Each table needs the identity columns and ``feasible``. The identity columns and
+    ``feasible`` must be equal in all tables, row by row.
+    """
+    return _joined(frames.items(), dict(n_params or {}))
+
+
+def _read_table(path: str | Path, columns: Sequence[str] | None) -> pd.DataFrame:
+    """One per-pass table; with ``columns``, only those of them that the file holds."""
+    if columns is None:
+        return pd.read_parquet(path)
+    held = set(pq.read_schema(path).names)
+    wanted = [*ID_COLUMNS, FEASIBLE, *columns]
+    return pd.read_parquet(path, columns=[column for column in wanted if column in held])
+
+
 def read_score_set(
     score_files: Mapping[str, str | Path],
     summary_files: Mapping[str, str | Path] | None = None,
+    columns: Sequence[str] | None = None,
 ) -> ScoreSet:
     """Read the per-pass tables (parquet) of several models into one ``ScoreSet``.
 
     ``summary_files`` maps a model to the JSON summary of the scoring script. Its entry
-    ``n_params`` gives the number of free parameters of the model.
+    ``n_params`` gives the number of free parameters of the model. ``columns`` names the
+    score columns to read (default: all); a column that a file does not hold is skipped,
+    because not every family has every score. The identity columns and ``feasible`` are
+    always read.
     """
-    frames = {name: pd.read_parquet(path) for name, path in score_files.items()}
     n_params = {
         name: int(json.loads(Path(path).read_text())["n_params"])
         for name, path in (summary_files or {}).items()
     }
-    return score_set(frames, n_params)
+    tables = ((name, _read_table(path, columns)) for name, path in score_files.items())
+    return _joined(tables, n_params)
 
 
 def mean_table(

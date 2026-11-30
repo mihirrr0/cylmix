@@ -1,0 +1,139 @@
+# Main experiment on the real passes (SPEC sections 1, 4 and 6).
+#
+# The models are those of configs/budgets.yaml: one model per family at each of the
+# budgets B1 to B4, and IND-K for the equal-K comparison (24 models).
+
+# Fits, validation scores, controls and the final scoring
+# (scripts/run_main_experiment.py). The models are not listed here: they are the models
+# of configs/budgets.yaml, one per family and budget, and IND-K for the equal-K
+# comparison (24 models).
+fits:
+  # Files and folders, relative to the project folder. Model files are
+  # <models>/<name>.json and <name>.fit.json, per-pass scores are
+  # <scores>/<name>__<split>.parquet and score summaries are
+  # <summaries>/<name>__<split>.json, as the block "report" below expects. The control
+  # models use the sub-folders controls/ and replicate/ of these three folders, which
+  # the tables of the main experiment do not read.
+  paths:
+    passes: data/processed/passes.parquet
+    numerics: configs/numerics.yaml
+    experiment: configs/experiment.yaml
+    budgets: configs/budgets.yaml
+    models: results/models
+    scores: data/scores
+    summaries: results/scores
+    # One log file per fit and per scoring.
+    logs: data/logs/main
+    # Per stage: status, flags, iterations and log-likelihood of each fit, and the checks
+    # and mean scores of each scoring.
+    run_summary: results/main_run_summary.json
+    # The same for the stage "final", in a file of its own: the file above is part of the
+    # commit that the final scoring starts from and must not change after it.
+    final_summary: results/main_final_summary.json
+    access_log: results/test_access_log.csv
+    # Result files of the controls: floor.json, nc1.json, seed_replicate.json.
+    controls: results/controls
+    # Tables of passes built for a control (per-pass data, never committed).
+    control_data: data/controls
+
+  # Order of the fits: by family in this order, small K first. The families of the
+  # central comparison come first.
+  family_order: [IND, CYL, GMM4, HIERF, HIERI]
+  # Threads of one fit and of one scoring. One task runs at a time.
+  fit_jobs: 4
+  score_jobs: 8
+  # Split of the stage "score-val" and of the controls.
+  validation_split: val
+  # Locked splits of the stage "final". Each model is scored one time on each of them.
+  final_splits: [test, external]
+
+  # Controls of SPEC section 8.
+  controls:
+    # Every fitted model must beat this model on the validation split.
+    floor: {family: IND, K: 1}
+    # NC1: the direction theta is permuted across passes, inside the training split and
+    # inside the validation split. Then "model minus reference" must have an interval
+    # that contains 0. Only the score J is used: a shuffled pass can end off the pitch.
+    nc1:
+      reference: {family: IND, K: 8}
+      model: {family: CYL, K: 8}
+      # Seed stream of the permutations. Its key is the number of the split (0: train,
+      # 1: validation).
+      shuffle_stream: nc1-direction-shuffle
+      # Stream key of the two fits on the shuffled rows (other subsample, other starts).
+      stream_key: 101
+      # Key of the bootstrap seed stream (see "seed_keys" of the block "report").
+      bootstrap_key: 61
+    # Second fit of both families of the central comparison at every budget, with another
+    # stream key: another subsample and other starts. Per budget, "family minus
+    # reference" on the metric is given for all four pairs of main and second fits.
+    seed_replicate:
+      family: CYL
+      reference: IND
+      stream_key: 201
+      metric: F_B
+
+# Tables, figures and the H1 decision (scripts/05_make_tables.py --split val|test).
+report:
+  # Folders, relative to the project folder. Model files are <models>/<name>.json and
+  # <name>.fit.json; per-pass scores are <scores>/<name>__<split>.parquet; score
+  # summaries are <summaries>/<name>__<split>.json. Outputs go to <tables>/<split>/ and
+  # <figures>/<split>/, so the files of the validation split and of the test split
+  # never share a folder.
+  paths:
+    models: results/models
+    scores: data/scores
+    summaries: results/scores
+    tables: results/tables/main
+    figures: results/figures/main
+
+  # Row order inside a budget. The reference family comes first.
+  families: [IND, CYL, HIERF, HIERI, GMM4]
+  # All differences of the budget tables are "model minus the reference model of the
+  # same budget".
+  reference_family: IND
+  # The family of H1, of the equal-K comparison and of the difference figure.
+  comparison_family: CYL
+
+  metrics:
+    # Main tables: scores of the model conditioned on the feasible set.
+    conditioned: [J_B, A_B, D_B, L_B, F_B]
+    # Supplement: raw scores.
+    raw: [J, A, D, L, F]
+    # Short form for the external competitions.
+    external: [F_B, J_B]
+
+  # Decision rule of SPEC section 1. The verdict exists on the test split only; on any
+  # other split the same rule gives a file named and labelled as a preview.
+  h1:
+    metric: F_B
+    verdict_split: test
+  # Split with the external competitions. Its tables are built with the test split.
+  external_split: external
+
+  # Keys of the bootstrap seed stream. The intervals of all passes of a split use
+  # cylmix.seeds.stream(master_seed, "bootstrap", key); the intervals of one competition
+  # of a split use cylmix.seeds.stream(master_seed, "bootstrap", key, competition_id).
+  # The keys depend on the passes only, so all comparisons on the same passes share the
+  # resampled matches. (The simulation study uses the first keys 1 to 3.)
+  seed_keys:
+    val: 51
+    test: 52
+    external: 53
+
+  # Largest allowed |J - (A + D + L)| and the like, per pass and per table row.
+  identity_tolerance: 1.0e-9
+  # Largest allowed gap between the mean of 1 - G(s) computed from the per-pass table
+  # and the value in the score summary.
+  leak_tolerance: 1.0e-9
+
+  # Decimals in the LaTeX tables. The CSV files are never rounded.
+  latex:
+    mean_decimals: 3
+    difference_decimals: 4
+
+  figures:
+    # Figure 1: this score against the number of free parameters, all models.
+    forecast_metric: F_B
+    # Figure 2: comparison family minus reference family per budget, one panel per score.
+    difference_panels: [A_B, D_B, L_B, J_B, F_B]

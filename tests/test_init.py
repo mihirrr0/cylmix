@@ -71,8 +71,8 @@ def test_init_controls_come_from_the_config_file():
         subsample_size=100_000,
         kmeanspp_lambda=1,
         max_lloyd_steps=10,
-        n_short_runs=10,
-        short_run_iterations=20,
+        n_short_runs=30,
+        short_run_iterations=5000,
         n_full_runs=3,
         resultant_floor=1e-6,
     )

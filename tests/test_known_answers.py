@@ -10,6 +10,7 @@ length on theta.
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,7 @@ from cylmix.distributions import (
     vonmises_logpdf,
 )
 from cylmix.em import EMControls, MStepContext, run_em, von_mises_update
+from cylmix.init import InitControls
 from cylmix.models import (
     CYL,
     CYL_FAMILY,
@@ -41,8 +43,18 @@ from cylmix.seeds import stream
 
 ROOT = Path(__file__).resolve().parents[1]
 MASTER_SEED = 20261115
-CONTROLS = EMControls.from_yaml(ROOT / "configs" / "numerics.yaml")
+# The estimation controls of the simulation study (stop tolerance 1e-6): the sizes of the
+# test sets below were chosen for them, and they do not change with the main experiment.
+CONTROLS = EMControls.from_yaml(ROOT / "configs" / "numerics_simulation.yaml")
 GMM4_CONTROLS = GMM4Controls.from_yaml(ROOT / "configs" / "numerics.yaml")
+# Three GMM4 search runs to convergence. The test sets are smaller than the subsample, so
+# a search run sees all rows.
+GMM4_START = replace(
+    InitControls.from_yaml(ROOT / "configs" / "numerics_simulation.yaml"),
+    n_short_runs=3,
+    short_run_iterations=CONTROLS.max_iterations,
+    n_full_runs=3,
+)
 
 # Typical size of s_x, s_y (metres) and ell (log metres) in the random models.
 UNIT = np.array([6.0, 6.0, 0.45])
@@ -820,12 +832,23 @@ def test_gmm4_fit_trace_never_decreases_and_matches_scipy(rep: int) -> None:
     z = np.column_stack([y[:, :2], np.log(np.hypot(step[:, 0], step[:, 1]))])
     theta = np.arctan2(step[:, 1], step[:, 0])
 
-    fit = fit_gmm4(3, z, theta, CONTROLS, MASTER_SEED, gmm4_controls=GMM4_CONTROLS)
-    assert len(fit.start_reports) == GMM4_CONTROLS.n_starts
-    assert fit.report.log_likelihood == max(r.log_likelihood for r in fit.start_reports)
+    fit = fit_gmm4(
+        3,
+        z,
+        theta,
+        CONTROLS,
+        MASTER_SEED,
+        gmm4_controls=GMM4_CONTROLS,
+        init_controls=GMM4_START,
+    )
+    assert len(fit.short_reports) == len(fit.full_reports) == 3
+    assert fit.report.log_likelihood == max(r.log_likelihood for r in fit.full_reports)
     final = float(ref_log_prob(fit.model, z, theta).mean())
     assert abs(fit.report.log_likelihood - final) < 1e-10
-    for report in fit.start_reports:
+    for report in fit.full_reports:
+        assert report.status == "converged"
+        assert np.diff(report.trace).min() >= -1e-9
+    for report in fit.short_reports:
         assert report.status == "converged" and report.safeguards == ()
         trace = np.array(report.trace)
         assert trace.shape[0] == report.iterations + 1

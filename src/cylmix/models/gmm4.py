@@ -14,7 +14,7 @@ import json
 import operator
 import warnings
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, ClassVar, Self
 
@@ -35,9 +35,11 @@ from cylmix.em import (
     chunk_bounds,
 )
 from cylmix.params import DIM_GMM4, DIM_LINEAR, n_params
-from cylmix.seeds import stream
+from cylmix.seeds import SUBSAMPLE_STREAM, stream, subsample_rows
 
 GMM4_STREAM = "gmm4-start"
+# Stages of the start rule in the seed of a report, as in ``cylmix.init.fit``.
+_SEARCH, _FINAL = "short", "full"
 # Start rules of scikit-learn that ``fit_gmm4`` accepts.
 _INIT_RULES: tuple[str, ...] = ("kmeans", "k-means++", "random", "random_from_data")
 # Number of leading entries of y that form the start position s.
@@ -255,7 +257,6 @@ class GMM4Controls:
 
     covariance_type: str
     init: str
-    n_starts: int
 
     @classmethod
     def from_mapping(cls, gmm4: Mapping[str, Any]) -> "GMM4Controls":
@@ -270,11 +271,18 @@ class GMM4Controls:
 
 @dataclass(frozen=True)
 class GMM4Fit:
-    """Result of ``fit_gmm4``: the kept model, its report and the reports of all starts."""
+    """Result of ``fit_gmm4``: the kept model, its report, and the reports of all runs.
+
+    The layout is the one of ``cylmix.init.FitResult``. ``short_reports`` holds the search
+    runs on the subsample, in seed order. ``full_reports`` holds the runs to convergence
+    on all rows, in the rank order of their search runs. ``report`` is the one of them
+    with the highest log-likelihood.
+    """
 
     model: GMM4
     report: FitReport
-    start_reports: tuple[FitReport, ...]
+    full_reports: tuple[FitReport, ...]
+    short_reports: tuple[FitReport, ...]
 
 
 def _start_report(
@@ -338,17 +346,22 @@ def _run_start(
 
 
 def _check_fit_inputs(
-    K: int, z: np.ndarray, theta: np.ndarray, controls: EMControls, gmm4_controls: GMM4Controls
+    K: int,
+    z: np.ndarray,
+    theta: np.ndarray,
+    controls: EMControls,
+    gmm4_controls: GMM4Controls,
+    init_controls: Any,
 ) -> np.ndarray:
     """Check the arguments of ``fit_gmm4`` and return y = (s, e), shape (N, 4).
 
-    A wrong argument raises ``ValueError`` here, before any start runs. So an error that
-    scikit-learn raises later, inside a start, is a numerical failure of that start.
+    A wrong argument raises ``ValueError`` here, before any run starts. So an error that
+    scikit-learn raises later, inside a run, is a numerical failure of that run.
     """
     if K < 1:
         raise ValueError(f"K must be at least 1, got {K}")
-    if controls.max_iterations < 1:
-        raise ValueError("a scikit-learn start needs at least one iteration")
+    if controls.max_iterations < 1 or init_controls.short_run_iterations < 1:
+        raise ValueError("a scikit-learn run needs at least one iteration")
     if not (np.isfinite(controls.stop_tolerance) and controls.stop_tolerance >= 0.0):
         raise ValueError(f"stop_tolerance must be finite and >= 0, got {controls.stop_tolerance}")
     floor = controls.covariance_eigenvalue_floor
@@ -360,16 +373,61 @@ def _check_fit_inputs(
         )
     if gmm4_controls.init not in _INIT_RULES:
         raise ValueError(f"unknown init {gmm4_controls.init!r}, expected one of {_INIT_RULES}")
-    if gmm4_controls.n_starts < 1:
-        raise ValueError(f"n_starts must be at least 1, got {gmm4_controls.n_starts}")
+    for name in ("n_short_runs", "n_full_runs", "subsample_size"):
+        if getattr(init_controls, name) < 1:
+            raise ValueError(f"{name} must be at least 1, got {getattr(init_controls, name)}")
     with np.errstate(over="ignore", invalid="ignore"):
         y = start_end_points(z, theta)
     check_finite_data(z, theta)
     if not np.all(np.isfinite(y)):
         raise ValueError("the end point of a pass is not finite: exp(ell) overflows")
-    if y.shape[0] < max(K, 2):
-        raise ValueError(f"{y.shape[0]} observations are too few for {K} components")
+    if min(y.shape[0], init_controls.subsample_size) < max(K, 2):
+        raise ValueError(
+            f"{min(y.shape[0], init_controls.subsample_size)} observations are too few for "
+            f"{K} components"
+        )
     return y
+
+
+def _score(report: FitReport) -> float:
+    """Ranking value of a run: its log-likelihood, or -inf for a failed run."""
+    if report.status == NUMERICAL_FAILURE or not np.isfinite(report.log_likelihood):
+        return -np.inf
+    return report.log_likelihood
+
+
+def _run(
+    estimator: GaussianMixture,
+    z: np.ndarray,
+    theta: np.ndarray,
+    y: np.ndarray,
+    controls: EMControls,
+    seed: dict[str, Any],
+) -> tuple[GMM4 | None, FitReport]:
+    """One scikit-learn run on the rows (z, theta) with y = (s, e): its model and report.
+
+    An error that scikit-learn raises inside the run (a covariance that is not positive
+    definite, a tolerance that is not finite after a non-finite log-likelihood) makes the
+    run a ``numerical-failure`` without a model. The arguments were checked before, so
+    such an error is a failure of the numbers. A run with a non-finite value in its trace
+    is a ``numerical-failure`` too, and keeps its model.
+    """
+    n = y.shape[0]
+    shift = 2.0 * float(z[:, 2].mean())
+    try:
+        converged, trace = _run_start(estimator, y, shift, controls)
+    except (ValueError, np.linalg.LinAlgError) as error:
+        failed = _start_report(
+            NUMERICAL_FAILURE, (), n, seed, error=f"{type(error).__name__}: {error}"
+        )
+        return None, failed
+    model = GMM4(estimator.weights_, estimator.means_, estimator.covariances_)
+    trace.append(float(model.log_prob(z, theta).sum() / n))
+    if np.all(np.isfinite(trace)):
+        status, error_text = (CONVERGED if converged else MAX_ITERATIONS), None
+    else:
+        status, error_text = NUMERICAL_FAILURE, "a mean log-likelihood is not finite"
+    return model, _start_report(status, tuple(trace), n, seed, error=error_text)
 
 
 def fit_gmm4(
@@ -380,22 +438,31 @@ def fit_gmm4(
     master_seed: int,
     *,
     gmm4_controls: GMM4Controls,
+    init_controls: Any,
     stream_keys: tuple[int, ...] = (),
 ) -> GMM4Fit:
-    """Fit GMM4-K with ``sklearn.mixture.GaussianMixture`` and keep the best start.
+    """Fit GMM4-K with ``sklearn.mixture.GaussianMixture`` and the start rule of all families.
 
-    Each of the ``n_starts`` starts is one scikit-learn estimator with ``n_init=1`` and its
-    own seed (stream ``gmm4-start`` with the keys K, the start number and then
-    ``stream_keys``). This is the same procedure as ``n_init = n_starts``: several
-    independent starts, of which the one with the highest training log-likelihood is
-    kept. It is not the same random numbers: scikit-learn draws all its starts from one
-    random state, one after the other, and here each start has its own stream. This also
-    gives one report per start.
+    ``init_controls`` are the controls of the stable start (``cylmix.init.InitControls``).
+    The rule is the one of ``cylmix.init.fit``:
 
-    ``stream_keys`` are extra integers for the seed stream. Two calls with the same master
-    seed and K use the same random numbers, also on different data. Give each data set
-    that needs its own random numbers (a simulation replicate, a shuffled copy) its own
-    keys. The keys are recorded in the seed of every report.
+    1. Draw the random subsample of ``subsample_size`` rows from the stream
+       ``init-subsample``. It is the subsample of the other families: the same stream,
+       the same keys, so the same rows.
+    2. Search: ``n_short_runs`` scikit-learn runs on the subsample, each with its own
+       seed (stream ``gmm4-start`` with the keys K, the run number and then
+       ``stream_keys``) and the start ``gmm4_controls.init``, until the stop rule holds or
+       ``short_run_iterations`` updates are done.
+    3. The ``n_full_runs`` search runs with the highest subsample log-likelihood are
+       continued on all rows: a new estimator starts at their parameters
+       (``weights_init``, ``means_init``, ``precisions_init``) and runs until the stop rule
+       holds or ``controls.max_iterations`` updates are done.
+    4. The run of step 3 with the highest log-likelihood on all rows is kept.
+
+    ``stream_keys`` are extra integers for both seed streams. Two calls with the same
+    master seed and K use the same random numbers, also on different data. Give each data
+    set that needs its own random numbers (a simulation replicate, a shuffled copy) its
+    own keys. The keys are recorded in the seed of every report.
 
     How the numerical controls map to scikit-learn:
 
@@ -403,7 +470,6 @@ def fit_gmm4(
       with the log-likelihood in the common measure, see ``_run_start``. scikit-learn
       evaluates the log-likelihood of an iterate and then updates it once more, so the
       returned parameters are one update past the iterate at which the rule was met.
-    - ``max_iterations`` is the largest number of updates of one start.
     - ``reg_covar = covariance_eigenvalue_floor``. scikit-learn adds this value to the
       diagonal of every covariance in every update, whether the covariance is near
       singular or not. So an update is not the exact M-step, and this regularization is
@@ -411,43 +477,49 @@ def fit_gmm4(
       component size and no re-initialization, so the report lists no safeguards, and
       it cannot show the effect of ``reg_covar``.
 
-    The report of a start holds the status, the number of updates and the trace of the
-    mean training log-likelihood in the common measure. The values before the last one
-    are those of scikit-learn plus 2 mean(ell). The last one belongs to the returned
-    parameters and is computed by this module.
+    Reports. Each run has the status ``converged``, ``max-iterations`` (the limit of
+    updates was reached) or ``numerical-failure``, the number of updates and the trace of
+    the mean log-likelihood in the common measure on its own rows: the subsample for a
+    search run, all rows for a final run. The values before the last one are those of
+    scikit-learn plus 2 mean(ell). The last one belongs to the returned parameters and is
+    computed by this module. The first value of a final run is the log-likelihood of its
+    search model on all rows. It can differ from the exact value in the last digits,
+    because scikit-learn starts from the inverse of the covariances.
 
     Errors. The arguments are checked first: a wrong shape, a NaN or an infinite value in
     ``z`` or ``theta``, fewer observations than components or an unknown control raises
-    ``ValueError``. After that, an error that scikit-learn raises inside a start (for
-    example a covariance that is not positive definite) makes this start a
-    ``numerical-failure``, with the text of the error in ``report.error``. A start with a
-    non-finite log-likelihood is a ``numerical-failure`` too. Failed starts stay in
-    ``start_reports``.
-
-    If all starts failed, the result is the failed start with the highest finite
-    log-likelihood of its returned parameters (ties: the lower start number). Its status
-    is ``numerical-failure`` and it is flagged. If no start returned parameters with a
-    finite log-likelihood, ``NumericalFailure`` is raised.
+    ``ValueError``. After that, an error that scikit-learn raises inside a run makes this
+    run a ``numerical-failure``, with the text of the error in ``report.error``. Failed
+    runs stay in the reports. If all search runs failed, ``NumericalFailure`` is raised.
+    If all final runs failed, the result is the failed final run with the highest finite
+    log-likelihood of its returned parameters (ties: the earlier one). Its status is
+    ``numerical-failure`` and it is flagged. If no final run returned such parameters,
+    ``NumericalFailure`` is raised.
     """
     K = operator.index(K)
     keys = tuple(operator.index(key) for key in stream_keys)
     z = np.asarray(z, dtype=float)
     theta = np.asarray(theta, dtype=float)
-    y = _check_fit_inputs(K, z, theta, controls, gmm4_controls)
-    n = y.shape[0]
-    shift = 2.0 * float(z[:, 2].mean())
-    fitted: list[GMM4 | None] = []
-    reports: list[FitReport] = []
-    for start in range(gmm4_controls.n_starts):
+    y = _check_fit_inputs(K, z, theta, controls, gmm4_controls, init_controls)
+    rows = subsample_rows(
+        y.shape[0], init_controls.subsample_size, stream(master_seed, SUBSAMPLE_STREAM, *keys)
+    )
+    z_sub, theta_sub, y_sub = z[rows], theta[rows], y[rows]
+    search_controls = replace(controls, max_iterations=init_controls.short_run_iterations)
+
+    search: list[tuple[GMM4 | None, FitReport]] = []
+    for run in range(init_controls.n_short_runs):
         seed: dict[str, Any] = {
             "master_seed": int(master_seed),
             "stream": GMM4_STREAM,
-            "keys": [K, start, *keys],
+            "keys": [K, run, *keys],
+            "subsample_stream": SUBSAMPLE_STREAM,
+            "stage": _SEARCH,
         }
         if keys:
             seed["stream_keys"] = list(keys)
         # scikit-learn takes a 32-bit integer seed.
-        random_state = int(stream(master_seed, GMM4_STREAM, K, start, *keys).generate_state(1)[0])
+        random_state = int(stream(master_seed, GMM4_STREAM, K, run, *keys).generate_state(1)[0])
         estimator = GaussianMixture(
             n_components=K,
             covariance_type=gmm4_controls.covariance_type,
@@ -457,45 +529,61 @@ def fit_gmm4(
             reg_covar=controls.covariance_eigenvalue_floor,
             random_state=random_state,
         )
-        try:
-            converged, trace = _run_start(estimator, y, shift, controls)
-        except (ValueError, np.linalg.LinAlgError) as error:
-            # The arguments were checked above, so this is a failure of the numbers:
-            # scikit-learn raises ValueError for a covariance that is not positive
-            # definite and for a tolerance that is not finite (after a non-finite
-            # log-likelihood).
-            fitted.append(None)
-            reports.append(
-                _start_report(
-                    NUMERICAL_FAILURE, (), n, seed, error=f"{type(error).__name__}: {error}"
-                )
-            )
-            continue
-        model = GMM4(estimator.weights_, estimator.means_, estimator.covariances_)
-        trace.append(float(model.log_prob(z, theta).sum() / n))
-        if np.all(np.isfinite(trace)):
-            status, error_text = (CONVERGED if converged else MAX_ITERATIONS), None
-        else:
-            status, error_text = NUMERICAL_FAILURE, "a mean log-likelihood is not finite"
-        fitted.append(model)
-        reports.append(_start_report(status, tuple(trace), n, seed, error=error_text))
+        search.append(_run(estimator, z_sub, theta_sub, y_sub, search_controls, seed))
 
-    scores = [
-        report.log_likelihood if report.status != NUMERICAL_FAILURE else -np.inf
-        for report in reports
+    short_reports = tuple(report for _, report in search)
+    scores = np.array([_score(report) for report in short_reports])
+    # Stable sort: equal scores keep the seed order.
+    ranked = [
+        int(i)
+        for i in np.argsort(-scores, kind="stable")
+        if np.isfinite(scores[i]) and search[i][0] is not None
     ]
-    kept = int(np.argmax(scores))
-    if not np.isfinite(scores[kept]):
-        # All starts failed. Nothing is dropped: keep the best failed start, if one has
+    ranked = ranked[: init_controls.n_full_runs]
+    if not ranked:
+        raise NumericalFailure(f"all {len(search)} search runs of GMM4-{K} failed")
+
+    final: list[tuple[GMM4 | None, FitReport]] = []
+    for run in ranked:
+        start = search[run][0]
+        precisions = np.linalg.inv(start.cov)
+        estimator = GaussianMixture(
+            n_components=K,
+            covariance_type=gmm4_controls.covariance_type,
+            # No random start: the three initial values below fix the first iterate.
+            # scikit-learn still draws its start responsibilities, and "random" is the
+            # cheapest rule for that.
+            init_params="random",
+            weights_init=start.weights,
+            means_init=start.means,
+            precisions_init=0.5 * (precisions + precisions.transpose(0, 2, 1)),
+            n_init=1,
+            warm_start=True,
+            reg_covar=controls.covariance_eigenvalue_floor,
+            random_state=0,
+        )
+        seed = {**short_reports[run].seed, "stage": _FINAL}
+        final.append(_run(estimator, z, theta, y, controls, seed))
+
+    full_reports = tuple(report for _, report in final)
+    full_scores = [_score(report) for report in full_reports]
+    kept = int(np.argmax(full_scores))
+    if not np.isfinite(full_scores[kept]):
+        # All final runs failed. Nothing is dropped: keep the best failed run, if one has
         # parameters with a finite log-likelihood. ``max`` keeps the first of equal values.
         usable = [
-            start
-            for start, report in enumerate(reports)
-            if fitted[start] is not None and np.isfinite(report.log_likelihood)
+            i
+            for i, (model, report) in enumerate(final)
+            if model is not None and np.isfinite(report.log_likelihood)
         ]
         if not usable:
             raise NumericalFailure(
-                f"all {len(reports)} starts of GMM4-{K} failed without usable parameters"
+                f"all {len(final)} final runs of GMM4-{K} failed without usable parameters"
             )
-        kept = max(usable, key=lambda start: reports[start].log_likelihood)
-    return GMM4Fit(model=fitted[kept], report=reports[kept], start_reports=tuple(reports))
+        kept = max(usable, key=lambda i: full_reports[i].log_likelihood)
+    return GMM4Fit(
+        model=final[kept][0],
+        report=full_reports[kept],
+        full_reports=full_reports,
+        short_reports=short_reports,
+    )

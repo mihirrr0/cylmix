@@ -5,9 +5,10 @@
 For every synthetic set of ``scripts/04_simulate.py`` this fits the models listed in
 ``configs/simulation.yaml`` on the training rows (``scripts/03_fit.py``) and then scores
 each fitted model and the model of the generator on the held-out rows
-(``scripts/score_model.py``). Fitted models and fit reports go to
-``results/models/sim/<generator>/seed<k>/``, per-pass scores to
-``data/scores/sim/<generator>/seed<k>/`` (not committed) and score summaries to
+(``scripts/score_model.py``). Both steps use the controls of the file ``numerics`` of that
+config, ``configs/numerics_simulation.yaml``, and not those of the main experiment.
+Fitted models and fit reports go to ``results/models/sim/<generator>/seed<k>/``, per-pass
+scores to ``data/scores/sim/<generator>/seed<k>/`` (not committed) and score summaries to
 ``results/scores/sim/<generator>/seed<k>/``.
 
 A task whose outputs exist and belong to the present inputs is skipped, so a run that

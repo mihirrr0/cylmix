@@ -1,9 +1,12 @@
 # Numerical controls of the estimation (EM with exact M-steps).
 
 em:
-  max_iterations: 1000
+  # Largest number of EM iterations of one run. It is a limit, not a target: a run that
+  # reaches it is reported as "max-iterations".
+  max_iterations: 5000
   # Stop when |change of mean log-lik| <= stop_tolerance * (1 + |mean log-lik|).
-  stop_tolerance: 1.0e-6
+  # With 1e-6 single runs stopped on plateaus, up to 0.02 nats per pass below their end.
+  stop_tolerance: 1.0e-8
   # Floor of the mixture weights.
   weight_floor: 1.0e-9
   # Floor of the covariance eigenvalues.
@@ -15,13 +18,14 @@ em:
   kappa_max: 1.0e+3
   # Smallest effective size of a component (sum of responsibilities, in passes).
   min_effective_size: 200
-  # Largest number of component re-initializations in one EM run (the short run, the
-  # full run and each stage of the two-stage hierarchical fit count separately).
+  # Largest number of component re-initializations in one EM run (a search run, a
+  # final run and each stage of the two-stage hierarchical fit count separately).
   max_reinitializations: 100
 
-# Stable start: seeding on a subsample, short runs, then full runs of the best seeds.
+# Stable start: a search over many seeds on a subsample, then final runs of the best
+# seeds on all training rows. The same rule holds for all families, GMM4 included.
 initialization:
-  # Random training subsample used for the seeding and the short runs (passes).
+  # Random training subsample used for the seeding and the search runs (passes).
   subsample_size: 100000
   # k-means++ seeding with the cylindrical distance. lambda sets the relative
   # contribution of the direction term.
@@ -29,18 +33,24 @@ initialization:
   # Floor of 1 - R^2 in the direction term of the distance (R: mean resultant length).
   resultant_floor: 1.0e-6
   max_lloyd_steps: 10
-  # Short-run multi-start on the subsample.
-  n_short_runs: 10
-  short_run_iterations: 20
-  # Short runs kept (best subsample log-likelihood) and run to convergence on the
-  # full training set.
+  # Search: this number of seeds, each run with EM on the subsample until the stop rule
+  # of the "em" block holds. short_run_iterations is only the iteration limit of a
+  # search run. (The key names come from an earlier rule with 20-iteration runs, whose
+  # values did not rank the seeds.)
+  n_short_runs: 30
+  short_run_iterations: 5000
+  # Search runs kept (highest converged subsample log-likelihood) and continued to
+  # convergence on the full training set. The best of them by training log-likelihood
+  # is the fit.
   n_full_runs: 3
 
-# Gaussian reference model on (s_x, s_y, e_x, e_y), fitted with scikit-learn.
+# Gaussian reference model on (s_x, s_y, e_x, e_y), fitted with scikit-learn. It uses the
+# start rule of the "initialization" block (same subsample, same numbers of runs) and
+# the stop rule and iteration limit of the "em" block.
 gmm4:
   covariance_type: full
+  # Start of each search run.
   init: k-means++
-  n_starts: 3
 
 # Scores of held-out passes and the pitch-conditioned model.
 scoring:

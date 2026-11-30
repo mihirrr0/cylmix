@@ -4,8 +4,13 @@
    eq. 3.13 (thesis Algorithm 5), on a random subsample. A hierarchical family is seeded
    block by block: parents on the linear block, children on the direction inside each
    parent.
-2. Short EM runs from several seedings on the subsample. Keep the best few.
+2. Search: EM runs from several seedings on the subsample. Keep the best few.
 3. Run these to convergence on all data. Keep the one with the highest log-likelihood.
+
+The search runs are called short runs in the code. With the controls of the main
+experiment each of them runs until the stop rule holds on the subsample, and
+``short_run_iterations`` is only its iteration limit. A run of 20 iterations, the first
+rule of this project, does not rank the seeds on the real passes.
 
 The seeding and Lloyd steps work on a Euclidean embedding of the data, so they can be
 used with the linear block alone, the direction alone, or both.
@@ -39,9 +44,8 @@ from cylmix.em import (
     run_fit,
 )
 from cylmix.models import get_family
-from cylmix.seeds import stream
+from cylmix.seeds import SUBSAMPLE_STREAM, stream, subsample_rows
 
-SUBSAMPLE_STREAM = "init-subsample"
 SEEDING_STREAM = "init-kmeanspp"
 
 
@@ -391,13 +395,6 @@ def first_model(
 
 
 # ----- multi-start fit -------------------------------------------------------------------
-
-
-def subsample_rows(n: int, size: int, seed: np.random.SeedSequence) -> np.ndarray:
-    """Sorted row indices of a random subsample without replacement (all rows if n <= size)."""
-    if n <= size:
-        return np.arange(n)
-    return np.sort(np.random.default_rng(seed).choice(n, size=size, replace=False))
 
 
 def _failed_report(family: Family, n: int, seed: Mapping[str, Any], error: str) -> FitReport:

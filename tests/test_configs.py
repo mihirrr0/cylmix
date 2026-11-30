@@ -32,8 +32,8 @@ def test_budgets_top_level_keys():
 def test_numerics_em_controls():
     em = load("numerics.yaml")["em"]
     assert em == {
-        "max_iterations": 1000,
-        "stop_tolerance": 1e-6,
+        "max_iterations": 5000,
+        "stop_tolerance": 1e-8,
         "weight_floor": 1e-9,
         "covariance_eigenvalue_floor": 1e-6,
         "ridge": 1e-6,
@@ -55,8 +55,8 @@ def test_numerics_initialization():
         "kmeanspp_lambda": 1,
         "resultant_floor": 1e-6,
         "max_lloyd_steps": 10,
-        "n_short_runs": 10,
-        "short_run_iterations": 20,
+        "n_short_runs": 30,
+        "short_run_iterations": 5000,
         "n_full_runs": 3,
     }
     assert isinstance(init["resultant_floor"], float)
@@ -64,7 +64,7 @@ def test_numerics_initialization():
 
 def test_numerics_gmm4_and_compute():
     config = load("numerics.yaml")
-    assert config["gmm4"] == {"covariance_type": "full", "init": "k-means++", "n_starts": 3}
+    assert config["gmm4"] == {"covariance_type": "full", "init": "k-means++"}
     assert config["compute"] == {"max_phase_hours": 8, "fallback_sample_size": 500_000}
 
 
@@ -159,3 +159,29 @@ def test_experiment_split_reproduces_expected_counts():
         totals["val"] += n_val
         totals["test"] += n - n_train - n_val
     assert totals == split["expected_matches"]
+
+
+def test_simulation_numerics_keep_the_first_estimation_rule():
+    """The controls of the simulation study do not move with those of the main experiment."""
+    old = load("numerics_simulation.yaml")
+    new = load("numerics.yaml")
+    assert set(old) == set(new)
+    assert (old["em"]["max_iterations"], old["em"]["stop_tolerance"]) == (1000, 1e-6)
+    start = old["initialization"]
+    assert (start["n_short_runs"], start["short_run_iterations"], start["n_full_runs"]) == (
+        10,
+        20,
+        3,
+    )
+    # Everything else is the same in both files.
+    for block in ("scoring", "zones", "compute", "gmm4"):
+        assert old[block] == new[block]
+    for block, keys in (
+        ("em", {"max_iterations", "stop_tolerance"}),
+        ("initialization", {"n_short_runs", "short_run_iterations"}),
+    ):
+        assert {k: v for k, v in old[block].items() if k not in keys} == {
+            k: v for k, v in new[block].items() if k not in keys
+        }
+    assert load("simulation.yaml")["numerics"] == "configs/numerics_simulation.yaml"
+    assert load("simulation.yaml")["generator_models"] == "results/models/sim/generators"

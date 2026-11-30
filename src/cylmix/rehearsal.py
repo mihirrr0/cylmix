@@ -64,9 +64,15 @@ class ModelSpec:
 
 @dataclass(frozen=True)
 class RehearsalControls:
-    """Models, threads and the scored split, read from the simulation config."""
+    """Models, threads and the scored split, read from the simulation config.
+
+    ``numerics`` is the file of the estimation and scoring controls of the rehearsal,
+    relative to the project folder. The rehearsal has its own file: it keeps the
+    controls it was run with when those of the main experiment change.
+    """
 
     models: tuple[ModelSpec, ...]
+    numerics: str
     fit_jobs: int
     fit_workers: int
     score_split: str
@@ -94,6 +100,7 @@ class RehearsalControls:
         )
         return cls(
             models=models,
+            numerics=str(simulation["numerics"]),
             fit_jobs=int(fits["jobs"]),
             fit_workers=int(fits["workers"]),
             score_split=str(scoring["split"]),
@@ -250,6 +257,8 @@ def fit_tasks(
                 str(seed_index),
                 "--jobs",
                 str(controls.fit_jobs),
+                "--numerics",
+                str(paths.root / controls.numerics),
             )
             log = paths.log_file(FIT, generator, seed_index, model.name)
             tasks.append(Task(FIT, generator, seed_index, model.name, command, log))
@@ -328,6 +337,8 @@ def score_tasks(
                 str(paths.summary_file(generator, seed_index, model).parent),
                 "--jobs",
                 str(controls.score_jobs),
+                "--numerics",
+                str(paths.root / controls.numerics),
             )
             tasks.append(Task(SCORE, generator, seed_index, model, command, log))
     return tasks

@@ -1,0 +1,451 @@
+{
+ "split": "val",
+ "kind": "validation tables: development, not the H1 verdict",
+ "master_seed": 20261115,
+ "bootstrap": {
+  "n_resamples": 5000,
+  "interval_level": 0.95,
+  "seed_stream": "bootstrap",
+  "seed_derivation": "numpy.random.SeedSequence(entropy=master_seed, spawn_key=(zlib.crc32(b'bootstrap'), *seed_keys)); seed_keys = (key of the split,) for all passes of a split and (key of the split, competition_id) for the passes of one competition",
+  "split_keys": {
+   "val": 51,
+   "test": 52,
+   "external": 53
+  },
+  "seed_keys": {
+   "val": [
+    51
+   ],
+   "val/competition 2": [
+    51,
+    2
+   ],
+   "val/competition 11": [
+    51,
+    11
+   ],
+   "val/competition 12": [
+    51,
+    12
+   ],
+   "val/competition 7": [
+    51,
+    7
+   ]
+  },
+  "seed_spawn_keys": {
+   "val": [
+    1369654896,
+    51
+   ],
+   "val/competition 2": [
+    1369654896,
+    51,
+    2
+   ],
+   "val/competition 11": [
+    1369654896,
+    51,
+    11
+   ],
+   "val/competition 12": [
+    1369654896,
+    51,
+    12
+   ],
+   "val/competition 7": [
+    1369654896,
+    51,
+    7
+   ]
+  }
+ },
+ "pass_sets": {
+  "val": {
+   "n": 195853,
+   "n_feasible": 195853,
+   "n_matches": 227
+  },
+  "val/competition 2": {
+   "competition": "Premier League",
+   "n": 48479,
+   "n_feasible": 48479,
+   "n_matches": 57
+  },
+  "val/competition 11": {
+   "competition": "La Liga",
+   "n": 48091,
+   "n_feasible": 48091,
+   "n_matches": 57
+  },
+  "val/competition 12": {
+   "competition": "Serie A",
+   "n": 50012,
+   "n_feasible": 50012,
+   "n_matches": 57
+  },
+  "val/competition 7": {
+   "competition": "Ligue 1",
+   "n": 49271,
+   "n_feasible": 49271,
+   "n_matches": 56
+  }
+ },
+ "rows": "raw scores use all scored passes; scores ending in _B use the feasible scored passes only (columns n and n_feasible)",
+ "leak": "leak_total = 1 - P(F) and its standard error are the Monte Carlo estimate of the score summary; leak_given_start = mean of 1 - G(s) is computed from the per-pass column log_G and agrees with the score summary within leak_tolerance",
+ "models": [
+  "IND-4",
+  "IND-6",
+  "IND-8",
+  "IND-12",
+  "IND-16",
+  "IND-24",
+  "IND-32",
+  "IND-48",
+  "CYL-4",
+  "CYL-8",
+  "CYL-16",
+  "CYL-32",
+  "HIERF-4",
+  "HIERF-8",
+  "HIERF-16",
+  "HIERF-32",
+  "HIERI-4",
+  "HIERI-8",
+  "HIERI-16",
+  "HIERI-32",
+  "GMM4-5",
+  "GMM4-10",
+  "GMM4-19",
+  "GMM4-38"
+ ],
+ "h1_file": "results/tables/main/val/h1_validation_preview.json",
+ "identity_checks": {
+  "tolerance": 1e-09,
+  "per_pass": {
+   "val": {
+    "J = A + D + L": {
+     "largest_deviation": 0.0,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "F = D + L": {
+     "largest_deviation": 0.0,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "J = A + F": {
+     "largest_deviation": 1.7763568394002505e-15,
+     "model": "HIERI-16",
+     "n_models": 24
+    },
+    "J_B = A_B + D_B + L_B": {
+     "largest_deviation": 3.552713678800501e-15,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "F_B = D_B + L_B": {
+     "largest_deviation": 1.7763568394002505e-15,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "J_B = A_B + F_B": {
+     "largest_deviation": 3.552713678800501e-15,
+     "model": "IND-4",
+     "n_models": 24
+    }
+   }
+  },
+  "table_rows": {
+   "table1_budgets": 3.552713678800501e-15,
+   "tableS1_budgets_raw": 3.552713678800501e-15,
+   "table2_equal_k": 1.7763568394002505e-15,
+   "tableS2_competitions": 3.552713678800501e-15
+  },
+  "largest_deviation": 3.552713678800501e-15
+ },
+ "checks": {
+  "quadrature_check_failed": [],
+  "summaries_with_non_finite_scores": [],
+  "n_infeasible_passes": {},
+  "fits_flagged": [
+   "HIERF-16",
+   "HIERF-32",
+   "HIERI-8",
+   "HIERI-16",
+   "HIERI-32"
+  ],
+  "fit_status": {
+   "converged": [
+    "IND-4",
+    "IND-6",
+    "IND-8",
+    "IND-12",
+    "IND-16",
+    "IND-24",
+    "IND-32",
+    "IND-48",
+    "CYL-4",
+    "CYL-8",
+    "CYL-16",
+    "CYL-32",
+    "HIERF-4",
+    "HIERF-8",
+    "HIERF-16",
+    "HIERF-32",
+    "HIERI-4",
+    "HIERI-8",
+    "HIERI-16",
+    "HIERI-32",
+    "GMM4-5",
+    "GMM4-10",
+    "GMM4-19",
+    "GMM4-38"
+   ]
+  },
+  "n_final_runs": {
+   "3": [
+    "IND-4",
+    "IND-6",
+    "IND-8",
+    "IND-12",
+    "IND-16",
+    "IND-24",
+    "IND-32",
+    "IND-48",
+    "CYL-4",
+    "CYL-8",
+    "CYL-16",
+    "CYL-32",
+    "HIERF-4",
+    "HIERF-8",
+    "HIERF-16",
+    "HIERF-32",
+    "HIERI-4",
+    "HIERI-8",
+    "HIERI-16",
+    "HIERI-32",
+    "GMM4-5",
+    "GMM4-10",
+    "GMM4-19",
+    "GMM4-38"
+   ]
+  },
+  "score_commits": [
+   "52022d1ead0f617a0b7e9f38919a0f6f6a5bc3c2"
+  ]
+ },
+ "config": {
+  "main": "configs/main_experiment.yaml",
+  "budgets": "configs/budgets.yaml",
+  "experiment": "configs/experiment.yaml",
+  "main_sha256": "feb9ba597a462b403b14708ae74040ba376f80592af81ca8748e06937f43d094",
+  "budgets_sha256": "1bdedcb594b642f1a21468d77600192fc0c0a78cefe04536f95509888300e197",
+  "experiment_sha256": "f7043089545b5d734c78c4e01fb9f91bb42bc25af9222592cf8ad184320bdc0c",
+  "report": {
+   "paths": {
+    "models": "results/models",
+    "scores": "data/scores",
+    "summaries": "results/scores",
+    "tables": "results/tables/main",
+    "figures": "results/figures/main"
+   },
+   "families": [
+    "IND",
+    "CYL",
+    "HIERF",
+    "HIERI",
+    "GMM4"
+   ],
+   "reference_family": "IND",
+   "comparison_family": "CYL",
+   "metrics": {
+    "conditioned": [
+     "J_B",
+     "A_B",
+     "D_B",
+     "L_B",
+     "F_B"
+    ],
+    "raw": [
+     "J",
+     "A",
+     "D",
+     "L",
+     "F"
+    ],
+    "external": [
+     "F_B",
+     "J_B"
+    ]
+   },
+   "h1": {
+    "metric": "F_B",
+    "verdict_split": "test"
+   },
+   "external_split": "external",
+   "seed_keys": {
+    "val": 51,
+    "test": 52,
+    "external": 53
+   },
+   "identity_tolerance": 1e-09,
+   "leak_tolerance": 1e-09,
+   "latex": {
+    "mean_decimals": 3,
+    "difference_decimals": 4
+   },
+   "figures": {
+    "forecast_metric": "F_B",
+    "difference_panels": [
+     "A_B",
+     "D_B",
+     "L_B",
+     "J_B",
+     "F_B"
+    ]
+   }
+  }
+ },
+ "inputs_sha256": {
+  "results/models/IND-4.fit.json": "4d37670ee5adee50ef3828bcb8d5d6746e99dacc97983eb6ee676943ba921aa5",
+  "results/models/IND-6.fit.json": "36bc447ad705193e40ec12983d1c488569a55b1b26f2aa1169b00f0b9e9dade2",
+  "results/models/IND-8.fit.json": "1f0c822f9c3e3e4792cd642d95baf357255322d2bac2b37d962cf16a9732f25f",
+  "results/models/IND-12.fit.json": "e1eb96a186585be58e12e976d7b6d915d9cda452e47babc84fc41a432a9724fe",
+  "results/models/IND-16.fit.json": "60718776037e3cbe35d9ae1331eae9ec32a2f65af0c7700fa2c06d33dc52594c",
+  "results/models/IND-24.fit.json": "34d3ce01fd8426f05f5a215474ad9de3976905969d650ffcbc4534e6572acfa5",
+  "results/models/IND-32.fit.json": "dc91f050dd74dba151b62d75dfa0d55aa6827fbfb590fae106430a3567b78fd5",
+  "results/models/IND-48.fit.json": "712016c1d91411aa8c565e3ff035a543d63020ea6caccfa6af3bdbf69c0fc05e",
+  "results/models/CYL-4.fit.json": "952987c92cc7efd36f1bc2f0b03fe27c31e99cbb6552b26de1944eb0388cd1f2",
+  "results/models/CYL-8.fit.json": "21d92592008d594eac837bb0e0ab238b30dba1a4c2ea7870b06808dac269a825",
+  "results/models/CYL-16.fit.json": "6945214e8ef7704406603137286ae55f2d84df26c9d135a600ad8ef7f92b2a26",
+  "results/models/CYL-32.fit.json": "a56e631465118ca788365c7fbd3baf4291ff8ac35958d314287f18500be73729",
+  "results/models/HIERF-4.fit.json": "7e71a0de0ac46acecd51bf0a2a10597baaa608525a73a7ccf0ff174ba27d9138",
+  "results/models/HIERF-8.fit.json": "d856448bc6dfe9760843d0f078db1bb9c7ecbc2d9d3d42ee41ea54d43a4e9336",
+  "results/models/HIERF-16.fit.json": "497cb9f39c979586103a857b45b5608a0517bbe13c7daf9487940a21da4237ac",
+  "results/models/HIERF-32.fit.json": "69461e164f07d8348b9f626f32495d0df89ccb66c848ebce3200e34500e627be",
+  "results/models/HIERI-4.fit.json": "f13dbc5096e39f25635bc047fb060542bb269f00a8dd075d85a15a5d26eed4b9",
+  "results/models/HIERI-8.fit.json": "5f4331df5d33b9be1e4ce3d03e8399176b6299c4f91b89624e6bc8d83171c4f7",
+  "results/models/HIERI-16.fit.json": "fbe2d2fcbdf7578b90b04130224c4fe9e622eee01fd3a242f90b117de305a195",
+  "results/models/HIERI-32.fit.json": "90d7991d03ee3f3c8511f04a64694997861ece26b1e6a0d2409fd76e144f6ed1",
+  "results/models/GMM4-5.fit.json": "7220b73ca91b5e0efece2ec1c8ec2e90b77daf3b2e08fd2e2a945aff915fee86",
+  "results/models/GMM4-10.fit.json": "1294fa47927dceb0f4b8c82a22e3275fbab0c415fa6e80c0b6a049325b8853e2",
+  "results/models/GMM4-19.fit.json": "d5ec86a99791939d841630ac5c3071a7625f5dd5d280eafee0cb4460b194ef20",
+  "results/models/GMM4-38.fit.json": "d8d1b24f359167ee988dc7ec2ea856030f15ff6c55355a07647741fc49fdd09d",
+  "results/models/IND-4.json": "496e3bedc084d0f529954fb5c9443aa451b76b90e3beb66eaad6eb799f743594",
+  "results/models/IND-6.json": "446f53d65333c446aeaea8b7332809fd7e46bb6711231c3a6db638760e17999c",
+  "results/models/IND-8.json": "6c871aa2442519194dda1addb7a31892af387b3f530d023a54d284985b803f0a",
+  "results/models/IND-12.json": "a998175ec8dc6f5192cee7ed72d730c277cf01f62d83d35e8b02bc113fd77fed",
+  "results/models/IND-16.json": "b8901f46fcd0d0a65dbf2dee4936ef6ac6d6c9b942abdf5b7866ba209b589ddd",
+  "results/models/IND-24.json": "d13a13a4ba5d2542c067749cf118ebb7623662e157189c4b98183473cb0ff811",
+  "results/models/IND-32.json": "d867b3654eeb4cba8e22c3310855b15d46a8742a2dfa3c29d598e4465314d41c",
+  "results/models/IND-48.json": "cd4d3413432ebe39341ef39a766eeac065a8544724e9068607d89b4ddd3fc930",
+  "results/models/CYL-4.json": "2c579db0ca7c34b39a5415ffed83e31b04e547f8c4629d1fcf423efc04e64812",
+  "results/models/CYL-8.json": "55139e61f75c0aa5cf10ebbd3dea2c9a6225ff7a5d80d4f287261f983288a5bf",
+  "results/models/CYL-16.json": "e81b45ec919c2df1dd20cbf33a12d0825a83b525a1847ad3c5349217ba351da0",
+  "results/models/CYL-32.json": "68d46757ee1b095b5bb013cbc7c82c9d08c5fa264583c799415499ba736215eb",
+  "results/models/HIERF-4.json": "5e1e53b3528156656357864533850358a2c83716f189d05d16d4c80ffc913cca",
+  "results/models/HIERF-8.json": "1944b1ff07b5d630155d2b1c84b546d6dbe8cc7172dddea436b5002b31e337f1",
+  "results/models/HIERF-16.json": "dd05ef902b36aeb2e170c93e704ab89fefbf0bd4f7b2b4a4c5ef7b99acff2405",
+  "results/models/HIERF-32.json": "1a57a4ab30733acfcadbf1b820c384b7553089584dc27558336a303564671d10",
+  "results/models/HIERI-4.json": "82f9397c440ec7cacdba0c52ddcc301991d068dbfc5c5e9e8c716dde4523e7c5",
+  "results/models/HIERI-8.json": "23b85829f673f14268115f9647a91da324cbe1e4420fd5a475037f76ff83bb75",
+  "results/models/HIERI-16.json": "7266c3b83e4e432ae04bec51939579d09e6a9a5e47f3ddda4de688e23b7e90a8",
+  "results/models/HIERI-32.json": "592092f5604cfc4b100b61d94ba6ad0ec0c46656d8da83e0e757b281add2f287",
+  "results/models/GMM4-5.json": "41af7d5311d84ebc0a706a7bdcdfe79eaeb5f19b49d998c98a7a31b38fd40654",
+  "results/models/GMM4-10.json": "b2be8e27c2cc9c2122676230c5d314244de4f4ee2e63114ee753a5da8f0798f8",
+  "results/models/GMM4-19.json": "eea5b376de062c096fc4e04117795098c111b0de8c2af2edf1f44acde4a1bc1a",
+  "results/models/GMM4-38.json": "8b3c64aad76931d785db9625147dc91dfae01ec891177ae047317eb8a8c7f787",
+  "data/scores/IND-4__val.parquet": "5b57cecca31f6404f87c08da9ae82ab0ae3b1b4b63a9a89ebf212dda6599620e",
+  "data/scores/IND-6__val.parquet": "319c4332b406668a632157528190d45ef929c92663737240e55d1348ea874fd4",
+  "data/scores/IND-8__val.parquet": "e0ae08c9102ab9b7b61e0183eedf51d80b22120f513427a316cc25870aaa4a12",
+  "data/scores/IND-12__val.parquet": "249dcf3a4accb81835524173b544ebc8371d11c3f99ded592a2ccd9b11757eac",
+  "data/scores/IND-16__val.parquet": "2a358f82a2cbef7c6718f75a1556de4a43c99be07f8a59987f5696b479399426",
+  "data/scores/IND-24__val.parquet": "993aa5b3a228df143d2cb58993c9cdc2aed0e3c874ecf49102e59ee82220752b",
+  "data/scores/IND-32__val.parquet": "ebd7a2210276151d76d312aa9c6e3a08c1e4ff79cbdfe7968363a6b523893a8b",
+  "data/scores/IND-48__val.parquet": "3bc35df0f6807c227481b548beb5f5b09be2cc7eb37ac19bb6662568e9598196",
+  "data/scores/CYL-4__val.parquet": "a9f185e0548d83ab3cc20b3552f6c789d9c7fa974b3664399da99ad4a7abb414",
+  "data/scores/CYL-8__val.parquet": "1c89dc84423b6b86725c4244a9000529f4e2a604eb9b8aa512eefa3e4cd4cc71",
+  "data/scores/CYL-16__val.parquet": "f9e7efc7154b398e0df87cc24ca845e406b8089bdd2e960c6f786a8019e404ed",
+  "data/scores/CYL-32__val.parquet": "d81628c3196f496174ea61d47caea23285b8fd3c8a9136d22976d590a6b1d11c",
+  "data/scores/HIERF-4__val.parquet": "3ebeef0197c6af05dc85332983a34ef77ee720c96d196be56190dcb0d2b65be1",
+  "data/scores/HIERF-8__val.parquet": "21e5831bc22a3514c8d0d23c6cab7aedf2a67d5facbe31bbca8bc1decc66ce64",
+  "data/scores/HIERF-16__val.parquet": "f511782e17ee8838a2a3cd2ec4de488820ffc5c5a31962b8fcd02b911d3c6f5c",
+  "data/scores/HIERF-32__val.parquet": "a922b6ae674ebfa712ada382e531a0a5740e155acd73afe79c6788f8ed8a41ce",
+  "data/scores/HIERI-4__val.parquet": "58a2625f1769775128e80af4b929de20d70a8a3c70b26c518e1a19a561078e12",
+  "data/scores/HIERI-8__val.parquet": "6db601cfce320b54d61accf4b0377c9e74df5264e25695dc49e5e7fe0f4067b1",
+  "data/scores/HIERI-16__val.parquet": "2f702c94c9e923a6f95b115cb1d312bebdfc893f9429a784fb033cdd35bfb866",
+  "data/scores/HIERI-32__val.parquet": "9dae1d554d9db24a23704fc52c3ed2e785e3c20f0e4ee6db96c62f7e519229ad",
+  "data/scores/GMM4-5__val.parquet": "b4c9bd5c2007cb5d75789cbee1762fe2a77eb8036801a41f715960336f7b3ebd",
+  "data/scores/GMM4-10__val.parquet": "5d2e632788f9dbf32cdef68b4eece3c53c624fca02d213cd1017c76846d98cf4",
+  "data/scores/GMM4-19__val.parquet": "97edaa23a0faef51b5b5ea45def745b60eff106f52cc1fb148c9e2e565dd0bbb",
+  "data/scores/GMM4-38__val.parquet": "28ab6ac3f40c7759c00c1f2d2f369d4d158499b022798c27117cd887c0e98a18",
+  "results/scores/IND-4__val.json": "81ab89e8f7167aa322a5832615ddae3f80d35e0e14c7de055365ff1e17473778",
+  "results/scores/IND-6__val.json": "44c3019b29c147c02d0d128ccd82c3b791720b16bb4d3dc50742f0935cc24a4c",
+  "results/scores/IND-8__val.json": "93de51d3a99878b286c8d5dcb31d67241e566173c254ff0ea77b85491effc3c3",
+  "results/scores/IND-12__val.json": "aa4654737c460b9350164f82a3f8a6dd49e258dc6b8a1080bde81a7535c13634",
+  "results/scores/IND-16__val.json": "5ae47cde00b2f4123c06ce52ab1dce5cbe9a14d41e4821964d8b99e31feb2cba",
+  "results/scores/IND-24__val.json": "04f883f8dd0bc0771a3e59dedcad35a1bae8778368217d55f88927b70a4934e1",
+  "results/scores/IND-32__val.json": "a7232c6d6b981dd53460d7e6bef718830965ffa3c62b2d40845e5cbbf93f60bb",
+  "results/scores/IND-48__val.json": "2ed7c6f95491cce8183056b29a7e3417a3db302fe08d7acbea320f9f3eab0da6",
+  "results/scores/CYL-4__val.json": "38053526e62bc61c5aad7f0f903243299f94a37e176dfc5b3756f259cc81ce74",
+  "results/scores/CYL-8__val.json": "2e789f89dfe2b90738aa761ee22f8b9a809fc108d3e51ebeef3fc5da30a41854",
+  "results/scores/CYL-16__val.json": "d8d17c6bc600af595ddb12ca6ee29fe577143ba0c6a8cf0618d44cc7ecd28a1d",
+  "results/scores/CYL-32__val.json": "0d31561ddfa775ce8c7880397c8ecbec2b6acbccc419ada673fc07806df1cb19",
+  "results/scores/HIERF-4__val.json": "6ad2196fd208995a164551fa0111935bdd8ebc3644a725dfb13273a054d55403",
+  "results/scores/HIERF-8__val.json": "0701960f83aba01ab10151cf35537f9a4d9e380d6eb15ab46a30e2bcca2f2316",
+  "results/scores/HIERF-16__val.json": "3ec1bc81488690992c3a55db03123b6903824e62d1969856eb4236fb2d6d8f2e",
+  "results/scores/HIERF-32__val.json": "47def1e55f3d1489bc4c7928cf1c678df639e7c4bb6651f6bbcb87d8723b3543",
+  "results/scores/HIERI-4__val.json": "4155e7c47a557c0a4d87d52883fa4c08872050ba0b2d5a8e18737746d63f5896",
+  "results/scores/HIERI-8__val.json": "b9de96a2b4c3a79ac7ec36495a41f91883b69ce01a61837fc55dc2feb9b2fc97",
+  "results/scores/HIERI-16__val.json": "ecd8bf6ce290ff30fd33e7cce9f219f6467b61e047a71aef9d44f2f86451de9f",
+  "results/scores/HIERI-32__val.json": "d320a2e087838438b38de9721fa718e8ddaf29a63b28ed6b6063aa498cc755bf",
+  "results/scores/GMM4-5__val.json": "c158c1aedc1d9501a1c414652a01170a9048142cba7d799e61ad8bd444086853",
+  "results/scores/GMM4-10__val.json": "3d4da10ce9fa93f46bddcd89509256e24786e1dfba66a221abf00a5276291686",
+  "results/scores/GMM4-19__val.json": "87143e9321e9e8c7b6c3650e56ebb9970c14b5de68849335146f302e856d7c99",
+  "results/scores/GMM4-38__val.json": "ae7abb5ab5ba7b222cbf1900f0e55799796293b345abb3e74015ac51b327d84a"
+ },
+ "outputs": [
+  "results/tables/main/val/table1_budgets.csv",
+  "results/tables/main/val/tableS1_budgets_raw.csv",
+  "results/tables/main/val/table2_equal_k.csv",
+  "results/tables/main/val/tableS2_competitions.csv",
+  "results/tables/main/val/table4_leak.csv",
+  "results/tables/main/val/table5_fits.csv",
+  "results/tables/main/val/paired_differences.csv",
+  "results/tables/main/val/table1_budgets.tex",
+  "results/tables/main/val/tableS1_budgets_raw.tex",
+  "results/tables/main/val/table2_equal_k.tex",
+  "results/tables/main/val/table4_leak.tex",
+  "results/tables/main/val/table5_fits.tex",
+  "results/tables/main/val/tableS2_competitions_competition2.tex",
+  "results/tables/main/val/tableS2_competitions_competition11.tex",
+  "results/tables/main/val/tableS2_competitions_competition12.tex",
+  "results/tables/main/val/tableS2_competitions_competition7.tex",
+  "results/tables/main/val/h1_validation_preview.json",
+  "results/tables/main/val/h1_validation_preview.txt",
+  "results/figures/main/val/figure1_forecast_vs_parameters.pdf",
+  "results/figures/main/val/figure1_forecast_vs_parameters.png",
+  "results/figures/main/val/figure1_forecast_vs_parameters.csv",
+  "results/figures/main/val/figure2_difference_by_budget.pdf",
+  "results/figures/main/val/figure2_difference_by_budget.png",
+  "results/figures/main/val/figure2_difference_by_budget.csv"
+ ],
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "matplotlib": "3.11.2"
+ },
+ "git_commit": "52022d1ead0f617a0b7e9f38919a0f6f6a5bc3c2",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/main_experiment.yaml",
+  "configs/numerics_simulation.yaml",
+  "scripts/run_main_experiment.py",
+  "src/cylmix/main_figures.py",
+  "src/cylmix/main_report.py",
+  "src/cylmix/main_run.py",
+  "src/cylmix/main_tables.py"
+ ]
+}

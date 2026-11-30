@@ -1,0 +1,75 @@
+{
+ "model": "GMM4-10",
+ "family": "GMM4",
+ "n_components": 10,
+ "n_params": 149,
+ "model_file": "results/models/GMM4-10.json",
+ "model_sha256": "b2be8e27c2cc9c2122676230c5d314244de4f4ee2e63114ee753a5da8f0798f8",
+ "split": "val",
+ "final": false,
+ "n_passes": 195853,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "52022d1ead0f617a0b7e9f38919a0f6f6a5bc3c2",
+ "git_dirty": true,
+ "p_feasible": {
+  "estimate": 0.9310706,
+  "standard_error": 0.00011329442864999145,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.06892940000000003,
+  "leak_given_start": 0.046086134713232814
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 1.2170819907453279e-14,
+  "log_G_mean_change": 3.1836755454150987e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.16455126430429,
+  "A": -8.717139405255493,
+  "F": -2.4474118590487968,
+  "log_G": -0.048192065274174814,
+  "J_B": -11.093131092162324,
+  "A_B": -8.6939112983877,
+  "F_B": -2.399219793774622,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "F": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/GMM4-10__val.parquet"
+}

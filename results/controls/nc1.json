@@ -1,0 +1,48 @@
+{
+ "control": "NC1, direction shuffle",
+ "metric": "J",
+ "difference": "CYL-8 minus IND-8",
+ "split": "val",
+ "n_passes": 195853,
+ "n_matches": 227,
+ "mean_difference": -2.245908582093596e-05,
+ "lower": -6.021153902236104e-05,
+ "upper": 1.456120266186458e-05,
+ "interval_contains_zero": true,
+ "n_resamples": 5000,
+ "master_seed": 20261115,
+ "seeds": {
+  "shuffle_stream": "nc1-direction-shuffle",
+  "shuffle_keys": {
+   "train": 0,
+   "val": 1
+  },
+  "fit_stream_keys": [
+   101
+  ],
+  "bootstrap_stream": "bootstrap",
+  "bootstrap_keys": [
+   61
+  ]
+ },
+ "passes_file": "data/controls/nc1/passes.parquet",
+ "passes_sha256": "002b35440df4ad292c32f2ed602b454c76a2c65ea1a1c162b044e0036dde7805",
+ "models": {
+  "IND-8": {
+   "model_sha256": "de4ebf99cedc39bd0e948f98725e23364c48369137a8a81f2ce004ff0ac90075",
+   "status": "converged",
+   "flagged": false,
+   "training_log_likelihood": -11.41786226218262,
+   "mean_J": -11.440310044626475,
+   "n_non_finite": 0
+  },
+  "CYL-8": {
+   "model_sha256": "ab83852bf3e6b50fbb58aec13bfc92ade08b59c10349c252ad6aa41ed1f2fee9",
+   "status": "converged",
+   "flagged": false,
+   "training_log_likelihood": -11.417829677393797,
+   "mean_J": -11.440332503712295,
+   "n_non_finite": 0
+  }
+ }
+}

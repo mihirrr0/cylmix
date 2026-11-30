@@ -1,0 +1,85 @@
+{
+ "model": "HIERF-32",
+ "family": "HIER",
+ "n_components": 32,
+ "n_params": 575,
+ "model_file": "results/models/HIERF-32.json",
+ "model_sha256": "1a57a4ab30733acfcadbf1b820c384b7553089584dc27558336a303564671d10",
+ "split": "val",
+ "final": false,
+ "n_passes": 195853,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "52022d1ead0f617a0b7e9f38919a0f6f6a5bc3c2",
+ "git_dirty": true,
+ "p_feasible": {
+  "estimate": 0.9446392,
+  "standard_error": 0.00010227021249939787,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.05536079999999999,
+  "leak_given_start": 0.04538330957575536
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 2.3814283878209608e-14,
+  "log_G_mean_change": 2.305263618884723e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.075574902429917,
+  "A": -8.690067508901327,
+  "D": -1.5803701944811666,
+  "L": -0.8051371990474222,
+  "F": -2.385507393528589,
+  "log_H": -0.04268195763487007,
+  "log_G": -0.047381326555022425,
+  "J_B": -11.018622679095952,
+  "A_B": -8.680496612122385,
+  "D_B": -1.5756708255610141,
+  "L_B": -0.7624552414125522,
+  "F_B": -2.3381260669735666,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/HIERF-32__val.parquet"
+}

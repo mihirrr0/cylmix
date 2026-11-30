@@ -2,10 +2,12 @@
 
     uv run python scripts/04_simulate.py
 
-Reads the fitted generator models from ``results/models/`` (see ``scripts/03_fit.py``) and
-the sizes and seed streams from ``configs/simulation.yaml``. For every generator and seed
-index it writes ``data/sim/<generator>/seed<k>/passes.parquet`` with a ``manifest.json``,
-and it copies the model of each generator to ``results/models/sim/<generator>/TRUE.json``.
+Reads the fitted generator models from the folder ``generator_models`` of
+``configs/simulation.yaml`` (fits of ``scripts/03_fit.py`` with the controls of the file
+``numerics`` of that config) and the sizes and seed streams from the same config. For
+every generator and seed index it writes ``data/sim/<generator>/seed<k>/passes.parquet``
+with a ``manifest.json``, and it copies the model of each generator to
+``results/models/sim/<generator>/TRUE.json``.
 A summary of all sets goes to ``results/models/sim/sets.json``.
 
 In each table the training samples have ``split = "train"`` and the held-out samples have
@@ -41,7 +43,11 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "simulation.yaml")
     parser.add_argument("--experiment", type=Path, default=ROOT / "configs" / "experiment.yaml")
-    parser.add_argument("--models-dir", type=Path, default=ROOT / "results" / "models")
+    parser.add_argument(
+        "--models-dir",
+        type=Path,
+        help="folder of the generator models (default: generator_models of the config)",
+    )
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data" / "sim")
     parser.add_argument("--true-dir", type=Path, default=ROOT / "results" / "models" / "sim")
     parser.add_argument("--generators", nargs="*", help="names of generators (default: all)")
@@ -55,10 +61,11 @@ def main(argv: list[str] | None = None) -> None:
     master_seed = (
         args.seed if args.seed is not None else load_config(args.experiment)["master_seed"]
     )
+    models_dir = args.models_dir or ROOT / load_config(args.config)["generator_models"]
     manifests = build_sets(
         controls,
         int(master_seed),
-        models_dir=args.models_dir,
+        models_dir=models_dir,
         data_dir=args.data_dir,
         true_dir=args.true_dir,
         config_file=args.config,

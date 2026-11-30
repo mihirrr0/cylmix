@@ -1,0 +1,177 @@
+{
+ "control": "seed replicate",
+ "split": "val",
+ "metric": "F_B",
+ "master_seed": 20261115,
+ "replicate_stream_keys": [
+  201
+ ],
+ "models": {
+  "CYL-4": {
+   "main": {
+    "training_log_likelihood": -11.33221681158671,
+    "final_log_likelihood_range": 4.2955509371722655e-08,
+    "flagged": false,
+    "J_B": -11.228447178418707,
+    "F_B": -2.4878106205612696
+   },
+   "replicate": {
+    "training_log_likelihood": -11.331043089795712,
+    "final_log_likelihood_range": 1.0666691352412272e-07,
+    "flagged": false,
+    "J_B": -11.227515274333534,
+    "F_B": -2.4855802755950993
+   }
+  },
+  "IND-6": {
+   "main": {
+    "training_log_likelihood": -11.337358649405566,
+    "final_log_likelihood_range": 0.011656921920410568,
+    "flagged": false,
+    "J_B": -11.222336651261463,
+    "F_B": -2.505685070831486
+   },
+   "replicate": {
+    "training_log_likelihood": -11.35040304784572,
+    "final_log_likelihood_range": 7.05715818227759e-07,
+    "flagged": false,
+    "J_B": -11.228819077036938,
+    "F_B": -2.491726811719718
+   }
+  },
+  "CYL-8": {
+   "main": {
+    "training_log_likelihood": -11.205351892513137,
+    "final_log_likelihood_range": 0.005287890511613824,
+    "flagged": false,
+    "J_B": -11.13913231976991,
+    "F_B": -2.4330243576734
+   },
+   "replicate": {
+    "training_log_likelihood": -11.20660028695964,
+    "final_log_likelihood_range": 0.0009570487739249955,
+    "flagged": false,
+    "J_B": -11.141457724403152,
+    "F_B": -2.4353880784738346
+   }
+  },
+  "IND-12": {
+   "main": {
+    "training_log_likelihood": -11.223534016382608,
+    "final_log_likelihood_range": 0.0017289975688683512,
+    "flagged": false,
+    "J_B": -11.1452478811133,
+    "F_B": -2.444102219454395
+   },
+   "replicate": {
+    "training_log_likelihood": -11.22353501685156,
+    "final_log_likelihood_range": 0.0032930294509316838,
+    "flagged": false,
+    "J_B": -11.145514887730933,
+    "F_B": -2.444118803493612
+   }
+  },
+  "CYL-16": {
+   "main": {
+    "training_log_likelihood": -11.07520804806258,
+    "final_log_likelihood_range": 9.5026506663487e-07,
+    "flagged": false,
+    "J_B": -11.033174874348383,
+    "F_B": -2.3452551662267465
+   },
+   "replicate": {
+    "training_log_likelihood": -11.075208067519913,
+    "final_log_likelihood_range": 1.0640543521844847e-06,
+    "flagged": false,
+    "J_B": -11.03320233591293,
+    "F_B": -2.3452497210112964
+   }
+  },
+  "IND-24": {
+   "main": {
+    "training_log_likelihood": -11.125038483867083,
+    "final_log_likelihood_range": 0.00020469023134594977,
+    "flagged": false,
+    "J_B": -11.071480911449592,
+    "F_B": -2.384591934234594
+   },
+   "replicate": {
+    "training_log_likelihood": -11.12484990023213,
+    "final_log_likelihood_range": 0.0010900552840560351,
+    "flagged": false,
+    "J_B": -11.070230819859434,
+    "F_B": -2.3829531763724217
+   }
+  },
+  "CYL-32": {
+   "main": {
+    "training_log_likelihood": -10.999695730929636,
+    "final_log_likelihood_range": 0.0010706671532307865,
+    "flagged": false,
+    "J_B": -10.977986839940584,
+    "F_B": -2.2989321328291
+   },
+   "replicate": {
+    "training_log_likelihood": -10.999378814785066,
+    "final_log_likelihood_range": 0.002157846738461089,
+    "flagged": false,
+    "J_B": -10.978123578338096,
+    "F_B": -2.299475403314722
+   }
+  },
+  "IND-48": {
+   "main": {
+    "training_log_likelihood": -11.035360525841867,
+    "final_log_likelihood_range": 0.000861206521912905,
+    "flagged": false,
+    "J_B": -11.00240894404956,
+    "F_B": -2.324381035766963
+   },
+   "replicate": {
+    "training_log_likelihood": -11.036559393415041,
+    "final_log_likelihood_range": 0.0013619505505175766,
+    "flagged": false,
+    "J_B": -11.004047753971792,
+    "F_B": -2.3258694351720863
+   }
+  }
+ },
+ "budgets": {
+  "B1": {
+   "difference": "CYL-4 minus IND-6",
+   "pairs_are": "fit of the first model, fit of the second model",
+   "main_main": 0.017874450270216613,
+   "replicate_replicate": 0.0061465361246186845,
+   "main_replicate": 0.003916191158448434,
+   "replicate_main": 0.020104795236386863,
+   "range_of_the_pairs": 0.01618860407793843
+  },
+  "B2": {
+   "difference": "CYL-8 minus IND-12",
+   "pairs_are": "fit of the first model, fit of the second model",
+   "main_main": 0.011077861780995235,
+   "replicate_replicate": 0.008730725019777452,
+   "main_replicate": 0.01109444582021224,
+   "replicate_main": 0.008714140980560448,
+   "range_of_the_pairs": 0.0023803048396517923
+  },
+  "B3": {
+   "difference": "CYL-16 minus IND-24",
+   "pairs_are": "fit of the first model, fit of the second model",
+   "main_main": 0.03933676800784758,
+   "replicate_replicate": 0.03770345536112529,
+   "main_replicate": 0.0376980101456752,
+   "replicate_main": 0.03934221322329767,
+   "range_of_the_pairs": 0.0016442030776224748
+  },
+  "B4": {
+   "difference": "CYL-32 minus IND-48",
+   "pairs_are": "fit of the first model, fit of the second model",
+   "main_main": 0.02544890293786306,
+   "replicate_replicate": 0.02639403185736411,
+   "main_replicate": 0.026937302342986413,
+   "replicate_main": 0.024905632452240756,
+   "range_of_the_pairs": 0.0020316698907456576
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "kind": "validation preview, not the H1 verdict",
+ "note": "The decision rule of H1 is defined on the test split. This file applies the same rule to the validation split as a preview.",
+ "preview_outcome": "helps",
+ "split": "val",
+ "rule": "Delta = F_B(CYL) - F_B(IND) at each of the 4 budgets, with its 95% match-bootstrap interval. \"helps\": the interval is above 0 at 3 or 4 budgets. \"does not help\": the interval contains 0 or is below 0 at 3 or 4 budgets. \"mixed\": all other cases.",
+ "metric": "F_B",
+ "difference": "CYL minus IND",
+ "n_above": 4,
+ "n_contains": 0,
+ "n_below": 0,
+ "budgets": [
+  {
+   "budget": "B1",
+   "q": 71,
+   "model": "CYL-4",
+   "reference": "IND-6",
+   "mean_difference": 0.017874450270216946,
+   "lower": 0.014999418747013774,
+   "upper": 0.020880190315446256,
+   "interval": "above 0",
+   "better": "CYL-4",
+   "n_rows": 195853,
+   "n_matches": 227
+  },
+  {
+   "budget": "B2",
+   "q": 143,
+   "model": "CYL-8",
+   "reference": "IND-12",
+   "mean_difference": 0.011077861780995374,
+   "lower": 0.008758724828975845,
+   "upper": 0.013309397559676868,
+   "interval": "above 0",
+   "better": "CYL-8",
+   "n_rows": 195853,
+   "n_matches": 227
+  },
+  {
+   "budget": "B3",
+   "q": 287,
+   "model": "CYL-16",
+   "reference": "IND-24",
+   "mean_difference": 0.039336768007847835,
+   "lower": 0.03693428407372939,
+   "upper": 0.04181985784499928,
+   "interval": "above 0",
+   "better": "CYL-16",
+   "n_rows": 195853,
+   "n_matches": 227
+  },
+  {
+   "budget": "B4",
+   "q": 575,
+   "model": "CYL-32",
+   "reference": "IND-48",
+   "mean_difference": 0.025448902937862776,
+   "lower": 0.023463827275431993,
+   "upper": 0.027458211326193527,
+   "interval": "above 0",
+   "better": "CYL-32",
+   "n_rows": 195853,
+   "n_matches": 227
+  }
+ ],
+ "bootstrap": {
+  "n_resamples": 5000,
+  "interval_level": 0.95,
+  "master_seed": 20261115,
+  "seed_stream": "bootstrap",
+  "seed_keys": [
+   51
+  ]
+ }
+}

@@ -14,8 +14,8 @@ from cylmix.em import CONVERGED, MAX_ITERATIONS, NUMERICAL_FAILURE, NumericalFai
 from cylmix.models import GMM4, GMM4Controls, fit_gmm4, model_from_json
 from cylmix.models.gmm4 import GMM4_STREAM, pass_coordinates, start_end_points
 from cylmix.params import n_params
-from cylmix.seeds import stream
-from model_helpers import NUMERICS, em_controls, random_hier
+from cylmix.seeds import SUBSAMPLE_STREAM, stream, subsample_rows
+from model_helpers import NUMERICS, em_controls, init_controls, random_hier
 
 
 def random_gmm4(rng, k, spread=20.0):
@@ -334,44 +334,152 @@ def test_constructor_checks_its_input():
 
 def test_controls_come_from_the_config_file():
     controls = GMM4Controls.from_yaml(NUMERICS)
-    assert controls == GMM4Controls(covariance_type="full", init="k-means++", n_starts=3)
+    assert controls == GMM4Controls(covariance_type="full", init="k-means++")
     with pytest.raises(FrozenInstanceError):
-        controls.n_starts = 1
+        controls.init = "random"
+
+
+GMM4_CONTROLS = GMM4Controls("full", "k-means++")
+N_SMALL, SUBSAMPLE = 6000, 1500
+
+
+def start_rule(**changes):
+    """Start rule of the tests: 4 search runs to convergence on 1,500 rows, 2 final runs."""
+    values = {
+        "subsample_size": SUBSAMPLE,
+        "n_short_runs": 4,
+        "short_run_iterations": 1000,
+        "n_full_runs": 2,
+    }
+    return init_controls(**{**values, **changes})
+
+
+def _hier_passes(n, seed=24):
+    """Passes that are not Gaussian in (s, e): EM needs many updates and the starts differ."""
+    rng = np.random.default_rng(seed)
+    z, theta, _ = random_hier(rng, 4, 3).sample(n, rng)
+    return z, theta
 
 
 @pytest.fixture(scope="module")
 def small_fit():
     rng = np.random.default_rng(23)
     truth = random_gmm4(rng, 3, spread=25.0)
-    z, theta, _ = truth.sample(6000, rng)
-    held_out = truth.sample(6000, rng)
+    z, theta, _ = truth.sample(N_SMALL, rng)
+    held_out = truth.sample(N_SMALL, rng)
     controls = em_controls()
-    gmm4_controls = GMM4Controls.from_yaml(NUMERICS)
-    result = fit_gmm4(3, z, theta, controls, 20261115, gmm4_controls=gmm4_controls)
-    return truth, z, theta, held_out, controls, gmm4_controls, result
+    start = start_rule()
+    result = fit_gmm4(
+        3, z, theta, controls, 20261115, gmm4_controls=GMM4_CONTROLS, init_controls=start
+    )
+    return truth, z, theta, held_out, controls, start, result
 
 
-def test_fit_reports_every_start(small_fit):
-    _, z, theta, _, _, _, result = small_fit
+def _fit(z, theta, controls, start, k=3, seed=20261115, **options):
+    return fit_gmm4(
+        k, z, theta, controls, seed, gmm4_controls=GMM4_CONTROLS, init_controls=start, **options
+    )
+
+
+def test_fit_reports_every_run(small_fit):
+    _, z, theta, _, _, start, result = small_fit
     assert isinstance(result.model, GMM4) and result.model.K == 3
-    assert len(result.start_reports) == 3
-    for start, report in enumerate(result.start_reports):
+    assert len(result.short_reports) == 4 and len(result.full_reports) == 2
+    for run, report in enumerate(result.short_reports):
         assert report.family == "GMM4" and report.status == CONVERGED
-        assert report.n_points == 6000 and 1 <= report.iterations < 1000
+        assert report.n_points == SUBSAMPLE and 1 <= report.iterations < 1000
         assert report.n_reinitializations == 0 and report.safeguards == ()
-        assert report.seed == {"master_seed": 20261115, "stream": GMM4_STREAM, "keys": [3, start]}
+        assert report.seed == {
+            "master_seed": 20261115,
+            "stream": GMM4_STREAM,
+            "keys": [3, run],
+            "subsample_stream": SUBSAMPLE_STREAM,
+            "stage": "short",
+        }
+    for report in (*result.short_reports, *result.full_reports):
         # One value per iterate: trace[i] is the mean log-likelihood after i updates.
         assert len(report.trace) == report.iterations + 1
         assert report.trace[-1] == report.log_likelihood
         assert report.best_iteration == report.iterations
         assert np.all(np.diff(report.trace) >= -1e-9)
-    # The kept start has the highest training log-likelihood, in the common measure.
-    assert result.report in result.start_reports
-    assert result.report.log_likelihood == max(r.log_likelihood for r in result.start_reports)
+    # The final runs continue the search runs with the highest subsample values, best first.
+    values = [report.log_likelihood for report in result.short_reports]
+    order = np.argsort(-np.array(values), kind="stable")[:2]
+    assert [report.seed["keys"][1] for report in result.full_reports] == order.tolist()
+    for report in result.full_reports:
+        assert report.status == CONVERGED and report.n_points == N_SMALL
+        assert report.seed["stage"] == "full" and not report.flagged
+    # The kept run has the highest training log-likelihood, in the common measure.
+    assert result.report in result.full_reports
+    assert result.report.log_likelihood == max(r.log_likelihood for r in result.full_reports)
     assert result.model.log_prob(z, theta).mean() == pytest.approx(
         result.report.log_likelihood, abs=1e-11
     )
     json.dumps(result.report.to_dict())
+
+
+def test_search_runs_use_the_subsample_of_the_other_families(small_fit):
+    _, z, theta, _, controls, start, result = small_fit
+    rows = subsample_rows(N_SMALL, SUBSAMPLE, stream(20261115, SUBSAMPLE_STREAM))
+    assert rows.shape == (SUBSAMPLE,) and np.all(np.diff(rows) > 0)
+    # A search run is one plain scikit-learn run on these rows from the seed of the run.
+    report = result.short_reports[1]
+    random_state = int(stream(20261115, GMM4_STREAM, 3, 1).generate_state(1)[0])
+    reference = GaussianMixture(
+        n_components=3,
+        init_params="k-means++",
+        tol=0.0,
+        max_iter=report.iterations,
+        reg_covar=controls.covariance_eigenvalue_floor,
+        random_state=random_state,
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        reference.fit(start_end_points(z[rows], theta[rows]))
+    shift = 2.0 * z[rows, 2].mean()
+    np.testing.assert_allclose(
+        report.trace[:-1], np.array(reference.lower_bounds_) + shift, atol=1e-9
+    )
+    assert report.log_likelihood == pytest.approx(
+        reference.score(start_end_points(z[rows], theta[rows])) + shift, abs=1e-9
+    )
+
+
+def test_final_runs_start_at_the_parameters_of_their_search_runs():
+    # The search stops after 3 updates, far from convergence, so the final run has work to
+    # do and its first value shows where it started.
+    z, theta = _hier_passes(4000)
+    controls = em_controls()
+    start = start_rule(n_short_runs=3, short_run_iterations=3, n_full_runs=2)
+    result = _fit(z, theta, controls, start, k=5)
+    rows = subsample_rows(4000, SUBSAMPLE, stream(20261115, SUBSAMPLE_STREAM))
+    y_sub = start_end_points(z[rows], theta[rows])
+    for report in result.full_reports:
+        run = report.seed["keys"][1]
+        search = result.short_reports[run]
+        assert search.status == MAX_ITERATIONS and search.iterations == 3
+        # The model of the search run, built again with scikit-learn alone.
+        random_state = int(stream(20261115, GMM4_STREAM, 5, run).generate_state(1)[0])
+        again = GaussianMixture(
+            n_components=5,
+            init_params="k-means++",
+            tol=0.0,
+            max_iter=3,
+            reg_covar=controls.covariance_eigenvalue_floor,
+            random_state=random_state,
+        )
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            again.fit(y_sub)
+        model = GMM4(again.weights_, again.means_, again.covariances_)
+        assert model.log_prob(z[rows], theta[rows]).mean() == pytest.approx(
+            search.log_likelihood, abs=1e-9
+        )
+        # First value of the final run: this model on all rows, before any update.
+        assert report.trace[0] == pytest.approx(model.log_prob(z, theta).mean(), abs=1e-9)
+        assert report.iterations > 5 and report.trace[-1] > report.trace[0] + 1e-3
+        assert np.all(np.diff(report.trace) >= -1e-9)
+        assert report.status == CONVERGED and report.n_points == 4000
 
 
 def test_fit_recovers_the_model(small_fit):
@@ -387,51 +495,23 @@ def test_fit_recovers_the_model(small_fit):
     np.testing.assert_allclose(result.model.means[order], truth.means, atol=0.6)
 
 
-def test_fit_is_the_sklearn_em_sequence_with_the_project_stop_rule():
-    # Passes from a hierarchical mixture are not Gaussian in (s, e), so EM needs many updates.
-    rng = np.random.default_rng(24)
-    z, theta, _ = random_hier(rng, 4, 3).sample(4000, rng)
-    y = start_end_points(z, theta)
+def test_runs_stop_by_the_project_stop_rule():
+    z, theta = _hier_passes(4000)
     controls = em_controls()
-    one_start = GMM4Controls("full", "k-means++", 1)
-    result = fit_gmm4(5, z, theta, controls, 20261115, gmm4_controls=one_start)
-    report = result.report
+    # All rows in the subsample: the search run is a run on the data set itself.
+    start = start_rule(subsample_size=4000, n_short_runs=1, n_full_runs=1)
+    result = _fit(z, theta, controls, start, k=5)
+    report = result.short_reports[0]
     assert report.status == CONVERGED and 20 < report.iterations < 1000
 
-    # The stop rule of this project on the trace: met by the last two iterates that
-    # scikit-learn evaluated, and by no pair before them. The returned parameters are one
-    # update further, and the last value of the trace is theirs.
+    # The stop rule on the trace: met by the last two iterates that scikit-learn
+    # evaluated, and by no pair before them. The returned parameters are one update
+    # further, and the last value of the trace is theirs.
     trace = np.array(report.trace)
     change = np.abs(np.diff(trace[:-1]))
     limit = controls.stop_tolerance * (1.0 + np.abs(trace[:-2]))
     assert change[-1] <= limit[-1]
     assert np.all(change[:-1] > limit[:-1])
-    assert np.all(np.diff(trace) >= -1e-9)
-
-    # One plain scikit-learn run from the same seed, for the same number of updates.
-    random_state = int(stream(20261115, GMM4_STREAM, 5, 0).generate_state(1)[0])
-    reference = GaussianMixture(
-        n_components=5,
-        covariance_type="full",
-        init_params="k-means++",
-        n_init=1,
-        tol=0.0,
-        max_iter=report.iterations,
-        reg_covar=controls.covariance_eigenvalue_floor,
-        random_state=random_state,
-    )
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        reference.fit(y)
-    np.testing.assert_allclose(result.model.means, reference.means_, rtol=1e-9, atol=1e-9)
-    np.testing.assert_allclose(result.model.cov, reference.covariances_, rtol=1e-9, atol=1e-9)
-    np.testing.assert_allclose(
-        result.model.log_prob(z, theta), reference.score_samples(y) + 2.0 * z[:, 2], atol=1e-9
-    )
-    # The two measures differ by the constant 2 mean(ell).
-    shift = 2.0 * z[:, 2].mean()
-    np.testing.assert_allclose(trace[:-1], np.array(reference.lower_bounds_) + shift, atol=1e-9)
-    assert report.log_likelihood == pytest.approx(reference.score(y) + shift, abs=1e-9)
 
     # scikit-learn with its own absolute rule and the same tolerance runs longer.
     plain = GaussianMixture(
@@ -440,77 +520,72 @@ def test_fit_is_the_sklearn_em_sequence_with_the_project_stop_rule():
         tol=controls.stop_tolerance,
         max_iter=controls.max_iterations,
         reg_covar=controls.covariance_eigenvalue_floor,
-        random_state=random_state,
+        random_state=int(stream(20261115, GMM4_STREAM, 5, 0).generate_state(1)[0]),
     )
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        plain.fit(y)
+        plain.fit(start_end_points(z, theta))
     assert plain.n_iter_ > report.iterations
+    # The final run starts at a converged model of the same rows and stops at once.
+    assert result.report.status == CONVERGED and result.report.iterations <= 3
 
 
 def test_fit_is_fixed_by_the_master_seed(small_fit):
-    _, z, theta, _, controls, gmm4_controls, result = small_fit
-    again = fit_gmm4(3, z, theta, controls, 20261115, gmm4_controls=gmm4_controls)
+    _, z, theta, _, controls, start, result = small_fit
+    again = _fit(z, theta, controls, start)
     assert again.model.to_json() == result.model.to_json()
-    assert again.start_reports == result.start_reports
-    other = fit_gmm4(3, z, theta, controls, 7, gmm4_controls=gmm4_controls)
-    assert [r.iterations for r in other.start_reports] != [
-        r.iterations for r in result.start_reports
-    ] or other.model.to_json() != result.model.to_json()
+    assert again.short_reports == result.short_reports
+    assert again.full_reports == result.full_reports
+    # Another master seed: another subsample and other starts.
+    z2, theta2 = _hier_passes(4000)
+    one = _fit(z2, theta2, controls, start, k=5)
+    other = _fit(z2, theta2, controls, start, k=5, seed=7)
+    assert [r.trace for r in other.short_reports] != [r.trace for r in one.short_reports]
+    assert other.model.to_json() != one.model.to_json()
 
 
-def test_iteration_limit_is_reported(small_fit):
+def test_iteration_limits_are_reported(small_fit):
     _, z, theta, _, _, _, _ = small_fit
+    z2, theta2 = _hier_passes(4000)
     controls = em_controls(max_iterations=2)
     with warnings.catch_warnings():
         warnings.simplefilter("error")  # the fit must not leak a convergence warning
-        result = fit_gmm4(
-            3, z, theta, controls, 20261115, gmm4_controls=GMM4Controls("full", "k-means++", 2)
-        )
-    assert len(result.start_reports) == 2
-    assert all(report.status == MAX_ITERATIONS for report in result.start_reports)
-    assert all(report.iterations == 2 for report in result.start_reports)
-    assert np.isfinite(result.report.log_likelihood)
-
-
-# Log-likelihoods of the three starts of ``small_fit`` with the streams (master seed, name, K,
-# start), recorded before the stream keys were added.
-RECORDED_STARTS = [-7.689798643756401, -7.689798643756401, -7.689798643756401]
-
-
-def test_fit_without_stream_keys_is_the_recorded_fit(small_fit):
-    _, z, theta, _, controls, gmm4_controls, result = small_fit
-    values = [report.log_likelihood for report in result.start_reports]
-    assert values == pytest.approx(RECORDED_STARTS, abs=1e-12)
-    assert [report.iterations for report in result.start_reports] == [3, 3, 3]
-    assert result.report.seed == {"master_seed": 20261115, "stream": GMM4_STREAM, "keys": [3, 0]}
-    empty = fit_gmm4(3, z, theta, controls, 20261115, gmm4_controls=gmm4_controls, stream_keys=())
-    assert empty.model.to_json() == result.model.to_json()
-    assert empty.start_reports == result.start_reports
+        result = _fit(z2, theta2, controls, start_rule(short_run_iterations=4), k=5)
+    # The search runs have their own limit, the final runs the limit of the EM controls.
+    assert all(report.status == MAX_ITERATIONS for report in result.short_reports)
+    assert all(report.iterations == 4 for report in result.short_reports)
+    assert all(report.status == MAX_ITERATIONS for report in result.full_reports)
+    assert all(report.iterations == 2 for report in result.full_reports)
+    assert result.report.flagged and np.isfinite(result.report.log_likelihood)
 
 
 def test_stream_keys_give_other_streams_and_are_recorded():
-    # Passes that are not Gaussian in (s, e): the starts end in different places, so the
-    # random numbers of a start show in its result.
-    rng = np.random.default_rng(24)
-    z, theta, _ = random_hier(rng, 4, 3).sample(3000, rng)
+    z, theta = _hier_passes(3000)
     controls = em_controls(max_iterations=8)
-    two = GMM4Controls("full", "k-means++", 2)
-    plain = fit_gmm4(5, z, theta, controls, 20261115, gmm4_controls=two)
-    keyed = fit_gmm4(5, z, theta, controls, 20261115, gmm4_controls=two, stream_keys=(4, 1))
-    again = fit_gmm4(5, z, theta, controls, 20261115, gmm4_controls=two, stream_keys=[4, 1])
+    start = start_rule(n_short_runs=2, short_run_iterations=8, n_full_runs=2)
+    plain = _fit(z, theta, controls, start, k=5)
+    keyed = _fit(z, theta, controls, start, k=5, stream_keys=(4, 1))
+    again = _fit(z, theta, controls, start, k=5, stream_keys=[4, 1])
+    empty = _fit(z, theta, controls, start, k=5, stream_keys=())
     assert again.model.to_json() == keyed.model.to_json()
-    assert again.start_reports == keyed.start_reports
-    for start, report in enumerate(keyed.start_reports):
+    assert again.short_reports == keyed.short_reports
+    assert empty.model.to_json() == plain.model.to_json()
+    for run, report in enumerate(keyed.short_reports):
         assert report.seed == {
             "master_seed": 20261115,
             "stream": GMM4_STREAM,
-            "keys": [5, start, 4, 1],
+            "keys": [5, run, 4, 1],
+            "subsample_stream": SUBSAMPLE_STREAM,
+            "stage": "short",
             "stream_keys": [4, 1],
         }
-    assert [r.trace for r in keyed.start_reports] != [r.trace for r in plain.start_reports]
+    assert [r.trace for r in keyed.short_reports] != [r.trace for r in plain.short_reports]
 
-    # The seed of a start is the first word of its stream.
+    # The keys move the subsample too, and the seed of a run is the first word of its stream.
+    rows = subsample_rows(3000, SUBSAMPLE, stream(20261115, SUBSAMPLE_STREAM, 4, 1))
+    assert not np.array_equal(
+        rows, subsample_rows(3000, SUBSAMPLE, stream(20261115, SUBSAMPLE_STREAM))
+    )
     random_state = int(stream(20261115, GMM4_STREAM, 5, 0, 4, 1).generate_state(1)[0])
     reference = GaussianMixture(
         n_components=5,
@@ -522,21 +597,23 @@ def test_stream_keys_give_other_streams_and_are_recorded():
     )
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        reference.fit(start_end_points(z, theta))
-    shift = 2.0 * z[:, 2].mean()
+        reference.fit(start_end_points(z[rows], theta[rows]))
+    shift = 2.0 * z[rows, 2].mean()
     np.testing.assert_allclose(
-        keyed.start_reports[0].trace[:-1], np.array(reference.lower_bounds_) + shift, atol=1e-9
+        keyed.short_reports[0].trace[:-1], np.array(reference.lower_bounds_) + shift, atol=1e-9
     )
 
 
 # ----- failures and bad input --------------------------------------------------------------
 
 
-def test_fit_rejects_bad_arguments_before_any_start(small_fit):
-    _, z, theta, _, controls, gmm4_controls, _ = small_fit
+def test_fit_rejects_bad_arguments_before_any_run(small_fit):
+    _, z, theta, _, controls, start, _ = small_fit
 
-    def run(K=3, z=z, theta=theta, controls=controls, gmm4_controls=gmm4_controls):
-        return fit_gmm4(K, z, theta, controls, 20261115, gmm4_controls=gmm4_controls)
+    def run(K=3, z=z, theta=theta, controls=controls, gmm4_controls=GMM4_CONTROLS, start=start):
+        return fit_gmm4(
+            K, z, theta, controls, 20261115, gmm4_controls=gmm4_controls, init_controls=start
+        )
 
     bad_theta = theta.copy()
     bad_theta[5] = np.nan
@@ -556,40 +633,48 @@ def test_fit_rejects_bad_arguments_before_any_start(small_fit):
         run(theta=theta[:-1])
     with pytest.raises(ValueError, match="too few"):
         run(K=7, z=z[:6], theta=theta[:6])
+    with pytest.raises(ValueError, match="too few"):
+        run(K=7, start=start_rule(subsample_size=6))
     with pytest.raises(ValueError, match="at least 1"):
         run(K=0)
     with pytest.raises(ValueError, match="at least one iteration"):
         run(controls=em_controls(max_iterations=0))
+    with pytest.raises(ValueError, match="at least one iteration"):
+        run(start=start_rule(short_run_iterations=0))
     with pytest.raises(ValueError, match="stop_tolerance"):
         run(controls=em_controls(stop_tolerance=np.nan))
     with pytest.raises(ValueError, match="full covariances"):
-        run(gmm4_controls=GMM4Controls("diag", "k-means++", 3))
+        run(gmm4_controls=GMM4Controls("diag", "k-means++"))
     with pytest.raises(ValueError, match="unknown init"):
-        run(gmm4_controls=GMM4Controls("full", "farthest", 3))
-    with pytest.raises(ValueError, match="n_starts"):
-        run(gmm4_controls=GMM4Controls("full", "k-means++", 0))
+        run(gmm4_controls=GMM4Controls("full", "farthest"))
+    with pytest.raises(ValueError, match="n_short_runs"):
+        run(start=start_rule(n_short_runs=0))
+    with pytest.raises(ValueError, match="n_full_runs"):
+        run(start=start_rule(n_full_runs=0))
 
 
-def test_failed_start_is_reported_with_the_error_text(small_fit, monkeypatch):
-    _, z, theta, _, controls, gmm4_controls, result = small_fit
+def test_failed_search_run_is_reported_with_the_error_text(small_fit, monkeypatch):
+    _, z, theta, _, controls, start, result = small_fit
     run_start = gmm4_module._run_start
     calls = []
 
-    def first_start_fails(estimator, y, shift, controls):
+    def first_run_fails(estimator, y, shift, controls):
         calls.append(1)
         if len(calls) == 1:
             raise ValueError("ill-defined empirical covariance")
         return run_start(estimator, y, shift, controls)
 
-    monkeypatch.setattr(gmm4_module, "_run_start", first_start_fails)
-    partial = fit_gmm4(3, z, theta, controls, 20261115, gmm4_controls=gmm4_controls)
-    failed = partial.start_reports[0]
+    monkeypatch.setattr(gmm4_module, "_run_start", first_run_fails)
+    partial = _fit(z, theta, controls, start)
+    failed = partial.short_reports[0]
     assert failed.status == NUMERICAL_FAILURE and failed.flagged
     assert failed.error == "ValueError: ill-defined empirical covariance"
     assert failed.trace == () and np.isnan(failed.log_likelihood)
     assert json.loads(json.dumps(failed.to_dict()))["error"] == failed.error
-    # The other starts are the same as without the failure, and one of them is kept.
-    assert partial.start_reports[1:] == result.start_reports[1:]
+    # The other search runs are the same as without the failure, the failed one is not
+    # continued, and a good run is kept.
+    assert partial.short_reports[1:] == result.short_reports[1:]
+    assert 0 not in [report.seed["keys"][1] for report in partial.full_reports]
     assert partial.report.status == CONVERGED and partial.report.error is None
     assert not partial.report.flagged
 
@@ -599,34 +684,46 @@ def test_failed_start_is_reported_with_the_error_text(small_fit, monkeypatch):
 
     monkeypatch.setattr(gmm4_module, "_run_start", broken)
     with pytest.raises(TypeError, match="a bug"):
-        fit_gmm4(3, z, theta, controls, 20261115, gmm4_controls=gmm4_controls)
+        _fit(z, theta, controls, start)
 
 
-def test_all_starts_failed(small_fit, monkeypatch):
-    _, z, theta, _, controls, gmm4_controls, result = small_fit
+def test_all_runs_failed(small_fit, monkeypatch):
+    _, z, theta, _, controls, start, result = small_fit
     run_start = gmm4_module._run_start
 
-    # Every start has a non-finite value in its trace but returns usable parameters: the
-    # best failed start is kept, as a numerical failure.
-    def with_a_gap(estimator, y, shift, controls):
-        converged, trace = run_start(estimator, y, shift, controls)
-        trace[0] = np.nan
-        return converged, trace
-
-    monkeypatch.setattr(gmm4_module, "_run_start", with_a_gap)
-    kept = fit_gmm4(3, z, theta, controls, 20261115, gmm4_controls=gmm4_controls)
-    assert all(report.status == NUMERICAL_FAILURE for report in kept.start_reports)
-    assert kept.report.status == NUMERICAL_FAILURE and kept.report.flagged
-    assert "not finite" in kept.report.error
-    values = [report.log_likelihood for report in kept.start_reports]
-    assert kept.report.log_likelihood == max(values)
-    assert kept.report is kept.start_reports[int(np.argmax(values))]
-    assert kept.model.to_json() == result.model.to_json()
-
-    # No start returns parameters: nothing can be kept.
+    # No search run returns parameters: nothing can be continued.
     def no_parameters(estimator, y, shift, controls):
         raise np.linalg.LinAlgError("singular")
 
     monkeypatch.setattr(gmm4_module, "_run_start", no_parameters)
-    with pytest.raises(NumericalFailure, match="all 3 starts of GMM4-3 failed"):
-        fit_gmm4(3, z, theta, controls, 20261115, gmm4_controls=gmm4_controls)
+    with pytest.raises(NumericalFailure, match="all 4 search runs of GMM4-3 failed"):
+        _fit(z, theta, controls, start)
+
+    # Every final run has a non-finite value in its trace but returns usable parameters:
+    # the best failed final run is kept, as a numerical failure.
+    def gap_on_all_rows(estimator, y, shift, controls):
+        converged, trace = run_start(estimator, y, shift, controls)
+        if y.shape[0] == N_SMALL:
+            trace[0] = np.nan
+        return converged, trace
+
+    monkeypatch.setattr(gmm4_module, "_run_start", gap_on_all_rows)
+    kept = _fit(z, theta, controls, start)
+    assert kept.short_reports == result.short_reports
+    assert all(report.status == NUMERICAL_FAILURE for report in kept.full_reports)
+    assert kept.report.status == NUMERICAL_FAILURE and kept.report.flagged
+    assert "not finite" in kept.report.error
+    values = [report.log_likelihood for report in kept.full_reports]
+    assert kept.report.log_likelihood == max(values)
+    assert kept.report is kept.full_reports[int(np.argmax(values))]
+    assert kept.model.to_json() == result.model.to_json()
+
+    # No final run returns parameters: nothing can be kept.
+    def fails_on_all_rows(estimator, y, shift, controls):
+        if y.shape[0] == N_SMALL:
+            raise np.linalg.LinAlgError("singular")
+        return run_start(estimator, y, shift, controls)
+
+    monkeypatch.setattr(gmm4_module, "_run_start", fails_on_all_rows)
+    with pytest.raises(NumericalFailure, match="all 2 final runs of GMM4-3 failed"):
+        _fit(z, theta, controls, start)

@@ -1,0 +1,85 @@
+{
+ "model": "IND-24",
+ "family": "IND",
+ "n_components": 24,
+ "n_params": 287,
+ "model_file": "results/models/replicate/IND-24.json",
+ "model_sha256": "f93308f1e900ff20cf8a12c622fabd7c2726e01934f48b56d6524805c1ea91ba",
+ "split": "val",
+ "final": false,
+ "n_passes": 195853,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "52022d1ead0f617a0b7e9f38919a0f6f6a5bc3c2",
+ "git_dirty": true,
+ "p_feasible": {
+  "estimate": 0.9251562,
+  "standard_error": 0.00011767939972787081,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.07484380000000002,
+  "leak_given_start": 0.061792783772414796
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 2.020605904817785e-14,
+  "log_G_mean_change": 3.109989696326032e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.148023510720348,
+  "A": -8.700031918699626,
+  "D": -1.6024503891631217,
+  "L": -0.8455412028576,
+  "F": -2.447991592020722,
+  "log_H": -0.059024328315981325,
+  "log_G": -0.06503841564830024,
+  "J_B": -11.070230819859434,
+  "A_B": -8.687277643487011,
+  "D_B": -1.5964363018308028,
+  "L_B": -0.7865168745416189,
+  "F_B": -2.3829531763724217,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/replicate/IND-24__val.parquet"
+}

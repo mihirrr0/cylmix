@@ -1,0 +1,85 @@
+{
+ "model": "HIERF-4",
+ "family": "HIER",
+ "n_components": 4,
+ "n_params": 71,
+ "model_file": "results/models/HIERF-4.json",
+ "model_sha256": "5e1e53b3528156656357864533850358a2c83716f189d05d16d4c80ffc913cca",
+ "split": "val",
+ "final": false,
+ "n_passes": 195853,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "52022d1ead0f617a0b7e9f38919a0f6f6a5bc3c2",
+ "git_dirty": true,
+ "p_feasible": {
+  "estimate": 0.859771,
+  "standard_error": 0.00015528350044933945,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.14022900000000005,
+  "leak_given_start": 0.11652385589685556
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 7.216449660063518e-15,
+  "log_G_mean_change": 1.6995814478004689e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.391448498738457,
+  "A": -8.764784800517358,
+  "D": -1.664318285179129,
+  "L": -0.962345413041969,
+  "F": -2.6266636982210976,
+  "log_H": -0.1100192006050164,
+  "log_G": -0.12925018398015384,
+  "J_B": -11.24035929447554,
+  "A_B": -8.742945780234596,
+  "D_B": -1.6450873018039913,
+  "L_B": -0.8523262124369524,
+  "F_B": -2.497413514240944,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/HIERF-4__val.parquet"
+}
