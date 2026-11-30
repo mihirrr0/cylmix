@@ -1,0 +1,12 @@
+H1 verdict (SPEC section 1): helps
+Split: test. Score: F_B. Difference: CYL minus IND at equal parameter budget, in nats per pass.
+Interval: 95% percentile interval of the match bootstrap, 5000 resamples.
+
+budget     q  model   reference   difference       lower       upper  interval   better
+B1        71  CYL-4   IND-6         0.019064    0.016153    0.021947  above 0    CYL-4
+B2       143  CYL-8   IND-12        0.009399    0.007294    0.011606  above 0    CYL-8
+B3       287  CYL-16  IND-24        0.037535    0.035245    0.039945  above 0    CYL-16
+B4       575  CYL-32  IND-48        0.025960    0.024086    0.027808  above 0    CYL-32
+
+Intervals above 0: 4. Containing 0: 0. Below 0: 0.
+Rule: Delta = F_B(CYL) - F_B(IND) at each of the 4 budgets, with its 95% match-bootstrap interval. "helps": the interval is above 0 at 3 or 4 budgets. "does not help": the interval contains 0 or is below 0 at 3 or 4 budgets. "mixed": all other cases.

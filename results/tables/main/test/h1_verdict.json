@@ -1,0 +1,74 @@
+{
+ "kind": "H1 verdict",
+ "verdict": "helps",
+ "split": "test",
+ "rule": "Delta = F_B(CYL) - F_B(IND) at each of the 4 budgets, with its 95% match-bootstrap interval. \"helps\": the interval is above 0 at 3 or 4 budgets. \"does not help\": the interval contains 0 or is below 0 at 3 or 4 budgets. \"mixed\": all other cases.",
+ "metric": "F_B",
+ "difference": "CYL minus IND",
+ "n_above": 4,
+ "n_contains": 0,
+ "n_below": 0,
+ "budgets": [
+  {
+   "budget": "B1",
+   "q": 71,
+   "model": "CYL-4",
+   "reference": "IND-6",
+   "mean_difference": 0.019064004719722322,
+   "lower": 0.01615340534941974,
+   "upper": 0.021946664165662978,
+   "interval": "above 0",
+   "better": "CYL-4",
+   "n_rows": 201434,
+   "n_matches": 229
+  },
+  {
+   "budget": "B2",
+   "q": 143,
+   "model": "CYL-8",
+   "reference": "IND-12",
+   "mean_difference": 0.009398891980279165,
+   "lower": 0.007293674859162417,
+   "upper": 0.011605850907054693,
+   "interval": "above 0",
+   "better": "CYL-8",
+   "n_rows": 201434,
+   "n_matches": 229
+  },
+  {
+   "budget": "B3",
+   "q": 287,
+   "model": "CYL-16",
+   "reference": "IND-24",
+   "mean_difference": 0.03753511702576656,
+   "lower": 0.03524451758335663,
+   "upper": 0.03994494013345075,
+   "interval": "above 0",
+   "better": "CYL-16",
+   "n_rows": 201434,
+   "n_matches": 229
+  },
+  {
+   "budget": "B4",
+   "q": 575,
+   "model": "CYL-32",
+   "reference": "IND-48",
+   "mean_difference": 0.025959776893595302,
+   "lower": 0.02408609820860325,
+   "upper": 0.027808020397340552,
+   "interval": "above 0",
+   "better": "CYL-32",
+   "n_rows": 201434,
+   "n_matches": 229
+  }
+ ],
+ "bootstrap": {
+  "n_resamples": 5000,
+  "interval_level": 0.95,
+  "master_seed": 20261115,
+  "seed_stream": "bootstrap",
+  "seed_keys": [
+   52
+  ]
+ }
+}

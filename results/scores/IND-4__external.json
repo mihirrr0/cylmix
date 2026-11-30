@@ -1,0 +1,85 @@
+{
+ "model": "IND-4",
+ "family": "IND",
+ "n_components": 4,
+ "n_params": 47,
+ "model_file": "results/models/IND-4.json",
+ "model_sha256": "496e3bedc084d0f529954fb5c9443aa451b76b90e3beb66eaad6eb799f743594",
+ "split": "external",
+ "final": true,
+ "n_passes": 84104,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "1f4045aab826a72e3141cd81e12d51e720768038",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8535718,
+  "standard_error": 0.0001581056496427373,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.1464282,
+  "leak_given_start": 0.1220739704165271
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 7.882583474838611e-15,
+  "log_G_mean_change": 2.691969910872949e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.47674507925654,
+  "A": -8.791433059875812,
+  "D": -1.7048404880880803,
+  "L": -0.9804715312926484,
+  "F": -2.6853120193807287,
+  "log_H": -0.12091459738081164,
+  "log_G": -0.13590678817625404,
+  "J_B": -11.318419463165151,
+  "A_B": -8.769014231960675,
+  "D_B": -1.6898482972926376,
+  "L_B": -0.8595569339118369,
+  "F_B": -2.549405231204475,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/IND-4__external.parquet"
+}

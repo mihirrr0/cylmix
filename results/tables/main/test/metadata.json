@@ -1,0 +1,556 @@
+{
+ "split": "test",
+ "kind": "tables of the split of the H1 verdict",
+ "master_seed": 20261115,
+ "bootstrap": {
+  "n_resamples": 5000,
+  "interval_level": 0.95,
+  "seed_stream": "bootstrap",
+  "seed_derivation": "numpy.random.SeedSequence(entropy=master_seed, spawn_key=(zlib.crc32(b'bootstrap'), *seed_keys)); seed_keys = (key of the split,) for all passes of a split and (key of the split, competition_id) for the passes of one competition",
+  "split_keys": {
+   "val": 51,
+   "test": 52,
+   "external": 53
+  },
+  "seed_keys": {
+   "test": [
+    52
+   ],
+   "test/competition 2": [
+    52,
+    2
+   ],
+   "test/competition 11": [
+    52,
+    11
+   ],
+   "test/competition 12": [
+    52,
+    12
+   ],
+   "test/competition 7": [
+    52,
+    7
+   ],
+   "external/competition 9": [
+    53,
+    9
+   ],
+   "external/competition 43": [
+    53,
+    43
+   ]
+  },
+  "seed_spawn_keys": {
+   "test": [
+    1369654896,
+    52
+   ],
+   "test/competition 2": [
+    1369654896,
+    52,
+    2
+   ],
+   "test/competition 11": [
+    1369654896,
+    52,
+    11
+   ],
+   "test/competition 12": [
+    1369654896,
+    52,
+    12
+   ],
+   "test/competition 7": [
+    1369654896,
+    52,
+    7
+   ],
+   "external/competition 9": [
+    1369654896,
+    53,
+    9
+   ],
+   "external/competition 43": [
+    1369654896,
+    53,
+    43
+   ]
+  }
+ },
+ "pass_sets": {
+  "test": {
+   "n": 201434,
+   "n_feasible": 201434,
+   "n_matches": 229
+  },
+  "test/competition 2": {
+   "competition": "Premier League",
+   "n": 49093,
+   "n_feasible": 49093,
+   "n_matches": 57
+  },
+  "test/competition 11": {
+   "competition": "La Liga",
+   "n": 50035,
+   "n_feasible": 50035,
+   "n_matches": 57
+  },
+  "test/competition 12": {
+   "competition": "Serie A",
+   "n": 50643,
+   "n_feasible": 50643,
+   "n_matches": 57
+  },
+  "test/competition 7": {
+   "competition": "Ligue 1",
+   "n": 51663,
+   "n_feasible": 51663,
+   "n_matches": 58
+  },
+  "external/competition 9": {
+   "competition": "Bundesliga",
+   "n": 26735,
+   "n_feasible": 26735,
+   "n_matches": 34
+  },
+  "external/competition 43": {
+   "competition": "FIFA World Cup 2018",
+   "n": 57369,
+   "n_feasible": 57369,
+   "n_matches": 64
+  }
+ },
+ "rows": "raw scores use all scored passes; scores ending in _B use the feasible scored passes only (columns n and n_feasible)",
+ "leak": "leak_total = 1 - P(F) and its standard error are the Monte Carlo estimate of the score summary; leak_given_start = mean of 1 - G(s) is computed from the per-pass column log_G and agrees with the score summary within leak_tolerance",
+ "models": [
+  "IND-4",
+  "IND-6",
+  "IND-8",
+  "IND-12",
+  "IND-16",
+  "IND-24",
+  "IND-32",
+  "IND-48",
+  "CYL-4",
+  "CYL-8",
+  "CYL-16",
+  "CYL-32",
+  "HIERF-4",
+  "HIERF-8",
+  "HIERF-16",
+  "HIERF-32",
+  "HIERI-4",
+  "HIERI-8",
+  "HIERI-16",
+  "HIERI-32",
+  "GMM4-5",
+  "GMM4-10",
+  "GMM4-19",
+  "GMM4-38"
+ ],
+ "h1_file": "results/tables/main/test/h1_verdict.json",
+ "identity_checks": {
+  "tolerance": 1e-09,
+  "per_pass": {
+   "test": {
+    "J = A + D + L": {
+     "largest_deviation": 0.0,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "F = D + L": {
+     "largest_deviation": 0.0,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "J = A + F": {
+     "largest_deviation": 3.552713678800501e-15,
+     "model": "GMM4-5",
+     "n_models": 24
+    },
+    "J_B = A_B + D_B + L_B": {
+     "largest_deviation": 3.552713678800501e-15,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "F_B = D_B + L_B": {
+     "largest_deviation": 1.7763568394002505e-15,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "J_B = A_B + F_B": {
+     "largest_deviation": 7.105427357601002e-15,
+     "model": "GMM4-10",
+     "n_models": 24
+    }
+   },
+   "external": {
+    "J = A + D + L": {
+     "largest_deviation": 0.0,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "F = D + L": {
+     "largest_deviation": 0.0,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "J = A + F": {
+     "largest_deviation": 3.552713678800501e-15,
+     "model": "GMM4-19",
+     "n_models": 24
+    },
+    "J_B = A_B + D_B + L_B": {
+     "largest_deviation": 3.552713678800501e-15,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "F_B = D_B + L_B": {
+     "largest_deviation": 1.7763568394002505e-15,
+     "model": "IND-4",
+     "n_models": 20
+    },
+    "J_B = A_B + F_B": {
+     "largest_deviation": 3.552713678800501e-15,
+     "model": "IND-4",
+     "n_models": 24
+    }
+   }
+  },
+  "table_rows": {
+   "table1_budgets": 1.7763568394002505e-15,
+   "tableS1_budgets_raw": 1.7763568394002505e-15,
+   "table2_equal_k": 1.7763568394002505e-15,
+   "tableS2_competitions": 3.552713678800501e-15
+  },
+  "largest_deviation": 7.105427357601002e-15
+ },
+ "checks": {
+  "quadrature_check_failed": [],
+  "summaries_with_non_finite_scores": [],
+  "n_infeasible_passes": {},
+  "fits_flagged": [
+   "HIERF-16",
+   "HIERF-32",
+   "HIERI-8",
+   "HIERI-16",
+   "HIERI-32"
+  ],
+  "fit_status": {
+   "converged": [
+    "IND-4",
+    "IND-6",
+    "IND-8",
+    "IND-12",
+    "IND-16",
+    "IND-24",
+    "IND-32",
+    "IND-48",
+    "CYL-4",
+    "CYL-8",
+    "CYL-16",
+    "CYL-32",
+    "HIERF-4",
+    "HIERF-8",
+    "HIERF-16",
+    "HIERF-32",
+    "HIERI-4",
+    "HIERI-8",
+    "HIERI-16",
+    "HIERI-32",
+    "GMM4-5",
+    "GMM4-10",
+    "GMM4-19",
+    "GMM4-38"
+   ]
+  },
+  "n_final_runs": {
+   "3": [
+    "IND-4",
+    "IND-6",
+    "IND-8",
+    "IND-12",
+    "IND-16",
+    "IND-24",
+    "IND-32",
+    "IND-48",
+    "CYL-4",
+    "CYL-8",
+    "CYL-16",
+    "CYL-32",
+    "HIERF-4",
+    "HIERF-8",
+    "HIERF-16",
+    "HIERF-32",
+    "HIERI-4",
+    "HIERI-8",
+    "HIERI-16",
+    "HIERI-32",
+    "GMM4-5",
+    "GMM4-10",
+    "GMM4-19",
+    "GMM4-38"
+   ]
+  },
+  "score_commits": [
+   "1f4045aab826a72e3141cd81e12d51e720768038"
+  ]
+ },
+ "config": {
+  "main": "configs/main_experiment.yaml",
+  "budgets": "configs/budgets.yaml",
+  "experiment": "configs/experiment.yaml",
+  "main_sha256": "feb9ba597a462b403b14708ae74040ba376f80592af81ca8748e06937f43d094",
+  "budgets_sha256": "1bdedcb594b642f1a21468d77600192fc0c0a78cefe04536f95509888300e197",
+  "experiment_sha256": "f7043089545b5d734c78c4e01fb9f91bb42bc25af9222592cf8ad184320bdc0c",
+  "report": {
+   "paths": {
+    "models": "results/models",
+    "scores": "data/scores",
+    "summaries": "results/scores",
+    "tables": "results/tables/main",
+    "figures": "results/figures/main"
+   },
+   "families": [
+    "IND",
+    "CYL",
+    "HIERF",
+    "HIERI",
+    "GMM4"
+   ],
+   "reference_family": "IND",
+   "comparison_family": "CYL",
+   "metrics": {
+    "conditioned": [
+     "J_B",
+     "A_B",
+     "D_B",
+     "L_B",
+     "F_B"
+    ],
+    "raw": [
+     "J",
+     "A",
+     "D",
+     "L",
+     "F"
+    ],
+    "external": [
+     "F_B",
+     "J_B"
+    ]
+   },
+   "h1": {
+    "metric": "F_B",
+    "verdict_split": "test"
+   },
+   "external_split": "external",
+   "seed_keys": {
+    "val": 51,
+    "test": 52,
+    "external": 53
+   },
+   "identity_tolerance": 1e-09,
+   "leak_tolerance": 1e-09,
+   "latex": {
+    "mean_decimals": 3,
+    "difference_decimals": 4
+   },
+   "figures": {
+    "forecast_metric": "F_B",
+    "difference_panels": [
+     "A_B",
+     "D_B",
+     "L_B",
+     "J_B",
+     "F_B"
+    ]
+   }
+  }
+ },
+ "inputs_sha256": {
+  "results/models/IND-4.fit.json": "4d37670ee5adee50ef3828bcb8d5d6746e99dacc97983eb6ee676943ba921aa5",
+  "results/models/IND-6.fit.json": "36bc447ad705193e40ec12983d1c488569a55b1b26f2aa1169b00f0b9e9dade2",
+  "results/models/IND-8.fit.json": "1f0c822f9c3e3e4792cd642d95baf357255322d2bac2b37d962cf16a9732f25f",
+  "results/models/IND-12.fit.json": "e1eb96a186585be58e12e976d7b6d915d9cda452e47babc84fc41a432a9724fe",
+  "results/models/IND-16.fit.json": "60718776037e3cbe35d9ae1331eae9ec32a2f65af0c7700fa2c06d33dc52594c",
+  "results/models/IND-24.fit.json": "34d3ce01fd8426f05f5a215474ad9de3976905969d650ffcbc4534e6572acfa5",
+  "results/models/IND-32.fit.json": "dc91f050dd74dba151b62d75dfa0d55aa6827fbfb590fae106430a3567b78fd5",
+  "results/models/IND-48.fit.json": "712016c1d91411aa8c565e3ff035a543d63020ea6caccfa6af3bdbf69c0fc05e",
+  "results/models/CYL-4.fit.json": "952987c92cc7efd36f1bc2f0b03fe27c31e99cbb6552b26de1944eb0388cd1f2",
+  "results/models/CYL-8.fit.json": "21d92592008d594eac837bb0e0ab238b30dba1a4c2ea7870b06808dac269a825",
+  "results/models/CYL-16.fit.json": "6945214e8ef7704406603137286ae55f2d84df26c9d135a600ad8ef7f92b2a26",
+  "results/models/CYL-32.fit.json": "a56e631465118ca788365c7fbd3baf4291ff8ac35958d314287f18500be73729",
+  "results/models/HIERF-4.fit.json": "7e71a0de0ac46acecd51bf0a2a10597baaa608525a73a7ccf0ff174ba27d9138",
+  "results/models/HIERF-8.fit.json": "d856448bc6dfe9760843d0f078db1bb9c7ecbc2d9d3d42ee41ea54d43a4e9336",
+  "results/models/HIERF-16.fit.json": "497cb9f39c979586103a857b45b5608a0517bbe13c7daf9487940a21da4237ac",
+  "results/models/HIERF-32.fit.json": "69461e164f07d8348b9f626f32495d0df89ccb66c848ebce3200e34500e627be",
+  "results/models/HIERI-4.fit.json": "f13dbc5096e39f25635bc047fb060542bb269f00a8dd075d85a15a5d26eed4b9",
+  "results/models/HIERI-8.fit.json": "5f4331df5d33b9be1e4ce3d03e8399176b6299c4f91b89624e6bc8d83171c4f7",
+  "results/models/HIERI-16.fit.json": "fbe2d2fcbdf7578b90b04130224c4fe9e622eee01fd3a242f90b117de305a195",
+  "results/models/HIERI-32.fit.json": "90d7991d03ee3f3c8511f04a64694997861ece26b1e6a0d2409fd76e144f6ed1",
+  "results/models/GMM4-5.fit.json": "7220b73ca91b5e0efece2ec1c8ec2e90b77daf3b2e08fd2e2a945aff915fee86",
+  "results/models/GMM4-10.fit.json": "1294fa47927dceb0f4b8c82a22e3275fbab0c415fa6e80c0b6a049325b8853e2",
+  "results/models/GMM4-19.fit.json": "d5ec86a99791939d841630ac5c3071a7625f5dd5d280eafee0cb4460b194ef20",
+  "results/models/GMM4-38.fit.json": "d8d1b24f359167ee988dc7ec2ea856030f15ff6c55355a07647741fc49fdd09d",
+  "results/models/IND-4.json": "496e3bedc084d0f529954fb5c9443aa451b76b90e3beb66eaad6eb799f743594",
+  "results/models/IND-6.json": "446f53d65333c446aeaea8b7332809fd7e46bb6711231c3a6db638760e17999c",
+  "results/models/IND-8.json": "6c871aa2442519194dda1addb7a31892af387b3f530d023a54d284985b803f0a",
+  "results/models/IND-12.json": "a998175ec8dc6f5192cee7ed72d730c277cf01f62d83d35e8b02bc113fd77fed",
+  "results/models/IND-16.json": "b8901f46fcd0d0a65dbf2dee4936ef6ac6d6c9b942abdf5b7866ba209b589ddd",
+  "results/models/IND-24.json": "d13a13a4ba5d2542c067749cf118ebb7623662e157189c4b98183473cb0ff811",
+  "results/models/IND-32.json": "d867b3654eeb4cba8e22c3310855b15d46a8742a2dfa3c29d598e4465314d41c",
+  "results/models/IND-48.json": "cd4d3413432ebe39341ef39a766eeac065a8544724e9068607d89b4ddd3fc930",
+  "results/models/CYL-4.json": "2c579db0ca7c34b39a5415ffed83e31b04e547f8c4629d1fcf423efc04e64812",
+  "results/models/CYL-8.json": "55139e61f75c0aa5cf10ebbd3dea2c9a6225ff7a5d80d4f287261f983288a5bf",
+  "results/models/CYL-16.json": "e81b45ec919c2df1dd20cbf33a12d0825a83b525a1847ad3c5349217ba351da0",
+  "results/models/CYL-32.json": "68d46757ee1b095b5bb013cbc7c82c9d08c5fa264583c799415499ba736215eb",
+  "results/models/HIERF-4.json": "5e1e53b3528156656357864533850358a2c83716f189d05d16d4c80ffc913cca",
+  "results/models/HIERF-8.json": "1944b1ff07b5d630155d2b1c84b546d6dbe8cc7172dddea436b5002b31e337f1",
+  "results/models/HIERF-16.json": "dd05ef902b36aeb2e170c93e704ab89fefbf0bd4f7b2b4a4c5ef7b99acff2405",
+  "results/models/HIERF-32.json": "1a57a4ab30733acfcadbf1b820c384b7553089584dc27558336a303564671d10",
+  "results/models/HIERI-4.json": "82f9397c440ec7cacdba0c52ddcc301991d068dbfc5c5e9e8c716dde4523e7c5",
+  "results/models/HIERI-8.json": "23b85829f673f14268115f9647a91da324cbe1e4420fd5a475037f76ff83bb75",
+  "results/models/HIERI-16.json": "7266c3b83e4e432ae04bec51939579d09e6a9a5e47f3ddda4de688e23b7e90a8",
+  "results/models/HIERI-32.json": "592092f5604cfc4b100b61d94ba6ad0ec0c46656d8da83e0e757b281add2f287",
+  "results/models/GMM4-5.json": "41af7d5311d84ebc0a706a7bdcdfe79eaeb5f19b49d998c98a7a31b38fd40654",
+  "results/models/GMM4-10.json": "b2be8e27c2cc9c2122676230c5d314244de4f4ee2e63114ee753a5da8f0798f8",
+  "results/models/GMM4-19.json": "eea5b376de062c096fc4e04117795098c111b0de8c2af2edf1f44acde4a1bc1a",
+  "results/models/GMM4-38.json": "8b3c64aad76931d785db9625147dc91dfae01ec891177ae047317eb8a8c7f787",
+  "data/scores/IND-4__test.parquet": "225ecc45fe13618bc78a92bdb6ef5b7f8e017799e920168208853f36dd06a2d7",
+  "data/scores/IND-6__test.parquet": "9ff1816c7c5b21b20ad93db464da9fc978d71d5a53b85645dd46b2057c56af57",
+  "data/scores/IND-8__test.parquet": "9bf5ab15998c24b4f8bfe39129d572b37224407645c1d29674d032416e455daf",
+  "data/scores/IND-12__test.parquet": "78c6a8bb4b27f80f1de56af8adca97eea357aa384837d50f160a48f70b916c19",
+  "data/scores/IND-16__test.parquet": "215c8b4b0e56af6055e3967138626703a01d8737dbbe56b584c97831fca748be",
+  "data/scores/IND-24__test.parquet": "e22393605c6333a130dba727bd423e3d8a2eec0bd1ebb735e6cf157274c051a0",
+  "data/scores/IND-32__test.parquet": "09f226820884544f80d55d1fc3b31e8b4c172f645412a21bb4123e4320e67dae",
+  "data/scores/IND-48__test.parquet": "96408fbd83b266341fd4f6de92b0ebc8bcd4ae3cfa41d2481a4bc59a2074fd02",
+  "data/scores/CYL-4__test.parquet": "5dfaee47ce3966d67cf2f9ebf1bba0548a1c207f4c0d62c224af35883c204b11",
+  "data/scores/CYL-8__test.parquet": "c95b8d806227888ad5473f7631df6dac72d6d561f0f6a308a30230f555ee1cc0",
+  "data/scores/CYL-16__test.parquet": "58a05dfd2abf271d6b26ee8259ece2f235ea2e2b3c6a1029cfd95d9408cbe983",
+  "data/scores/CYL-32__test.parquet": "7b99b13d7936c94f2724bb475d3c29cce1551e86deee710ad3fe35fda804d44e",
+  "data/scores/HIERF-4__test.parquet": "0b09b15bb48c7603c133e6afbc8c566ceb28dd548baacc9a284be9cfaf6ca44c",
+  "data/scores/HIERF-8__test.parquet": "23f300dd1c42572e3c55f4fadceccf033cccc46736e671e14b4c428a0c035b68",
+  "data/scores/HIERF-16__test.parquet": "40fab2e8c536e3d5f6c9c2dc03a1c37841d815f3135799ec6ba32813cc1d775d",
+  "data/scores/HIERF-32__test.parquet": "cf35b80036c2b3f11f4089c488397dc1baa075afed76472eb7fec23dee0d1e53",
+  "data/scores/HIERI-4__test.parquet": "65623df3346c9175ed08796aa2b70c4cf48c2caeeaa7081f1e0ddb0a9d8f3454",
+  "data/scores/HIERI-8__test.parquet": "0e0e8ad26f8541e66b9c41b760abc7dba108db20f0585a5817187024630e0a00",
+  "data/scores/HIERI-16__test.parquet": "9b09dd1c8590bf3cf2c7ea719c1f4bf9dd174cf4a3db7ff30b0d6549d86f04c8",
+  "data/scores/HIERI-32__test.parquet": "d5ef204a241a822803d8e1f0401cc76416afcd1786e00f2687a6df5582d3e925",
+  "data/scores/GMM4-5__test.parquet": "3c148c67b9475c8112c2aae099beaf5d77bd918c1b21a252dfd16d915170488f",
+  "data/scores/GMM4-10__test.parquet": "99e81c91b8051b62aa90de3ab1e4bc49b3e671e354b1ff2f3bea5c49fbfcbbcc",
+  "data/scores/GMM4-19__test.parquet": "c7f91cb00ef2a41e32e54d511d50b9093d22aed626e332f0f5b8c7bd5c66b1e2",
+  "data/scores/GMM4-38__test.parquet": "b27be0b6c6daec966e0521512b025e8ff5bea13e283e72496902da5dd718917a",
+  "results/scores/IND-4__test.json": "b11292d6ba0115d5fc1210009ce404ad97df8210993572768d1a4371f67d493b",
+  "results/scores/IND-6__test.json": "404d5730951ebe801a5bed57d569429620e4ed0992416162e5a4db6c30f0dd66",
+  "results/scores/IND-8__test.json": "d686a1a9c755d99fad6e7911baaba5f63271211c94a68a42d1e0c03074daec9b",
+  "results/scores/IND-12__test.json": "e43345d4cd4572b0fdc3607c883fcfcb7426fa445f74cf894d7c7ee202ed2af3",
+  "results/scores/IND-16__test.json": "69e38e3c5dbc381877c515c8525e6407b55d260413f38b1363e5da7baa6364cf",
+  "results/scores/IND-24__test.json": "bf4a347228c4ac09f8f2cb3fe3992281196659b68c4d400ad369c1fa06346a90",
+  "results/scores/IND-32__test.json": "0f5e1cccab29cc65fe252103fcc43ec9430b01cef4b2a2867424fdf203a4eb78",
+  "results/scores/IND-48__test.json": "e9bcaf7c04a64c0b52952e5c195dc62c7c1fbdfc495da98d81e8bfa9ae07c744",
+  "results/scores/CYL-4__test.json": "07529b59c2a83815411f40d51cc0313fde722750de02142925904b9bed50c769",
+  "results/scores/CYL-8__test.json": "151ee53c9d1b67ff70f8f683fb4e7b8483f2fdb6b22a9d5d8a5ca5bfe1ce96f5",
+  "results/scores/CYL-16__test.json": "75c48bcf1b58a34c01c53c3ac91bf185d2ba38ff65ad168c039d769a879b0c0b",
+  "results/scores/CYL-32__test.json": "376a49bb79a7da0f1a7f217ef036c0bf997606089a75ce60030e9dbfa0112ca1",
+  "results/scores/HIERF-4__test.json": "fa30223e6ebeb91ec34e846633c0e3f3b271eef4fbceff0f5177520fbd8e87fb",
+  "results/scores/HIERF-8__test.json": "051a88bfe0a5c21381b885bc925faac1f9244659670c660f987ddcfa4c1cab2b",
+  "results/scores/HIERF-16__test.json": "ac2cd1d5230f8771677fa8b6c68733ff1f31450fbe658bb8296da1f217af1aef",
+  "results/scores/HIERF-32__test.json": "11d86904cca79ec9a1175ce356f196ae2b4776701086f8a8e94fe8f63319a1ac",
+  "results/scores/HIERI-4__test.json": "fed7bae86878a9723e4b7bbeee4a7d807f9738d4ee91321de0b385c4373d2094",
+  "results/scores/HIERI-8__test.json": "e4be8a4aafa479d73d7941dbe9634877f651bb9b96a12d8c8f2d7a5ef50e5146",
+  "results/scores/HIERI-16__test.json": "0466936e0805cf86399f82f65fb29524ce9d56f97e3ce84d3b99b282bbcc290a",
+  "results/scores/HIERI-32__test.json": "22f3110fa1d82b11499126c3961847c4a771bc1e277ce59db561cc4a57f508bf",
+  "results/scores/GMM4-5__test.json": "e614bd7990e5ed1c273c1ae98cfa349ad6ccbb46537f9f87e92d6a1b8a68b6a9",
+  "results/scores/GMM4-10__test.json": "82671b15fe774d8995ce8b478fbcfed3eb88e2faef5ccef13e61ab1dc9d9e88a",
+  "results/scores/GMM4-19__test.json": "9ac62d2157e4f87e55bd1ee4c275d511b3ea2a62b586d55dccd15fabdb0fdb91",
+  "results/scores/GMM4-38__test.json": "a48843a879a2f5a65171586db0c1bae63880fe66798ad2f3e7d7cdfd21e713b1",
+  "data/scores/IND-4__external.parquet": "315ccfbb8164d5777ae9745cad863d055eaf909c735b19cdaba69b2757155bed",
+  "data/scores/IND-6__external.parquet": "3a1ed0c429b8787cb33ac5b9454b1d31ec8b7055bbfb51a28126a8f4d1bd01f7",
+  "data/scores/IND-8__external.parquet": "ba279e4e1fe8eeb0ec4a280b1f84965af2dc8ce9df8e541560106b647d38ae57",
+  "data/scores/IND-12__external.parquet": "698d7a972cded1ae23db88e02c7f62146a1ff8ad81894af6c444677dbd56ff47",
+  "data/scores/IND-16__external.parquet": "a79fcfe2e62a04f704dead3b1ac40a8fea2d966c5b1b8ad30ca7d0ec43a581b3",
+  "data/scores/IND-24__external.parquet": "1d138a03f1fa104faf8a49ab69a538f7b66d1680daf77c9724e17232770c896e",
+  "data/scores/IND-32__external.parquet": "fd6ad29c7947b4c710775f4bfa92e06f99a9cc262fb524aa97713e501372056f",
+  "data/scores/IND-48__external.parquet": "d7073fd9c4dcb4aa6a0f903948d8ea42ab0c71b571c6a90df79dcda31b5ab9ec",
+  "data/scores/CYL-4__external.parquet": "62dd02febf169acb8ff2d7389e02ced6a1f7c319140b6618b068e800d0f68bde",
+  "data/scores/CYL-8__external.parquet": "ee6c563996a951f65b29e928e8ffd86a62672f0448ee2f23b2fb1c30ec5d0eb0",
+  "data/scores/CYL-16__external.parquet": "e6b82e8e2470bb55ced2e23f6d18f6dabddecfebb8db06bb9ab709c3ab643088",
+  "data/scores/CYL-32__external.parquet": "a49f01ca1a1aab1a513fab05a280c315632ea970df79a80c717ab0cb3c3b1f65",
+  "data/scores/HIERF-4__external.parquet": "f6e2e82bf2286d12f78486abba3e0c01d1edbea796ccac84f095d29ef8ed0462",
+  "data/scores/HIERF-8__external.parquet": "66fe001b59f84ea877d39c7f6c377198efa43cc8ea96829bb209a17a76928543",
+  "data/scores/HIERF-16__external.parquet": "fcce2f4d6d5895f78e7431c392ebed8c14e3813d65f36c1d1cd15a00086a97f3",
+  "data/scores/HIERF-32__external.parquet": "df7515cb2531bc3676cbd07b5fbb170f11dd9fe190784ad6da2423c548e48fe6",
+  "data/scores/HIERI-4__external.parquet": "fb103c40546e5de5a31869b51c9d79cf2e4ff75be6190c608a0ec61cd55f978c",
+  "data/scores/HIERI-8__external.parquet": "04622c71f9bd1177392d6689654ab76d27c86b80cf8b1e17a61a4ab4bcafdd62",
+  "data/scores/HIERI-16__external.parquet": "0be6b6d63e1de69c8aead35dad12526269831e75f0af0d6b4fecdf0aa3470205",
+  "data/scores/HIERI-32__external.parquet": "f8fbf947ad97fce26acd9c37be0ce90fcdc444bbca63fdc3394c2a85b1e3b89e",
+  "data/scores/GMM4-5__external.parquet": "d6e499c24e4417073c59a38358165b4fe28aa8cb3fab3156fff2e021fa90eeff",
+  "data/scores/GMM4-10__external.parquet": "4745dcfab2dffaa4e693c6f9dd5b25af9cc23397cac0faac103ac850863fdfb9",
+  "data/scores/GMM4-19__external.parquet": "0c37870a5a9f1d90ecf5305091cb3c8dfeb82ab77fc2cec1f25af59255bbb212",
+  "data/scores/GMM4-38__external.parquet": "ea16b91454da1e4ea7acec964298578feacad76c4681c0f5b9ed966a225c2d69",
+  "results/scores/IND-4__external.json": "63c5bb0289feb10a9cd0fe545a8e4561104431a2fb1992004e47f48ebe82967c",
+  "results/scores/IND-6__external.json": "b42781f2bd9e11483d3d9e6435499855429942d804e9dc9b0636e16ca772332e",
+  "results/scores/IND-8__external.json": "6bec21caf463e59e4d462d9c33cb1498096599d7138dac024ec03dbf4fcbdc73",
+  "results/scores/IND-12__external.json": "7ce90feb26c166af6f1078e0100cddf5301452b2e28b79c574b6fe2d46658478",
+  "results/scores/IND-16__external.json": "afa203378626fab54611c0020deae27a4986ee573b688beed96162de48d46857",
+  "results/scores/IND-24__external.json": "96164dcf3688ad8bcb00e274f8cb348d01bc2bcbfa75cd451ee03643a5de941d",
+  "results/scores/IND-32__external.json": "8ce27081b0b3b416c65598d4cd88e7983fa1599de2c10cd36c52c2f1dc5cadd1",
+  "results/scores/IND-48__external.json": "33d8c73e2e5a2433eab941a22686fbafcd9f4c054a8b3adf551f8c2a240ec993",
+  "results/scores/CYL-4__external.json": "4e7a58d40c5d5037d5837616941e98c7ee986343f66c02460bfd4705fae868cc",
+  "results/scores/CYL-8__external.json": "a826118c52f7e24a196914b82a17f63ada7b25e036c9047d4f0d8db313562c8f",
+  "results/scores/CYL-16__external.json": "73d5ccc342ac2d98a6e2293e56069875b26ec594b190cc605c05597a2ffb7d94",
+  "results/scores/CYL-32__external.json": "ca6c247ebdc02bb04357d192ceead52862b66997e5d3403a51419a13c9e2a9fa",
+  "results/scores/HIERF-4__external.json": "253f9ea63fdd3b1375935fe07255baa5ad8540ab32c53bb36f29a6cc19ed5e22",
+  "results/scores/HIERF-8__external.json": "371f961ab4b4dbbe6fa04f6f1e34178c0de0487e8d6e0ebc63fcd3cfa30205f3",
+  "results/scores/HIERF-16__external.json": "61bda91059362b79185f836ab66dfc0cc25cbfa4e6898cb7ebb02cc3d824f99e",
+  "results/scores/HIERF-32__external.json": "738b30d40c6340a752a7703cf45a3e9416e9616077a0d824860a230be372b9a8",
+  "results/scores/HIERI-4__external.json": "20ebc038ff0a8e2761a6b8643c6e2455f3911a007e218462f16c1be1b74a60ab",
+  "results/scores/HIERI-8__external.json": "93a4eedf809838de3c42f3dd10d7710647f328372e1c01a50350fd568f61bf34",
+  "results/scores/HIERI-16__external.json": "d4c16fba9f0da90fda99eaeb0857e15399a4efa4034ffae46c29434bc3fd1cf1",
+  "results/scores/HIERI-32__external.json": "196aac857ebfd72e045ded403693409b18cd33877779f0f83de02ffbef185a88",
+  "results/scores/GMM4-5__external.json": "a4bda3530d0223eefb8462eb5a663ea5b412d93bdd56e9dfa9ca3bbeeb81843d",
+  "results/scores/GMM4-10__external.json": "a45aaf4f9de651564246e1b09a349766d2fc44e8b7c1c1cfd46d948afdfb49e9",
+  "results/scores/GMM4-19__external.json": "69f5270a7643a2185dba9fed7a6d77500b32d316604d7b6f9a2b662ff441873e",
+  "results/scores/GMM4-38__external.json": "1bf061b6f0742ff55fc875d64cb327683b8679ec2f273255e4b0447f736dee4e"
+ },
+ "outputs": [
+  "results/tables/main/test/table1_budgets.csv",
+  "results/tables/main/test/tableS1_budgets_raw.csv",
+  "results/tables/main/test/table2_equal_k.csv",
+  "results/tables/main/test/tableS2_competitions.csv",
+  "results/tables/main/test/table3_external.csv",
+  "results/tables/main/test/table4_leak.csv",
+  "results/tables/main/test/table5_fits.csv",
+  "results/tables/main/test/paired_differences.csv",
+  "results/tables/main/test/table1_budgets.tex",
+  "results/tables/main/test/tableS1_budgets_raw.tex",
+  "results/tables/main/test/table2_equal_k.tex",
+  "results/tables/main/test/table4_leak.tex",
+  "results/tables/main/test/table5_fits.tex",
+  "results/tables/main/test/tableS2_competitions_competition2.tex",
+  "results/tables/main/test/tableS2_competitions_competition11.tex",
+  "results/tables/main/test/tableS2_competitions_competition12.tex",
+  "results/tables/main/test/tableS2_competitions_competition7.tex",
+  "results/tables/main/test/table3_external_competition9.tex",
+  "results/tables/main/test/table3_external_competition43.tex",
+  "results/tables/main/test/h1_verdict.json",
+  "results/tables/main/test/h1_verdict.txt",
+  "results/figures/main/test/figure1_forecast_vs_parameters.pdf",
+  "results/figures/main/test/figure1_forecast_vs_parameters.png",
+  "results/figures/main/test/figure1_forecast_vs_parameters.csv",
+  "results/figures/main/test/figure2_difference_by_budget.pdf",
+  "results/figures/main/test/figure2_difference_by_budget.png",
+  "results/figures/main/test/figure2_difference_by_budget.csv"
+ ],
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "matplotlib": "3.11.2"
+ },
+ "git_commit": "1f4045aab826a72e3141cd81e12d51e720768038",
+ "git_dirty": false,
+ "git_untracked_code": []
+}

@@ -1,0 +1,85 @@
+{
+ "model": "IND-6",
+ "family": "IND",
+ "n_components": 6,
+ "n_params": 71,
+ "model_file": "results/models/IND-6.json",
+ "model_sha256": "446f53d65333c446aeaea8b7332809fd7e46bb6711231c3a6db638760e17999c",
+ "split": "external",
+ "final": true,
+ "n_passes": 84104,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "1f4045aab826a72e3141cd81e12d51e720768038",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8694156,
+  "standard_error": 0.0001506865053524303,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.13058440000000004,
+  "leak_given_start": 0.11525720097949044
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 7.549516567451064e-15,
+  "log_G_mean_change": 2.7829370752296965e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.41333373562967,
+  "A": -8.75494102015993,
+  "D": -1.6941846505700975,
+  "L": -0.9642080648996424,
+  "F": -2.65839271546974,
+  "log_H": -0.10969058707334133,
+  "log_G": -0.1280000604614716,
+  "J_B": -11.27339971845049,
+  "A_B": -8.743007063442223,
+  "D_B": -1.675875177181967,
+  "L_B": -0.854517477826301,
+  "F_B": -2.5303926550082685,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/IND-6__external.parquet"
+}

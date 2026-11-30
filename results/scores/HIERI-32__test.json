@@ -1,0 +1,85 @@
+{
+ "model": "HIERI-32",
+ "family": "HIER",
+ "n_components": 32,
+ "n_params": 575,
+ "model_file": "results/models/HIERI-32.json",
+ "model_sha256": "592092f5604cfc4b100b61d94ba6ad0ec0c46656d8da83e0e757b281add2f287",
+ "split": "test",
+ "final": true,
+ "n_passes": 201434,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "1f4045aab826a72e3141cd81e12d51e720768038",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.9050598,
+  "standard_error": 0.00013109275984886427,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.09494020000000003,
+  "leak_given_start": 0.09074411717383012
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 1.426636586643326e-14,
+  "log_G_mean_change": 2.4497261857936437e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.162253843083123,
+  "A": -8.674164484070475,
+  "D": -1.6021965640630096,
+  "L": -0.8858927949496362,
+  "F": -2.488089359012646,
+  "log_H": -0.09175471280956288,
+  "log_G": -0.09674620393747192,
+  "J_B": -11.062499582965962,
+  "A_B": -8.671156427890791,
+  "D_B": -1.5972050729351006,
+  "L_B": -0.7941380821400734,
+  "F_B": -2.3913431550751736,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/HIERI-32__test.parquet"
+}

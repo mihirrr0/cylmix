@@ -1,0 +1,85 @@
+{
+ "model": "CYL-32",
+ "family": "CYL",
+ "n_components": 32,
+ "n_params": 575,
+ "model_file": "results/models/CYL-32.json",
+ "model_sha256": "68d46757ee1b095b5bb013cbc7c82c9d08c5fa264583c799415499ba736215eb",
+ "split": "test",
+ "final": true,
+ "n_passes": 201434,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "1f4045aab826a72e3141cd81e12d51e720768038",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.9605734,
+  "standard_error": 8.70311935026057e-05,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.03942659999999998,
+  "leak_given_start": 0.026881744763385933
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": 1.7763568394002505e-15,
+  "log_p_s_mean_change": 1.589839371263224e-16,
+  "log_G_max_change": 2.2898349882893854e-14,
+  "log_G_mean_change": 3.3772221130767832e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.010925495322763,
+  "A": -8.687604602025555,
+  "D": -1.5727279670045284,
+  "L": -0.750592926292678,
+  "F": -2.3233208932972067,
+  "log_H": -0.02505359573715742,
+  "log_G": -0.027533811971857516,
+  "J_B": -10.970700614161503,
+  "A_B": -8.674913532836152,
+  "D_B": -1.5702477507698283,
+  "L_B": -0.7255393305555204,
+  "F_B": -2.2957870813253494,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/CYL-32__test.parquet"
+}

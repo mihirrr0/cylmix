@@ -1,0 +1,85 @@
+{
+ "model": "HIERI-4",
+ "family": "HIER",
+ "n_components": 4,
+ "n_params": 71,
+ "model_file": "results/models/HIERI-4.json",
+ "model_sha256": "82f9397c440ec7cacdba0c52ddcc301991d068dbfc5c5e9e8c716dde4523e7c5",
+ "split": "external",
+ "final": true,
+ "n_passes": 84104,
+ "n_infeasible": 0,
+ "master_seed": 20261115,
+ "seed_stream": "p-feasible-mc",
+ "config": {
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "scoring": {
+   "theta_nodes": 720,
+   "panel_nodes": 180,
+   "feasible_mc_samples": 5000000,
+   "feasible_mc_block": 250000,
+   "chunk_rows": 16,
+   "feasible_tolerance_m": 1e-09,
+   "quadrature_check_passes": 2000,
+   "log_g_tolerance": 1e-09,
+   "quadrature_check_tolerance": 1e-06
+  }
+ },
+ "git_commit": "1f4045aab826a72e3141cd81e12d51e720768038",
+ "git_dirty": false,
+ "p_feasible": {
+  "estimate": 0.8513368,
+  "standard_error": 0.0001590989962040993,
+  "n_samples": 5000000
+ },
+ "leak": {
+  "leak_total": 0.1486632,
+  "leak_given_start": 0.13295282537485442
+ },
+ "quadrature_check": {
+  "seed_stream": "quadrature-check",
+  "n_starts": 2000,
+  "log_p_s_max_change": null,
+  "log_p_s_mean_change": null,
+  "log_G_max_change": 6.8833827526759706e-15,
+  "log_G_mean_change": 2.021723066736314e-15,
+  "tolerance": 1e-06,
+  "n_log_G_above_tolerance": 0,
+  "log_p_s_converged": true,
+  "log_G_converged": true,
+  "log_G_at_most_zero": true,
+  "ok": true
+ },
+ "mean": {
+  "J": -11.433250167492428,
+  "A": -8.761755931862503,
+  "D": -1.6723817612787784,
+  "L": -0.9991124743511449,
+  "F": -2.671494235629923,
+  "log_H": -0.1253124471592339,
+  "log_G": -0.14857863429466878,
+  "J_B": -11.272302708470228,
+  "A_B": -8.749387107134972,
+  "D_B": -1.6491155741433434,
+  "L_B": -0.8738000271919111,
+  "F_B": -2.5229156013352547,
+  "feasible": 1.0
+ },
+ "non_finite": {
+  "J": 0,
+  "A": 0,
+  "D": 0,
+  "L": 0,
+  "F": 0,
+  "log_H": 0,
+  "log_G": 0,
+  "J_B": 0,
+  "A_B": 0,
+  "D_B": 0,
+  "L_B": 0,
+  "F_B": 0,
+  "feasible": 0
+ },
+ "scores_file": "data/scores/HIERI-4__external.parquet"
+}

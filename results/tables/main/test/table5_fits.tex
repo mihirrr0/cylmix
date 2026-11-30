@@ -1,0 +1,36 @@
+% Table 5: fit report per model (training split).
+% Train log-lik. = mean log-likelihood per training pass of the kept run. Range = largest minus smallest training log-likelihood of the final runs.
+\begin{tabular}{lllrrlrrrrr}
+\toprule
+Model & Status & Flagged & Iterations & Re-init. & Safeguards (final) & Train log-lik. & Final runs & Range (all) & Range (best 3) & Time (s) \\
+\midrule
+IND-4 & converged & no & 20 & 0 & none & $-11.3977$ & 3 & $2.3\times10^{-7}$ & $2.3\times10^{-7}$ & $21$ \\
+IND-6 & converged & no & 36 & 0 & none & $-11.3374$ & 3 & $1.2\times10^{-2}$ & $1.2\times10^{-2}$ & $45$ \\
+IND-8 & converged & no & 62 & 0 & none & $-11.2897$ & 3 & $9.3\times10^{-9}$ & $9.3\times10^{-9}$ & $49$ \\
+IND-12 & converged & no & 43 & 0 & none & $-11.2235$ & 3 & $1.7\times10^{-3}$ & $1.7\times10^{-3}$ & $89$ \\
+IND-16 & converged & no & 92 & 0 & none & $-11.1804$ & 3 & $4.2\times10^{-4}$ & $4.2\times10^{-4}$ & $98$ \\
+IND-24 & converged & no & 184 & 0 & none & $-11.1250$ & 3 & $2.0\times10^{-4}$ & $2.0\times10^{-4}$ & $266$ \\
+IND-32 & converged & no & 208 & 0 & none & $-11.0824$ & 3 & $2.6\times10^{-3}$ & $2.6\times10^{-3}$ & $392$ \\
+IND-48 & converged & no & 240 & 0 & none & $-11.0354$ & 3 & $8.6\times10^{-4}$ & $8.6\times10^{-4}$ & $786$ \\
+\midrule
+CYL-4 & converged & no & 116 & 0 & none & $-11.3322$ & 3 & $4.3\times10^{-8}$ & $4.3\times10^{-8}$ & $67$ \\
+CYL-8 & converged & no & 59 & 0 & none & $-11.2054$ & 3 & $5.3\times10^{-3}$ & $5.3\times10^{-3}$ & $92$ \\
+CYL-16 & converged & no & 39 & 0 & none & $-11.0752$ & 3 & $9.5\times10^{-7}$ & $9.5\times10^{-7}$ & $129$ \\
+CYL-32 & converged & no & 199 & 0 & none & $-10.9997$ & 3 & $1.1\times10^{-3}$ & $1.1\times10^{-3}$ & $583$ \\
+\midrule
+HIERF-4 & converged & no & 165 & 0 & none & $-11.3652$ & 3 & $3.1\times10^{-5}$ & $3.1\times10^{-5}$ & $140$ \\
+HIERF-8 & converged & no & 230 & 0 & none & $-11.2476$ & 3 & $1.1\times10^{-3}$ & $1.1\times10^{-3}$ & $474$ \\
+HIERF-16 & converged & yes & 186 & 0 & child-weight-floor, kappa-clip & $-11.1432$ & 3 & $1.7\times10^{-3}$ & $1.7\times10^{-3}$ & $796$ \\
+HIERF-32 & converged & yes & 369 & 0 & child-weight-floor, kappa-clip & $-11.0541$ & 3 & $2.2\times10^{-3}$ & $2.2\times10^{-3}$ & $2366$ \\
+\midrule
+HIERI-4 & converged & no & 163 & 0 & none & $-11.3615$ & 3 & $1.1\times10^{-6}$ & $1.1\times10^{-6}$ & $327$ \\
+HIERI-8 & converged & yes & 400 & 0 & kappa-clip & $-11.2814$ & 3 & $9.3\times10^{-4}$ & $9.3\times10^{-4}$ & $506$ \\
+HIERI-16 & converged & yes & 270 & 0 & kappa-clip & $-11.2054$ & 3 & $3.0\times10^{-3}$ & $3.0\times10^{-3}$ & $1356$ \\
+HIERI-32 & converged & yes & 1{,}220 & 0 & child-weight-floor, kappa-clip & $-11.1500$ & 3 & $2.3\times10^{-3}$ & $2.3\times10^{-3}$ & $3676$ \\
+\midrule
+GMM4-5 & converged & no & 147 & 0 & none & $-11.2758$ & 3 & $3.6\times10^{-9}$ & $3.6\times10^{-9}$ & $211$ \\
+GMM4-10 & converged & no & 35 & 0 & none & $-11.1476$ & 3 & $5.7\times10^{-3}$ & $5.7\times10^{-3}$ & $399$ \\
+GMM4-19 & converged & no & 124 & 0 & none & $-11.0521$ & 3 & $5.2\times10^{-4}$ & $5.2\times10^{-4}$ & $1820$ \\
+GMM4-38 & converged & no & 1{,}035 & 0 & none & $-10.9935$ & 3 & $7.7\times10^{-4}$ & $7.7\times10^{-4}$ & $9223$ \\
+\bottomrule
+\end{tabular}
