@@ -1,0 +1,186 @@
+# Decision metric "will the pass be completed?" (xPass, SPEC section 7.3).
+#
+# Each family is fitted two times, on the completed and on the failed training passes,
+# with the K of the budget for both classes. The classifier is
+#   P(complete | x) = pi_1 p_1(x) / (pi_1 p_1(x) + pi_0 p_0(x)),
+# with pi_1 the completion rate of the training passes.
+#
+# This file holds the class data and the class fits (scripts/06b_fit_classes.py). The
+# blocks of the references, the metrics, the tables and the figures come after them.
+
+# Files and folders, relative to the project folder. Everything under data/ holds
+# per-pass tables and logs and is never committed.
+paths:
+  passes: data/processed/passes.parquet
+  experiment: configs/experiment.yaml
+  numerics: configs/numerics.yaml
+  # The K of each family at each budget is read from this file, not repeated here.
+  budgets: configs/budgets.yaml
+  # train_completed.parquet and train_failed.parquet, and the same two files of the
+  # label shuffle in the sub-folder of the block "nc2" (its replicates r >= 1 in the
+  # folders r<r> below it).
+  class_data: data/xpass
+  # Row counts, the prior, hashes and the seed of the class files (no per-pass data).
+  manifest: results/xpass/class_data.json
+  # <FAMILY>-<K>__completed.json, <FAMILY>-<K>__failed.json and their .fit.json.
+  models: results/models/xpass
+  # fits.log (one line per finished fit) and the full output of each fit.
+  logs: data/logs/xpass
+  # Fit reports of the same models on all training passes. Only their times and
+  # iteration counts are read, for the time estimate of the stage "plan".
+  time_reference: results/models
+
+# Class names in the file names, with their value of the column "completed".
+classes:
+  completed: 1
+  failed: 0
+
+# Families and budgets of the class fits (4 x 4 x 2 classes = 32 fits). HIERI is not
+# fitted here.
+families: [IND, CYL, HIERF, GMM4]
+budgets: [B1, B2, B3, B4]
+
+# Names of the seed streams. A class fit gets the two stream keys (stream, class name),
+# each name turned into an integer with CRC-32, the rule of cylmix.seeds.stream. So each
+# class and each control has its own subsample and its own starts.
+streams:
+  fit: xpass
+  nc2: xpass-nc2
+
+# Label shuffle NC2 (SPEC sections 7.3 and 8): permutations of the column "completed" of
+# the training passes. The class sizes stay the same. The models below are fitted on the
+# two permuted classes of each permutation.
+nc2:
+  # Sub-folder of the class data, of the models and of the logs.
+  group: nc2
+  # Number of permutations, the replicates r = 0 .. replicates - 1. r = 0 is drawn with
+  # cylmix.seeds.stream(master_seed, streams.nc2) and its files are in the folder
+  # "group"; r >= 1 is drawn with the further key r and its files are in "group"/r<r>.
+  # A class fit of r >= 1 has the stream keys (stream, class name, r).
+  replicates: 11
+  models:
+    - {family: IND, K: 8}
+    - {family: CYL, K: 8}
+
+# Queue of the class fits: one fit at a time, by growing budget, so the model with the
+# longest fit (GMM4 at B4) is the last one of the budgets.
+fits:
+  # Threads of the E-step. 4 is the fastest setting on the 10-core machine.
+  jobs: 4
+  # The fits of the first permutation of the label shuffle (r = 0) run right after the
+  # models of these budgets, so the control can be read early. The fits of the
+  # replicates r >= 1 are the last ones of the queue (--only nc2-replicates).
+  nc2_after: [B1, B2]
+
+# Forecasts, references, metrics, tables and figures (scripts/06b_xpass.py). The
+# forecasters are the mixtures of "families" x "budgets" above, the two references and
+# the constant forecast P = pi_1 (the floor). No class model is fitted here.
+evaluation:
+  # More files and folders, relative to the project folder; the block "paths" above
+  # holds the pass table, the manifest and the class models.
+  paths:
+    # <reference>__<input>.joblib: the fitted reference of each input, and its record.
+    references: data/xpass/references
+    # <split>/passes.parquet and <split>/<name>__<input>.npz, one value per pass.
+    predictions: data/xpass/predictions
+    # references.json, nc2.json and <split>/<name>__<input>.json.
+    results: results/xpass
+    tables: results/tables/xpass
+    figures: results/figures/xpass
+    access_log: results/test_access_log.csv
+    # Event files of the source, read only for the player names of the last table.
+    raw: data/raw
+
+  # Split of all development runs, and the locked split of the stage "final".
+  validation_split: val
+  final_split: test
+
+  # Forecasters that are left out on purpose. Every other forecaster without its two
+  # class fits is an error. The option --allow-missing of the script adds names to
+  # this list. GMM4-38 was not fitted: its two class fits alone need more than 5 hours
+  # and all class fits together would pass the limit of 8 hours of the compute rule.
+  allow_missing: [GMM4-38]
+
+  # Family that the other families are compared with inside a budget.
+  reference_family: IND
+
+  # Rows per call of a class density, to bound the memory.
+  chunk_rows: 50000
+
+  # Rules of the metrics (SPEC section 7.3). The clip of the probabilities to
+  # [1e-12, 1 - 1e-12] is a constant of cylmix.decision.xpass.
+  ece_bins: 15
+
+  references:
+    # Seed stream; a reference gets the keys (name, input), each as CRC-32 of its text.
+    stream: xpass-references
+    logistic:
+      # L2 penalty; the C with the lowest validation log-loss is kept.
+      C: [0.01, 0.1, 1.0, 10.0, 100.0]
+      # Limits of the solver (L-BFGS). A fit that reaches max_iter is reported.
+      max_iter: 2000
+      tol: 1.0e-8
+    boosting:
+      # The cell with the lowest validation log-loss is kept.
+      learning_rate: [0.05, 0.1]
+      max_leaf_nodes: [15, 31, 63]
+      max_iter: 2000
+      # Early stopping on the log-loss of the validation passes: stop after this number
+      # of iterations without a gain.
+      n_iter_no_change: 20
+
+  # Keys of the bootstrap seed stream, cylmix.seeds.stream(master_seed, "bootstrap", key).
+  # All paired differences of one split share the resampled matches. The number of
+  # resamples and the level are in configs/experiment.yaml. (Other keys in use: 1 to 3,
+  # 51 to 53, 61, 71 and 72.)
+  seed_keys:
+    val: 81
+    test: 82
+
+  # Label shuffle NC2 (SPEC sections 7.3 and 8), on the validation passes.
+  # Check (a), the gate: the AUC of the forecasts of r = 0 against one permutation of
+  # the validation labels (stream streams.nc2, key = name of the validation split) must
+  # be inside this range. The first form of the gate (same range, true labels, r = 0)
+  # stays in the record.
+  nc2_auc_range: [0.49, 0.51]
+  # Check (b): level of the t interval of the mean AUC over the replicates, scored with
+  # the true labels; the interval must contain 0.5.
+  nc2_interval_level: 0.95
+
+  # Decimals in the LaTeX tables. The CSV files are never rounded.
+  latex:
+    mean_decimals: 4
+    difference_decimals: 4
+
+  figures:
+    # The reliability diagram and the completion surface show these families at this
+    # budget; the reliability diagram also shows this reference.
+    budget: B3
+    families: [IND, CYL]
+    reference: boosting
+    # Completion surface: P(complete | s, length, direction) of one fixed pass on a grid
+    # of start points (cell centres), full input. direction_rad = 0 is a pass straight
+    # towards the opponent goal (+x). A cell whose end point is off the pitch is masked.
+    surface:
+      length_m: 15.0
+      direction_rad: 0.0
+      step_m: 1.0
+
+  # Sanity table of the stage "final": completions above expected per 100 passes of the
+  # players with at least min_passes passes of the split, the n_listed highest and the
+  # n_listed lowest, for the model of this family and budget with this input.
+  face_validity:
+    family: CYL
+    budget: B3
+    reference: boosting
+    input: full
+    min_passes: 300
+    n_listed: 10
+
+  # Smoke run (option --smoke): the same path on a fixed random subsample of the rows,
+  # to test the code and to time it. It is refused inside the project folder, and every
+  # file it writes says that it is a smoke output.
+  smoke:
+    train_rows: 100000
+    rows: 50000
+    stream: xpass-smoke

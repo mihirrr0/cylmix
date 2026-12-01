@@ -234,10 +234,8 @@ def test_a_pass_of_absurd_length_has_log_prob_minus_infinity_not_nan():
 def test_parts_without_a_closed_form_are_not_offered():
     model = random_gmm4(np.random.default_rng(14), 2)
     s, theta = np.zeros((3, 2)), np.zeros(3)
-    with pytest.raises(NotImplementedError, match="no closed form"):
+    with pytest.raises(NotImplementedError, match="no component densities"):
         model.component_log_prob_s_theta(s, theta)
-    with pytest.raises(NotImplementedError, match="no closed form"):
-        model.log_prob_s_theta(s, theta)
     with pytest.raises(NotImplementedError, match="no Gaussian law"):
         model.cond_ell_params(s, theta)
 

@@ -1,0 +1,130 @@
+{
+ "split": "val",
+ "n": 195853,
+ "n_matches": 227,
+ "forecasters": [
+  "CYL-16",
+  "CYL-32",
+  "CYL-4",
+  "CYL-8",
+  "GMM4-10",
+  "GMM4-19",
+  "GMM4-5",
+  "HIERF-16",
+  "HIERF-32",
+  "HIERF-4",
+  "HIERF-8",
+  "IND-12",
+  "IND-24",
+  "IND-48",
+  "IND-6",
+  "boosting",
+  "logistic",
+  "prior"
+ ],
+ "states": {
+  "prior (full)": "done",
+  "prior (prepass)": "done",
+  "logistic (full)": "done",
+  "logistic (prepass)": "done",
+  "boosting (full)": "done",
+  "boosting (prepass)": "done",
+  "IND-6 (full)": "done",
+  "IND-6 (prepass)": "done",
+  "CYL-4 (full)": "done",
+  "CYL-4 (prepass)": "done",
+  "HIERF-4 (full)": "done",
+  "HIERF-4 (prepass)": "done",
+  "GMM4-5 (full)": "done",
+  "GMM4-5 (prepass)": "done",
+  "IND-12 (full)": "done",
+  "IND-12 (prepass)": "done",
+  "CYL-8 (full)": "done",
+  "CYL-8 (prepass)": "done",
+  "HIERF-8 (full)": "done",
+  "HIERF-8 (prepass)": "done",
+  "GMM4-10 (full)": "done",
+  "GMM4-10 (prepass)": "done",
+  "IND-24 (full)": "done",
+  "IND-24 (prepass)": "done",
+  "CYL-16 (full)": "done",
+  "CYL-16 (prepass)": "done",
+  "HIERF-16 (full)": "done",
+  "HIERF-16 (prepass)": "done",
+  "GMM4-19 (full)": "done",
+  "GMM4-19 (prepass)": "done",
+  "IND-48 (full)": "done",
+  "IND-48 (prepass)": "done",
+  "CYL-32 (full)": "done",
+  "CYL-32 (prepass)": "done",
+  "HIERF-32 (full)": "done",
+  "HIERF-32 (prepass)": "done",
+  "GMM4-38 (full)": "left out on purpose",
+  "GMM4-38 (prepass)": "left out on purpose"
+ },
+ "not_scored": {
+  "GMM4-38 (full)": "left out on purpose",
+  "GMM4-38 (prepass)": "left out on purpose"
+ },
+ "allowed_missing": [
+  "GMM4-38"
+ ],
+ "reference_family": "IND",
+ "bootstrap": {
+  "master_seed": 20261115,
+  "seed_keys": [
+   81
+  ],
+  "n_resamples": 5000,
+  "level": 0.95,
+  "stream": "bootstrap",
+  "seed_entropy": 20261115,
+  "seed_spawn_key": [
+   1369654896,
+   81
+  ]
+ },
+ "direction": {
+  "log_loss": "lower is better",
+  "brier": "lower is better",
+  "auc": "higher is better"
+ },
+ "difference": "model minus reference",
+ "ece_bins": 15,
+ "tables": [
+  "results/tables/xpass/val/metrics_full.csv",
+  "results/tables/xpass/val/metrics_full.tex",
+  "results/tables/xpass/val/metrics_prepass.csv",
+  "results/tables/xpass/val/metrics_prepass.tex",
+  "results/tables/xpass/val/paired_within_budget.csv",
+  "results/tables/xpass/val/paired_within_budget.tex",
+  "results/tables/xpass/val/paired_vs_references.csv",
+  "results/tables/xpass/val/paired_vs_references.tex"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "smoke": false,
+ "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/xpass.yaml",
+  "scripts/06b_fit_classes.py",
+  "scripts/06b_xpass.py",
+  "src/cylmix/decision/xpass.py",
+  "src/cylmix/decision/xpass_data.py",
+  "src/cylmix/decision/xpass_eval.py",
+  "src/cylmix/decision/xpass_figures.py",
+  "src/cylmix/decision/xpass_fits.py",
+  "src/cylmix/decision/xpass_metrics.py",
+  "src/cylmix/decision/xpass_references.py",
+  "src/cylmix/decision/xpass_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

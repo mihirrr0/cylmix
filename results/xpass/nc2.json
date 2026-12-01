@@ -1,0 +1,1162 @@
+{
+ "control": "NC2, label shuffle (SPEC sections 7.3 and 8, amendment 8)",
+ "rule": "class fits on permutations of the training labels (replicates r = 0, 1, ...); the validation passes are scored (a) for r = 0 with one permutation of their labels and (b) for every r with their true labels",
+ "split": "val",
+ "n": 195853,
+ "n_completed": 151643,
+ "prior_completed": 0.7785455886484968,
+ "log_loss_of_the_prior": 0.5341185801534118,
+ "replicates": {
+  "planned": 11,
+  "stream": "xpass-nc2",
+  "rule": "r = 0: cylmix.seeds.stream(master_seed, stream); r >= 1: cylmix.seeds.stream(master_seed, stream, r); class fits of r >= 1 in the sub-folder r<r>"
+ },
+ "validation_permutation": {
+  "stream": "xpass-nc2",
+  "key": "val",
+  "seed_entropy": 20261115,
+  "seed_spawn_key": [
+   2301738751,
+   2548021861
+  ],
+  "rule": "numpy.random.default_rng(cylmix.seeds.stream(master_seed, stream, crc32(key))).permutation(completed), rows in the order of passes.parquet",
+  "n_labels_changed": 68696
+ },
+ "auc_range": [
+  0.49,
+  0.51
+ ],
+ "interval_level": 0.95,
+ "models": [
+  {
+   "model": "IND-8",
+   "input": "full",
+   "permuted_validation": {
+    "replicate": 0,
+    "auc": 0.500415402159523,
+    "passed": true
+   },
+   "true_labels": {
+    "n_replicates": 11,
+    "missing_replicates": [],
+    "auc": {
+     "n": 11,
+     "mean": 0.5055903652836121,
+     "sd": 0.034713097585618226,
+     "min": 0.448695640697547,
+     "max": 0.5486447149783273,
+     "centre": 0.5,
+     "n_above": 8,
+     "level": 0.95,
+     "t_quantile": 2.228138851986274,
+     "half_width": 0.023320576276286822,
+     "lower": 0.4822697890073253,
+     "upper": 0.5289109415598989,
+     "contains_centre": true
+    },
+    "log_loss_minus_prior": {
+     "n": 11,
+     "mean": 0.00011799033382907765,
+     "sd": 0.0005530218601856562,
+     "min": -0.0008164827415072518,
+     "max": 0.0010571342068926848,
+     "centre": 0.0,
+     "n_above": 6,
+     "level": 0.95,
+     "t_quantile": 2.228138851986274,
+     "half_width": 0.00037152514093864134,
+     "lower": -0.0002535348071095637,
+     "upper": 0.000489515474767719,
+     "contains_centre": true
+    },
+    "passed": true,
+    "replicates": [
+     {
+      "replicate": 0,
+      "auc": 0.5461753392889703,
+      "log_loss": 0.5337351024811439,
+      "log_loss_minus_prior": -0.00038347767226798446,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7390030380328394,
+      "max_probability": 0.8968604703195666,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/IND-8__completed.json",
+       "results/models/xpass/nc2/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "3869ffa3b81d665012c9c64cc1760a97b0cfa3485060993b40e8392b1c4f1815",
+       "e8b1f9e238099b4b5a67699e71215f443a46439c49b4ef6cd7d8a602c5db2dc5"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/IND-8__full.npz"
+     },
+     {
+      "replicate": 1,
+      "auc": 0.5003448683983717,
+      "log_loss": 0.5347193993239902,
+      "log_loss_minus_prior": 0.0006008191705783039,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7455069546413018,
+      "max_probability": 0.8342384635240815,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r1/IND-8__completed.json",
+       "results/models/xpass/nc2/r1/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "143de0b12e3a4f8c8793bfe4f2f2ec1424ac2c8505c64419a38f98b980aeaa5c",
+       "caa03bd5e26a3d364871cfe67fad4bb8ccab7a9b7d53d415ad9487272ee22a78"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r1/IND-8__full.npz"
+     },
+     {
+      "replicate": 2,
+      "auc": 0.5179384668693146,
+      "log_loss": 0.5338868952755357,
+      "log_loss_minus_prior": -0.00023168487787617043,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.707938625487762,
+      "max_probability": 0.82111308551788,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r2/IND-8__completed.json",
+       "results/models/xpass/nc2/r2/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "60893fc8d67a2290ecf3e7367e651f7a47e9628ea5d6566b8866cb0590f24c88",
+       "f26a84368988b1d6f7a20e3209837cac7889a42c5f01f888ee902135c46025db"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r2/IND-8__full.npz"
+     },
+     {
+      "replicate": 3,
+      "auc": 0.45116421449398686,
+      "log_loss": 0.5351757143603045,
+      "log_loss_minus_prior": 0.0010571342068926848,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7484006564300109,
+      "max_probability": 0.8122448688191231,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r3/IND-8__completed.json",
+       "results/models/xpass/nc2/r3/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "460422724b19f2f3ba0a55f94ef8bcc09a2ee65fd582b48c4f4cc1cc8a4ac49a",
+       "f76a77aa8dcabfb187a65820535dc98ad114e5b83ba177e9858470c0cb3101a3"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r3/IND-8__full.npz"
+     },
+     {
+      "replicate": 4,
+      "auc": 0.514406146916123,
+      "log_loss": 0.5340853086157458,
+      "log_loss_minus_prior": -3.327153766607971e-05,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7185276116244395,
+      "max_probability": 0.829708288949121,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r4/IND-8__completed.json",
+       "results/models/xpass/nc2/r4/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "d3f5f9e45dfa33d6c5aca9feb495d0c266dbb910cb42c30cafbfeab5aa48a8ab",
+       "43717d32d10e67b870cae4cfaf650255991cf6aab473e4006ef6aca44da2e86f"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r4/IND-8__full.npz"
+     },
+     {
+      "replicate": 5,
+      "auc": 0.5035052935068065,
+      "log_loss": 0.5341396566176565,
+      "log_loss_minus_prior": 2.1076464244651483e-05,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.6924597079598601,
+      "max_probability": 0.8281833989319141,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r5/IND-8__completed.json",
+       "results/models/xpass/nc2/r5/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "fccabef790a146bf69bb4dbf2fbf89b844feacd8630b4d5830747e778b010fd4",
+       "c5a7826e878b241f3b3112eaeaa6a09747a9b3d9350d4f48246ba28c4d700859"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r5/IND-8__full.npz"
+     },
+     {
+      "replicate": 6,
+      "auc": 0.448695640697547,
+      "log_loss": 0.5348475532699838,
+      "log_loss_minus_prior": 0.0007289731165719404,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.6595926554351795,
+      "max_probability": 0.8382268510470959,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r6/IND-8__completed.json",
+       "results/models/xpass/nc2/r6/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "d62e82ae4e903cc23eda40a68c66f700216ee72039b38a45c760050d2f4bcea0",
+       "76850f2ceb68c9752e95db689d92ce6290ca8a833bc801dc332a63bf2753da5a"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r6/IND-8__full.npz"
+     },
+     {
+      "replicate": 7,
+      "auc": 0.5486447149783273,
+      "log_loss": 0.5338511018126751,
+      "log_loss_minus_prior": -0.0002674783407367043,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7318031744454476,
+      "max_probability": 0.8440470724546184,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r7/IND-8__completed.json",
+       "results/models/xpass/nc2/r7/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "afad34b680f855876a076bd357cfded53ae82f1000fbbcce6c5ab902badca440",
+       "1fef264440a461fc5cf19a4f9083654fe26b23d45d3343f354c0ba7660c375ec"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r7/IND-8__full.npz"
+     },
+     {
+      "replicate": 8,
+      "auc": 0.5425197089087542,
+      "log_loss": 0.5333020974119046,
+      "log_loss_minus_prior": -0.0008164827415072518,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7149202417115346,
+      "max_probability": 0.8249868430047295,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r8/IND-8__completed.json",
+       "results/models/xpass/nc2/r8/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "466338d12984e539700c9ca95b546b7475b37977ed91244e0da786d7ba6b9e48",
+       "8549e13ac016c65779df3c26e094040979e78f8f628f28e42936cc285530f15c"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r8/IND-8__full.npz"
+     },
+     {
+      "replicate": 9,
+      "auc": 0.47892107807945566,
+      "log_loss": 0.534613379926654,
+      "log_loss_minus_prior": 0.0004947997732421827,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7371804679707276,
+      "max_probability": 0.8251550131851773,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r9/IND-8__completed.json",
+       "results/models/xpass/nc2/r9/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "183357f32fdbc13f514adc9b2e342bbd4b94e0b33663285fb9d6c2fbe4086726",
+       "02b69c99d01ef00f5abcb65d462fc2bfdde391872676cafc75facc531f1a93ea"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r9/IND-8__full.npz"
+     },
+     {
+      "replicate": 10,
+      "auc": 0.509178545982077,
+      "log_loss": 0.5342460662640561,
+      "log_loss_minus_prior": 0.0001274861106442815,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.6846708863818556,
+      "max_probability": 0.8262642559751926,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r10/IND-8__completed.json",
+       "results/models/xpass/nc2/r10/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "5a50828b7fccbafad2c325881647232e6da271eac27dab8ed0ff2f22870fc357",
+       "30589014e480114485c9b9d958602a257f98d34efbd38d967c278c4c62f07e45"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r10/IND-8__full.npz"
+     }
+    ]
+   },
+   "first_form": {
+    "replicate": 0,
+    "auc": 0.5461753392889703,
+    "log_loss": 0.5337351024811439,
+    "passed": false
+   }
+  },
+  {
+   "model": "IND-8",
+   "input": "prepass",
+   "permuted_validation": {
+    "replicate": 0,
+    "auc": 0.5004587735880452,
+    "passed": true
+   },
+   "true_labels": {
+    "n_replicates": 11,
+    "missing_replicates": [],
+    "auc": {
+     "n": 11,
+     "mean": 0.5074338428854632,
+     "sd": 0.02943211613880366,
+     "min": 0.44828814902669134,
+     "max": 0.5512527164141214,
+     "centre": 0.5,
+     "n_above": 6,
+     "level": 0.95,
+     "t_quantile": 2.228138851986274,
+     "half_width": 0.01977276466597641,
+     "lower": 0.4876610782194868,
+     "upper": 0.5272066075514397,
+     "contains_centre": true
+    },
+    "log_loss_minus_prior": {
+     "n": 11,
+     "mean": -6.385788144561396e-05,
+     "sd": 0.0003743280113978398,
+     "min": -0.0006590525910207257,
+     "max": 0.0005146965665393521,
+     "centre": 0.0,
+     "n_above": 6,
+     "level": 0.95,
+     "t_quantile": 2.228138851986274,
+     "half_width": 0.0002514769798524339,
+     "lower": -0.00031533486129804787,
+     "upper": 0.00018761909840681992,
+     "contains_centre": true
+    },
+    "passed": true,
+    "replicates": [
+     {
+      "replicate": 0,
+      "auc": 0.5142463909333309,
+      "log_loss": 0.533955582906955,
+      "log_loss_minus_prior": -0.00016299724645685298,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.759959934994115,
+      "max_probability": 0.8014791889886622,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/IND-8__completed.json",
+       "results/models/xpass/nc2/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "3869ffa3b81d665012c9c64cc1760a97b0cfa3485060993b40e8392b1c4f1815",
+       "e8b1f9e238099b4b5a67699e71215f443a46439c49b4ef6cd7d8a602c5db2dc5"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 1,
+      "auc": 0.49558909895969117,
+      "log_loss": 0.5342747806520456,
+      "log_loss_minus_prior": 0.00015620049863374064,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.764209399402327,
+      "max_probability": 0.8091064860956582,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r1/IND-8__completed.json",
+       "results/models/xpass/nc2/r1/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "143de0b12e3a4f8c8793bfe4f2f2ec1424ac2c8505c64419a38f98b980aeaa5c",
+       "caa03bd5e26a3d364871cfe67fad4bb8ccab7a9b7d53d415ad9487272ee22a78"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r1/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 2,
+      "auc": 0.5335645863133558,
+      "log_loss": 0.5336179123511346,
+      "log_loss_minus_prior": -0.0005006678022771993,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7441714153445594,
+      "max_probability": 0.7953100202584169,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r2/IND-8__completed.json",
+       "results/models/xpass/nc2/r2/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "60893fc8d67a2290ecf3e7367e651f7a47e9628ea5d6566b8866cb0590f24c88",
+       "f26a84368988b1d6f7a20e3209837cac7889a42c5f01f888ee902135c46025db"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r2/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 3,
+      "auc": 0.48580441978227284,
+      "log_loss": 0.5344837986664515,
+      "log_loss_minus_prior": 0.0003652185130396113,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7584225485999331,
+      "max_probability": 0.7969247909627823,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r3/IND-8__completed.json",
+       "results/models/xpass/nc2/r3/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "460422724b19f2f3ba0a55f94ef8bcc09a2ee65fd582b48c4f4cc1cc8a4ac49a",
+       "f76a77aa8dcabfb187a65820535dc98ad114e5b83ba177e9858470c0cb3101a3"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r3/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 4,
+      "auc": 0.5269497282337023,
+      "log_loss": 0.5337317715413848,
+      "log_loss_minus_prior": -0.0003868086120270009,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7592564796120349,
+      "max_probability": 0.7917150042787006,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r4/IND-8__completed.json",
+       "results/models/xpass/nc2/r4/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "d3f5f9e45dfa33d6c5aca9feb495d0c266dbb910cb42c30cafbfeab5aa48a8ab",
+       "43717d32d10e67b870cae4cfaf650255991cf6aab473e4006ef6aca44da2e86f"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r4/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 5,
+      "auc": 0.48956485455369636,
+      "log_loss": 0.5342149676765999,
+      "log_loss_minus_prior": 9.638752318807953e-05,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.753251947276112,
+      "max_probability": 0.796407055457323,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r5/IND-8__completed.json",
+       "results/models/xpass/nc2/r5/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "fccabef790a146bf69bb4dbf2fbf89b844feacd8630b4d5830747e778b010fd4",
+       "c5a7826e878b241f3b3112eaeaa6a09747a9b3d9350d4f48246ba28c4d700859"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r5/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 6,
+      "auc": 0.44828814902669134,
+      "log_loss": 0.5346332767199512,
+      "log_loss_minus_prior": 0.0005146965665393521,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7283326011367208,
+      "max_probability": 0.7965082305598823,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r6/IND-8__completed.json",
+       "results/models/xpass/nc2/r6/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "d62e82ae4e903cc23eda40a68c66f700216ee72039b38a45c760050d2f4bcea0",
+       "76850f2ceb68c9752e95db689d92ce6290ca8a833bc801dc332a63bf2753da5a"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r6/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 7,
+      "auc": 0.5366485972617419,
+      "log_loss": 0.5337722836421097,
+      "log_loss_minus_prior": -0.00034629651130213546,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7622627672511026,
+      "max_probability": 0.8105814376577823,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r7/IND-8__completed.json",
+       "results/models/xpass/nc2/r7/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "afad34b680f855876a076bd357cfded53ae82f1000fbbcce6c5ab902badca440",
+       "1fef264440a461fc5cf19a4f9083654fe26b23d45d3343f354c0ba7660c375ec"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r7/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 8,
+      "auc": 0.5512527164141214,
+      "log_loss": 0.5334595275623911,
+      "log_loss_minus_prior": -0.0006590525910207257,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7503415053769386,
+      "max_probability": 0.7975682853147822,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r8/IND-8__completed.json",
+       "results/models/xpass/nc2/r8/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "466338d12984e539700c9ca95b546b7475b37977ed91244e0da786d7ba6b9e48",
+       "8549e13ac016c65779df3c26e094040979e78f8f628f28e42936cc285530f15c"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r8/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 9,
+      "auc": 0.488963738111421,
+      "log_loss": 0.5342944470345105,
+      "log_loss_minus_prior": 0.00017586688109860749,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7661576639168745,
+      "max_probability": 0.7951235894138444,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r9/IND-8__completed.json",
+       "results/models/xpass/nc2/r9/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "183357f32fdbc13f514adc9b2e342bbd4b94e0b33663285fb9d6c2fbe4086726",
+       "02b69c99d01ef00f5abcb65d462fc2bfdde391872676cafc75facc531f1a93ea"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r9/IND-8__prepass.npz"
+     },
+     {
+      "replicate": 10,
+      "auc": 0.510899992150071,
+      "log_loss": 0.5341635962380946,
+      "log_loss_minus_prior": 4.501608468276963e-05,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7471369447927382,
+      "max_probability": 0.8025762995531515,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r10/IND-8__completed.json",
+       "results/models/xpass/nc2/r10/IND-8__failed.json"
+      ],
+      "input_sha256": [
+       "5a50828b7fccbafad2c325881647232e6da271eac27dab8ed0ff2f22870fc357",
+       "30589014e480114485c9b9d958602a257f98d34efbd38d967c278c4c62f07e45"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r10/IND-8__prepass.npz"
+     }
+    ]
+   },
+   "first_form": {
+    "replicate": 0,
+    "auc": 0.5142463909333309,
+    "log_loss": 0.533955582906955,
+    "passed": false
+   }
+  },
+  {
+   "model": "CYL-8",
+   "input": "full",
+   "permuted_validation": {
+    "replicate": 0,
+    "auc": 0.5023404797559754,
+    "passed": true
+   },
+   "true_labels": {
+    "n_replicates": 11,
+    "missing_replicates": [],
+    "auc": {
+     "n": 11,
+     "mean": 0.49676956295203234,
+     "sd": 0.01956450592192216,
+     "min": 0.47327385401011113,
+     "max": 0.5425524290036775,
+     "centre": 0.5,
+     "n_above": 4,
+     "level": 0.95,
+     "t_quantile": 2.228138851986274,
+     "half_width": 0.013143613920789351,
+     "lower": 0.483625949031243,
+     "upper": 0.5099131768728217,
+     "contains_centre": true
+    },
+    "log_loss_minus_prior": {
+     "n": 11,
+     "mean": 0.008716088413767809,
+     "sd": 0.00691247454168804,
+     "min": -0.0006555077531792408,
+     "max": 0.02161369842517169,
+     "centre": 0.0,
+     "n_above": 10,
+     "level": 0.95,
+     "t_quantile": 2.228138851986274,
+     "half_width": 0.00464386358519943,
+     "lower": 0.004072224828568378,
+     "upper": 0.013359951998967239,
+     "contains_centre": false
+    },
+    "passed": true,
+    "replicates": [
+     {
+      "replicate": 0,
+      "auc": 0.5425524290036775,
+      "log_loss": 0.5334630724002326,
+      "log_loss_minus_prior": -0.0006555077531792408,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7102464707464873,
+      "max_probability": 0.8481012468452304,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/CYL-8__completed.json",
+       "results/models/xpass/nc2/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "6e74f29c1f96625331c929fba381c95e8815810d216285aa5e0bfeb5f64a99ea",
+       "51567ed968e1afb5f7f7edf16c37ffe9e7a9465393510339fc0edcbf7daf4eff"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/CYL-8__full.npz"
+     },
+     {
+      "replicate": 1,
+      "auc": 0.496181271074049,
+      "log_loss": 0.5386668319345476,
+      "log_loss_minus_prior": 0.004548251781135715,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.02681432283805646,
+      "max_probability": 0.9718974159447181,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r1/CYL-8__completed.json",
+       "results/models/xpass/nc2/r1/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "9a3027ef2be66595a6a3ab90b1556b5c26710ef3efd7ce4ada7c2929213d28ba",
+       "26cbf221f2d00bb4b84834fcee0974f72b6b02f054b965813dd7223f5f5cc94f"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r1/CYL-8__full.npz"
+     },
+     {
+      "replicate": 2,
+      "auc": 0.5104182916738502,
+      "log_loss": 0.5410331351327292,
+      "log_loss_minus_prior": 0.006914554979317367,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.21635181373465623,
+      "max_probability": 0.9930074126995773,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r2/CYL-8__completed.json",
+       "results/models/xpass/nc2/r2/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "6f9f6ab436235a8e6940b005814717763b7314756fdc6417a586fe5e3a35416c",
+       "d73009767afdc025f545afdb4d5259d81a629680f285b54fc4f878b582908b29"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r2/CYL-8__full.npz"
+     },
+     {
+      "replicate": 3,
+      "auc": 0.47327385401011113,
+      "log_loss": 0.5394439327433702,
+      "log_loss_minus_prior": 0.005325352589958365,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.5060340059765404,
+      "max_probability": 0.9402062357472629,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r3/CYL-8__completed.json",
+       "results/models/xpass/nc2/r3/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "431faff979fd7a737417082d716a9711e1d2b9b398b7b11ce5674f3998d39715",
+       "e4b037aa8647d6c7e2dc27529780b273b41832041666fcc66c8cd7b677c7c94d"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r3/CYL-8__full.npz"
+     },
+     {
+      "replicate": 4,
+      "auc": 0.4911611147363436,
+      "log_loss": 0.5343791125509886,
+      "log_loss_minus_prior": 0.0002605323975767293,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.725336233269452,
+      "max_probability": 0.8577730912617386,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r4/CYL-8__completed.json",
+       "results/models/xpass/nc2/r4/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "f41e69f9d959b00f740b65f5e2a4cbf4f8e5191a8e005ad0e55d231baae3227f",
+       "206b1a23ef852c8d67cca7ba68d2665069853f6b055b104967bbaee6ecc70cec"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r4/CYL-8__full.npz"
+     },
+     {
+      "replicate": 5,
+      "auc": 0.4866987630770429,
+      "log_loss": 0.5416438144562805,
+      "log_loss_minus_prior": 0.007525234302868666,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.26217275210196755,
+      "max_probability": 0.9982515485485652,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r5/CYL-8__completed.json",
+       "results/models/xpass/nc2/r5/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "4f9bd625040fd1c133385c446fdf0b63e4b01412a6e80ea04909746161282e97",
+       "c1fc8e0c12c71f9c4638f2961bfd73bd8d1ded261b60a6f270654d87d7fd0eb7"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r5/CYL-8__full.npz"
+     },
+     {
+      "replicate": 6,
+      "auc": 0.4740556899088323,
+      "log_loss": 0.548383223092225,
+      "log_loss_minus_prior": 0.014264642938813132,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.04132054465779918,
+      "max_probability": 0.9806103952315262,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r6/CYL-8__completed.json",
+       "results/models/xpass/nc2/r6/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "b993c0e712540b09b1af50d60b352505900c9fc4517cdc1a2eccd0a0b805c559",
+       "90b79052f6bd72499fffa9613edfa941f73df495e2a156a48776d3e91720f098"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r6/CYL-8__full.npz"
+     },
+     {
+      "replicate": 7,
+      "auc": 0.5077198884462539,
+      "log_loss": 0.54534794632849,
+      "log_loss_minus_prior": 0.011229366175078193,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.21211246309485618,
+      "max_probability": 0.9983493416604937,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r7/CYL-8__completed.json",
+       "results/models/xpass/nc2/r7/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "0e118e79d75c927c22c4e168fb870b44fc09f7a0eda2f728c87222a5f38d073b",
+       "924cf7f99da47671e876ecf007dcc0ac88e6e09ee66fa47fd1f6fcf2c91d7089"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r7/CYL-8__full.npz"
+     },
+     {
+      "replicate": 8,
+      "auc": 0.5030089164212683,
+      "log_loss": 0.5517400835191432,
+      "log_loss_minus_prior": 0.017621503365731317,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.09461685720732131,
+      "max_probability": 0.9954961728412913,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r8/CYL-8__completed.json",
+       "results/models/xpass/nc2/r8/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "f1ebf865acd84ca553ef6df99c53f9320e3e8aaa0bb84ae1262207ee70d5f0f7",
+       "a978316308ea2c1b957fd58e9d02c374e86c0f15d66d81b0271636db545572d0"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r8/CYL-8__full.npz"
+     },
+     {
+      "replicate": 9,
+      "auc": 0.49622751267063525,
+      "log_loss": 0.5413479235023858,
+      "log_loss_minus_prior": 0.00722934334897396,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.26158418689799756,
+      "max_probability": 0.9963939278656209,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r9/CYL-8__completed.json",
+       "results/models/xpass/nc2/r9/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "d5dd32ae8473574cdfb188afccc8c2bbe0f0c2210762a75d77a4cdc9a236b6b6",
+       "01fb73940ddc8361709c2b1b9226458a3f417dab1c946503c3e953a7441a9c33"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r9/CYL-8__full.npz"
+     },
+     {
+      "replicate": 10,
+      "auc": 0.483167461450292,
+      "log_loss": 0.5557322785785835,
+      "log_loss_minus_prior": 0.02161369842517169,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.06480112714828438,
+      "max_probability": 0.9961536107238903,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r10/CYL-8__completed.json",
+       "results/models/xpass/nc2/r10/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "ea9eabfa9a0f754a3672a968d44409366fdf5f581731ffcc678876add2aaf3aa",
+       "d74e1b43c57d4d72724481b765548e384b9160feb4873321d7ce23376e3433ab"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r10/CYL-8__full.npz"
+     }
+    ]
+   },
+   "first_form": {
+    "replicate": 0,
+    "auc": 0.5425524290036775,
+    "log_loss": 0.5334630724002326,
+    "passed": false
+   }
+  },
+  {
+   "model": "CYL-8",
+   "input": "prepass",
+   "permuted_validation": {
+    "replicate": 0,
+    "auc": 0.5020625088565649,
+    "passed": true
+   },
+   "true_labels": {
+    "n_replicates": 11,
+    "missing_replicates": [],
+    "auc": {
+     "n": 11,
+     "mean": 0.4981704948696567,
+     "sd": 0.01428636050527364,
+     "min": 0.4704776493806243,
+     "max": 0.5215642067507084,
+     "centre": 0.5,
+     "n_above": 5,
+     "level": 0.95,
+     "t_quantile": 2.228138851986274,
+     "half_width": 0.009597707581469122,
+     "lower": 0.4885727872881876,
+     "upper": 0.5077682024511259,
+     "contains_centre": true
+    },
+    "log_loss_minus_prior": {
+     "n": 11,
+     "mean": 0.003372495187402831,
+     "sd": 0.0035497068900151073,
+     "min": -0.0003579343462175588,
+     "max": 0.012558073431009564,
+     "centre": 0.0,
+     "n_above": 9,
+     "level": 0.95,
+     "t_quantile": 2.228138851986274,
+     "half_width": 0.0023847255371803747,
+     "lower": 0.0009877696502224565,
+     "upper": 0.005757220724583206,
+     "contains_centre": false
+    },
+    "passed": true,
+    "replicates": [
+     {
+      "replicate": 0,
+      "auc": 0.5074700355580292,
+      "log_loss": 0.5340019231673231,
+      "log_loss_minus_prior": -0.00011665698608875896,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.7520311491191143,
+      "max_probability": 0.8013270949325643,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/CYL-8__completed.json",
+       "results/models/xpass/nc2/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "6e74f29c1f96625331c929fba381c95e8815810d216285aa5e0bfeb5f64a99ea",
+       "51567ed968e1afb5f7f7edf16c37ffe9e7a9465393510339fc0edcbf7daf4eff"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 1,
+      "auc": 0.49423219352066255,
+      "log_loss": 0.5357557386028051,
+      "log_loss_minus_prior": 0.0016371584493932723,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.5950890592492373,
+      "max_probability": 0.8647057454342072,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r1/CYL-8__completed.json",
+       "results/models/xpass/nc2/r1/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "9a3027ef2be66595a6a3ab90b1556b5c26710ef3efd7ce4ada7c2929213d28ba",
+       "26cbf221f2d00bb4b84834fcee0974f72b6b02f054b965813dd7223f5f5cc94f"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r1/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 2,
+      "auc": 0.5023681292504846,
+      "log_loss": 0.5367624096729144,
+      "log_loss_minus_prior": 0.002643829519502594,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.5676976633667018,
+      "max_probability": 0.8894316849379927,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r2/CYL-8__completed.json",
+       "results/models/xpass/nc2/r2/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "6f9f6ab436235a8e6940b005814717763b7314756fdc6417a586fe5e3a35416c",
+       "d73009767afdc025f545afdb4d5259d81a629680f285b54fc4f878b582908b29"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r2/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 3,
+      "auc": 0.4704776493806243,
+      "log_loss": 0.535743469334835,
+      "log_loss_minus_prior": 0.001624889181423117,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.6601351727015251,
+      "max_probability": 0.8768514434816082,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r3/CYL-8__completed.json",
+       "results/models/xpass/nc2/r3/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "431faff979fd7a737417082d716a9711e1d2b9b398b7b11ce5674f3998d39715",
+       "e4b037aa8647d6c7e2dc27529780b273b41832041666fcc66c8cd7b677c7c94d"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r3/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 4,
+      "auc": 0.5215642067507084,
+      "log_loss": 0.5337606458071943,
+      "log_loss_minus_prior": -0.0003579343462175588,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.762478095259929,
+      "max_probability": 0.7990461706588285,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r4/CYL-8__completed.json",
+       "results/models/xpass/nc2/r4/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "f41e69f9d959b00f740b65f5e2a4cbf4f8e5191a8e005ad0e55d231baae3227f",
+       "206b1a23ef852c8d67cca7ba68d2665069853f6b055b104967bbaee6ecc70cec"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r4/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 5,
+      "auc": 0.49590148219270513,
+      "log_loss": 0.5372940339794773,
+      "log_loss_minus_prior": 0.003175453826065433,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.6467652004559162,
+      "max_probability": 0.8885955996329954,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r5/CYL-8__completed.json",
+       "results/models/xpass/nc2/r5/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "4f9bd625040fd1c133385c446fdf0b63e4b01412a6e80ea04909746161282e97",
+       "c1fc8e0c12c71f9c4638f2961bfd73bd8d1ded261b60a6f270654d87d7fd0eb7"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r5/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 6,
+      "auc": 0.49066448512016764,
+      "log_loss": 0.539188061171882,
+      "log_loss_minus_prior": 0.005069481018470157,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.5293691575494904,
+      "max_probability": 0.927793333093775,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r6/CYL-8__completed.json",
+       "results/models/xpass/nc2/r6/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "b993c0e712540b09b1af50d60b352505900c9fc4517cdc1a2eccd0a0b805c559",
+       "90b79052f6bd72499fffa9613edfa941f73df495e2a156a48776d3e91720f098"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r6/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 7,
+      "auc": 0.49858376731300197,
+      "log_loss": 0.5385259117653061,
+      "log_loss_minus_prior": 0.004407331611894216,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.6158791071990233,
+      "max_probability": 0.8973378100375653,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r7/CYL-8__completed.json",
+       "results/models/xpass/nc2/r7/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "0e118e79d75c927c22c4e168fb870b44fc09f7a0eda2f728c87222a5f38d073b",
+       "924cf7f99da47671e876ecf007dcc0ac88e6e09ee66fa47fd1f6fcf2c91d7089"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r7/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 8,
+      "auc": 0.5066341610860541,
+      "log_loss": 0.5389135420412537,
+      "log_loss_minus_prior": 0.004794961887841898,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.4587150992719719,
+      "max_probability": 0.943696099945292,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r8/CYL-8__completed.json",
+       "results/models/xpass/nc2/r8/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "f1ebf865acd84ca553ef6df99c53f9320e3e8aaa0bb84ae1262207ee70d5f0f7",
+       "a978316308ea2c1b957fd58e9d02c374e86c0f15d66d81b0271636db545572d0"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r8/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 9,
+      "auc": 0.5112281811459334,
+      "log_loss": 0.5357794396215491,
+      "log_loss_minus_prior": 0.0016608594681372102,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.6642461054055496,
+      "max_probability": 0.8847999568136078,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r9/CYL-8__completed.json",
+       "results/models/xpass/nc2/r9/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "d5dd32ae8473574cdfb188afccc8c2bbe0f0c2210762a75d77a4cdc9a236b6b6",
+       "01fb73940ddc8361709c2b1b9226458a3f417dab1c946503c3e953a7441a9c33"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r9/CYL-8__prepass.npz"
+     },
+     {
+      "replicate": 10,
+      "auc": 0.48075115224785314,
+      "log_loss": 0.5466766535844214,
+      "log_loss_minus_prior": 0.012558073431009564,
+      "n_clipped": 0,
+      "n_nonfinite": 0,
+      "min_probability": 0.49077127635280193,
+      "max_probability": 0.9221314546205219,
+      "fit_notes": [],
+      "input_files": [
+       "results/models/xpass/nc2/r10/CYL-8__completed.json",
+       "results/models/xpass/nc2/r10/CYL-8__failed.json"
+      ],
+      "input_sha256": [
+       "ea9eabfa9a0f754a3672a968d44409366fdf5f581731ffcc678876add2aaf3aa",
+       "d74e1b43c57d4d72724481b765548e384b9160feb4873321d7ce23376e3433ab"
+      ],
+      "prediction_file": "data/xpass/predictions/nc2/r10/CYL-8__prepass.npz"
+     }
+    ]
+   },
+   "first_form": {
+    "replicate": 0,
+    "auc": 0.5074700355580292,
+    "log_loss": 0.5340019231673231,
+    "passed": true
+   }
+  }
+ ],
+ "check_a": {
+  "rule": "gate of SPEC section 8: for r = 0 the AUC against the permuted validation labels is inside auc_range",
+  "passed": true
+ },
+ "check_b": {
+  "rule": "true validation labels, all replicates: the t interval of the mean AUC, mean +- t_quantile * sd / sqrt(n) with sd of divisor n - 1, contains 0.5; the same summary of 'log-loss minus log-loss of the constant forecast pi_1' is reported without a check",
+  "done": true,
+  "missing": {},
+  "passed": true
+ },
+ "first_form": {
+  "rule": "form of amendment 7, replaced by amendment 8 and kept in the record: for r = 0 the AUC against the true validation labels is inside auc_range",
+  "passed": false
+ },
+ "gate_passed": true,
+ "predictions": "data/xpass/predictions/nc2",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "smoke": false,
+ "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/xpass.yaml",
+  "scripts/06b_fit_classes.py",
+  "scripts/06b_xpass.py",
+  "src/cylmix/decision/xpass.py",
+  "src/cylmix/decision/xpass_data.py",
+  "src/cylmix/decision/xpass_eval.py",
+  "src/cylmix/decision/xpass_figures.py",
+  "src/cylmix/decision/xpass_fits.py",
+  "src/cylmix/decision/xpass_metrics.py",
+  "src/cylmix/decision/xpass_references.py",
+  "src/cylmix/decision/xpass_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

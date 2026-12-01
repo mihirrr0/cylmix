@@ -1,0 +1,595 @@
+{
+ "passes": {
+  "file": "data/processed/passes.parquet",
+  "sha256": "46e07f4211d8b176a51dfafa6f459e797ce0b38ee8f18e7aece508a16d1d974e",
+  "split": "train",
+  "n_passes": 911104,
+  "event_ids_sha256": "2e60654a5a11a78e2492b6fabf5ec8bde88cb778aa1eb3d1f04073025bf131f3"
+ },
+ "columns": [
+  "event_id",
+  "match_id",
+  "s_x",
+  "s_y",
+  "ell",
+  "theta",
+  "completed",
+  "split"
+ ],
+ "master_seed": 20261115,
+ "prior": {
+  "n_completed": 709336,
+  "n_failed": 201768,
+  "n_passes": 911104,
+  "pi_completed": 0.7785455886484968,
+  "pi_failed": 0.22145441135150323
+ },
+ "fit_stream": "xpass",
+ "classes": {
+  "completed": {
+   "file": "data/xpass/train_completed.parquet",
+   "sha256": "7eda78e9e3a0a0c9a22d063d60ac5ffed420996d2905ced6125a7dceaaa7a045",
+   "label": 1,
+   "n_passes": 709336,
+   "event_ids_sha256": "5d2bcf85dc184407066cc833bddc60e53a8dc29d1ae8ec5b115f2357163b6bdf",
+   "stream_keys": [
+    3769915179,
+    989355118
+   ]
+  },
+  "failed": {
+   "file": "data/xpass/train_failed.parquet",
+   "sha256": "bac318e112e88e7fc3ce76124d1a23f97370d11a063c57b818ec3024198c5773",
+   "label": 0,
+   "n_passes": 201768,
+   "event_ids_sha256": "58f0755e407dbcc1d146ed67fbe3aed86e2066c8149bea061496d7d99fe7916d",
+   "stream_keys": [
+    3769915179,
+    2659951479
+   ]
+  }
+ },
+ "nc2": {
+  "stream": "xpass-nc2",
+  "seed_rule": "numpy.random.default_rng(cylmix.seeds.stream(master_seed, stream)).permutation(completed), rows in the order of the pass table",
+  "n_labels_changed": 314172,
+  "classes": {
+   "completed": {
+    "file": "data/xpass/nc2/train_completed.parquet",
+    "sha256": "0114c8971a028971dfb2ebb5bda8a6239ccafa04c8963ced0cafc9bbdf7f70b8",
+    "label": 1,
+    "n_passes": 709336,
+    "event_ids_sha256": "24f5251389878450991f2ab18f5bd6f0d99429c8bbd6ea12c055096742819afc",
+    "stream_keys": [
+     2301738751,
+     989355118
+    ],
+    "n_recorded_completed": 552250
+   },
+   "failed": {
+    "file": "data/xpass/nc2/train_failed.parquet",
+    "sha256": "fb93ba0ff21eaa113f77e5eaf6d6f732f08a5d652c09422c954d6ed4637b009d",
+    "label": 0,
+    "n_passes": 201768,
+    "event_ids_sha256": "a24507a0ee761b79bd652e8ae5f44291bb9c9a390ad171974d120729d7aaac9e",
+    "stream_keys": [
+     2301738751,
+     2659951479
+    ],
+    "n_recorded_completed": 157086
+   }
+  },
+  "replicate_seed_rule": "numpy.random.default_rng(cylmix.seeds.stream(master_seed, stream, r)).permutation(completed) for the replicate r >= 1, rows in the order of the pass table; the replicate 0 is the permutation of the entry 'classes'",
+  "replicates": {
+   "1": {
+    "replicate": 1,
+    "stream_keys_of_the_permutation": [
+     1
+    ],
+    "n_labels_changed": 313706,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r1/train_completed.parquet",
+      "sha256": "d7f17ded436d1c38e8fed7ec4746781bfb6524c2ebb0a5148ab926a0208654d4",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "15b74b77829eecfcbdcd7d7a04ecfbee1386cb505fee9c6d55f8a9d2c2eabcdd",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       1
+      ],
+      "n_recorded_completed": 552483
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r1/train_failed.parquet",
+      "sha256": "607e6e5f012233f7ac7ff47210b32fded556488cdef4e7d0eecce9ab5f765865",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "61e0660251d8cd3fd90f909e36e36fb69951ad6cc5ccee26094c556749e5c75e",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       1
+      ],
+      "n_recorded_completed": 156853
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "2": {
+    "replicate": 2,
+    "stream_keys_of_the_permutation": [
+     2
+    ],
+    "n_labels_changed": 314006,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r2/train_completed.parquet",
+      "sha256": "b0ea784f427cccd6a8b9406e8b42d2d7677b1121b6280ca3d2d40e52933852ba",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "f5a32fce1f787f19178d571f0a2190dbce5b927a92303644e23e646909497648",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       2
+      ],
+      "n_recorded_completed": 552333
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r2/train_failed.parquet",
+      "sha256": "89fb1b3076338b440fb9dbfa2d1dda25321da3fe62ef07391fcd26573eff4dbb",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "4c25debda7f982e7ec3f6e246df7e0ab3ea0643f76cdd287365341c85daed6f4",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       2
+      ],
+      "n_recorded_completed": 157003
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "3": {
+    "replicate": 3,
+    "stream_keys_of_the_permutation": [
+     3
+    ],
+    "n_labels_changed": 314314,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r3/train_completed.parquet",
+      "sha256": "2b0ceb62f6d6d40de7fb7827dd395f906732e7a615b038dfa9f139f68dbeca9d",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "96ff69cdba5eb20886b917d433c7c2d94e08a836239584b42d00f10134a8e586",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       3
+      ],
+      "n_recorded_completed": 552179
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r3/train_failed.parquet",
+      "sha256": "896762eab652b36daad4ef4646c32fd742218ae1d29a94925669704c7f05094c",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "cce598966b35f8e1cc6d9c8f205ba03d9ac4934d80b122a71b581d5509e272a6",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       3
+      ],
+      "n_recorded_completed": 157157
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "4": {
+    "replicate": 4,
+    "stream_keys_of_the_permutation": [
+     4
+    ],
+    "n_labels_changed": 314196,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r4/train_completed.parquet",
+      "sha256": "b9b44552e0c56105e2a2c328597a4026b93e58f16f8b4b3a0539d219be003a87",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "3751991d2e8aa09484bb72bc5347e2ad76d5f9e694e0d3a230444d0c8444b667",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       4
+      ],
+      "n_recorded_completed": 552238
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r4/train_failed.parquet",
+      "sha256": "ec02b2bb0243d882c08021ccba91c79a08ba279a4fd37c25964be2b61119bba6",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "e89745dde0a3a4eeba9e0ce526ba4c8e8fcf2a92e9f5b24372f0ca60bb83b649",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       4
+      ],
+      "n_recorded_completed": 157098
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "5": {
+    "replicate": 5,
+    "stream_keys_of_the_permutation": [
+     5
+    ],
+    "n_labels_changed": 314024,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r5/train_completed.parquet",
+      "sha256": "8990b4b0271964fc13b3206db99957a8d4d8460a19c428c5e63d19b966376c18",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "2734080efeef0ae88726f564def2c6e981f37fbd751fa2cda532e343bcc0f220",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       5
+      ],
+      "n_recorded_completed": 552324
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r5/train_failed.parquet",
+      "sha256": "e651d69da6d73b7807ddb6dad846a4b577535ed1542c885f08de74308616d17a",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "19b07697eeee82892d3d25a300b843b64aa5ab2d903763e7d395e530f907dd74",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       5
+      ],
+      "n_recorded_completed": 157012
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "6": {
+    "replicate": 6,
+    "stream_keys_of_the_permutation": [
+     6
+    ],
+    "n_labels_changed": 314468,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r6/train_completed.parquet",
+      "sha256": "bbcbb28a68210a9705b8d388a11fe147813f3f0a8d13704913f3b4587fe28e33",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "643f710b45a340a5929ee7cf41a3a9e133d34f16bd58b7acd96ad2fdec7d1081",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       6
+      ],
+      "n_recorded_completed": 552102
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r6/train_failed.parquet",
+      "sha256": "8c15dfe01c2ab9a7edafb0036406d5b6d19e2c6dd5c9ee5b8b7d1399d45f5402",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "66359fb08f13c23dae0a19d715a9a1195c1d49e37253c37829bfeade6a81e225",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       6
+      ],
+      "n_recorded_completed": 157234
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "7": {
+    "replicate": 7,
+    "stream_keys_of_the_permutation": [
+     7
+    ],
+    "n_labels_changed": 313788,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r7/train_completed.parquet",
+      "sha256": "1db175d08c950734e54141e85eb711c6632c365dea5015c6108db9cfe245731b",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "c1743d2d338fc52aa0cb2cf7650598944bb2a9fd2cce44fbb7b08a208cca7eab",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       7
+      ],
+      "n_recorded_completed": 552442
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r7/train_failed.parquet",
+      "sha256": "7f4d10645dc562967677041ea32d0080d2ce1276c0f378645ad1cfba08c77625",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "b5b8d6a29003526e5792603917640885e8912c0d726a829f59e93cabdc63f23f",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       7
+      ],
+      "n_recorded_completed": 156894
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "8": {
+    "replicate": 8,
+    "stream_keys_of_the_permutation": [
+     8
+    ],
+    "n_labels_changed": 313624,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r8/train_completed.parquet",
+      "sha256": "95e605da6121dddd2849665e195849bed412e7fe942f4d0942206505aa604860",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "416fc48b6207795fb31262eb163317579517947b3ae7fa0c76aad62e42a449c7",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       8
+      ],
+      "n_recorded_completed": 552524
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r8/train_failed.parquet",
+      "sha256": "aee31dc187e26dd45663c2bc2a53c3aaa9437c488cd90ac3697ad2518a609575",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "06d0ce974c8f54a25f1f8baf74aed10e924940d549457af83b5a6e601a53069a",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       8
+      ],
+      "n_recorded_completed": 156812
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "9": {
+    "replicate": 9,
+    "stream_keys_of_the_permutation": [
+     9
+    ],
+    "n_labels_changed": 314262,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r9/train_completed.parquet",
+      "sha256": "f995cb507418c324ed823b441ebe618dab55c56ffa880bac6ad0e722ab4437ca",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "eb2a4b8feacbc9699e1802f569c760bb1d849d4f0038bc8c7d29308e56834920",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       9
+      ],
+      "n_recorded_completed": 552205
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r9/train_failed.parquet",
+      "sha256": "140d88ac024fbb0b5bb21330449c01f40cb74b549a102a0e5327a5ea1cdc2258",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "51ed5f8600699e35bc378d41eb33ada55f29e003d8566d6158f9ffe2c66c530c",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       9
+      ],
+      "n_recorded_completed": 157131
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   },
+   "10": {
+    "replicate": 10,
+    "stream_keys_of_the_permutation": [
+     10
+    ],
+    "n_labels_changed": 314112,
+    "classes": {
+     "completed": {
+      "file": "data/xpass/nc2/r10/train_completed.parquet",
+      "sha256": "b5f325fb472f286cfb8e94cd17a83b8b12ecbd779534c901ac8473ff8c27ea3c",
+      "label": 1,
+      "n_passes": 709336,
+      "event_ids_sha256": "a8db206842fbf7cd5cc1f87479b7ed78ccedb64ea86fbf83ec29f8c4352ad111",
+      "stream_keys": [
+       2301738751,
+       989355118,
+       10
+      ],
+      "n_recorded_completed": 552280
+     },
+     "failed": {
+      "file": "data/xpass/nc2/r10/train_failed.parquet",
+      "sha256": "218a0a63b09b8479c0dd05a75d830b39531f52ee89ca2360704149559673bced",
+      "label": 0,
+      "n_passes": 201768,
+      "event_ids_sha256": "99a109a106f4092cf4ad9d6f4fcb12d36123f73fcc06dde461186a0dfc773c3f",
+      "stream_keys": [
+       2301738751,
+       2659951479,
+       10
+      ],
+      "n_recorded_completed": 157056
+     }
+    },
+    "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+    "git_dirty": true,
+    "git_untracked_code": [
+     "configs/xpass.yaml",
+     "scripts/06b_fit_classes.py",
+     "scripts/06b_xpass.py",
+     "src/cylmix/decision/xpass.py",
+     "src/cylmix/decision/xpass_data.py",
+     "src/cylmix/decision/xpass_eval.py",
+     "src/cylmix/decision/xpass_figures.py",
+     "src/cylmix/decision/xpass_fits.py",
+     "src/cylmix/decision/xpass_metrics.py",
+     "src/cylmix/decision/xpass_references.py",
+     "src/cylmix/decision/xpass_tables.py"
+    ]
+   }
+  }
+ },
+ "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/xpass.yaml",
+  "scripts/06b_fit_classes.py",
+  "src/cylmix/decision/xpass.py",
+  "src/cylmix/decision/xpass_data.py",
+  "src/cylmix/decision/xpass_fits.py"
+ ]
+}

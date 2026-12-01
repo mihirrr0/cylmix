@@ -1,0 +1,66 @@
+{
+ "forecaster": "HIERF-32",
+ "kind": "mixture",
+ "input": "full",
+ "split": "val",
+ "family": "HIERF",
+ "n_components": 32,
+ "budget": "B4",
+ "q_budget": 575,
+ "q": 575,
+ "n_matches": 227,
+ "n": 195853,
+ "n_completed": 151643,
+ "completion_rate": 0.7742694776184179,
+ "mean_probability": 0.7700526957133653,
+ "log_loss": 0.3711318142451628,
+ "brier": 0.11662060912950666,
+ "auc": 0.861490001942875,
+ "ece": 0.015355705718712673,
+ "ece_bins": 15,
+ "n_clipped": 0,
+ "n_nonfinite": 0,
+ "min_probability": 4.315474413598611e-05,
+ "max_probability": 0.9998067015323047,
+ "prior_completed": 0.7785455886484968,
+ "fit_notes": [
+  "HIERF-32__completed: flagged",
+  "HIERF-32__failed: flagged"
+ ],
+ "input_files": [
+  "results/models/xpass/HIERF-32__completed.json",
+  "results/models/xpass/HIERF-32__failed.json"
+ ],
+ "input_sha256": [
+  "e1bcf7b8bbdfda97164f4c01ce6b12df54d81c04ef10b9acb56bda3a83c218e3",
+  "2725df3fa7fb4d1e2d4a833fedbe49793e065571e0186dcd8dc2339c316d21fd"
+ ],
+ "event_ids_sha256": "7081b7c006764c3413d23fa45ded989509c0e348f4e397bdab91e97b95a1626c",
+ "prediction_file": "data/xpass/predictions/val/HIERF-32__full.npz",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "smoke": false,
+ "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/xpass.yaml",
+  "scripts/06b_fit_classes.py",
+  "scripts/06b_xpass.py",
+  "src/cylmix/decision/xpass.py",
+  "src/cylmix/decision/xpass_data.py",
+  "src/cylmix/decision/xpass_eval.py",
+  "src/cylmix/decision/xpass_figures.py",
+  "src/cylmix/decision/xpass_fits.py",
+  "src/cylmix/decision/xpass_metrics.py",
+  "src/cylmix/decision/xpass_references.py",
+  "src/cylmix/decision/xpass_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

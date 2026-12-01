@@ -16,6 +16,7 @@ dependencies = [
     "pyyaml>=6.0.4",
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
+    "threadpoolctl>=3.8.0",
 ]
 
 [build-system]

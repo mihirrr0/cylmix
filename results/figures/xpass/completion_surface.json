@@ -1,0 +1,47 @@
+{
+ "models": [
+  "IND-24",
+  "CYL-16"
+ ],
+ "input": "full",
+ "length_m": 15.0,
+ "ell": 2.70805020110221,
+ "direction_rad": 0.0,
+ "direction_rule": "theta = atan2(e_y - s_y, e_x - s_x); 0 points at the opponent goal (+x)",
+ "step_m": 1.0,
+ "n_cells": 7140,
+ "n_masked": 1020,
+ "prior_completed": 0.7785455886484968,
+ "difference": "CYL-16 minus IND-24",
+ "figures": [
+  "results/figures/xpass/completion_surface.pdf",
+  "results/figures/xpass/completion_surface.png",
+  "results/figures/xpass/completion_surface.csv"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "smoke": false,
+ "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/xpass.yaml",
+  "scripts/06b_fit_classes.py",
+  "scripts/06b_xpass.py",
+  "src/cylmix/decision/xpass.py",
+  "src/cylmix/decision/xpass_data.py",
+  "src/cylmix/decision/xpass_eval.py",
+  "src/cylmix/decision/xpass_figures.py",
+  "src/cylmix/decision/xpass_fits.py",
+  "src/cylmix/decision/xpass_metrics.py",
+  "src/cylmix/decision/xpass_references.py",
+  "src/cylmix/decision/xpass_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

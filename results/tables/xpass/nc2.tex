@@ -1,0 +1,15 @@
+% Label shuffle NC2 (SPEC 7.3 and 8): class fits on permuted training labels, scored on the 195853 passes of the split val.
+% AUC perm.: first permutation, AUC against one permutation of the validation labels; the gate is the range [0.49, 0.51]. AUC true: the same forecast against the true labels.
+% mean, s, min, max: AUC against the true labels over 11 permutations of the training labels (s with the divisor n - 1). >0.5: permutations with an AUC above 0.5. t interval: mean +- t s / sqrt(n), level 0.95; it must contain 0.5.
+% Delta log-loss: mean over the permutations of the log-loss minus the log-loss of the constant forecast (training completion rate).
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Model & Input & AUC perm. & AUC true & mean & $s$ & min & max & $>0.5$ & $t$ interval & $\Delta$ log-loss \\
+\midrule
+IND-8 & full & $0.5004$ & $0.5462$ & $0.5056$ & $0.0347$ & $0.4487$ & $0.5486$ & 8/11 & [$0.4823$, $0.5289$] & $1.2\times10^{-4}$ \\
+IND-8 & prepass & $0.5005$ & $0.5142$ & $0.5074$ & $0.0294$ & $0.4483$ & $0.5513$ & 6/11 & [$0.4877$, $0.5272$] & $-6.4\times10^{-5}$ \\
+\midrule
+CYL-8 & full & $0.5023$ & $0.5426$ & $0.4968$ & $0.0196$ & $0.4733$ & $0.5426$ & 4/11 & [$0.4836$, $0.5099$] & $8.7\times10^{-3}$ \\
+CYL-8 & prepass & $0.5021$ & $0.5075$ & $0.4982$ & $0.0143$ & $0.4705$ & $0.5216$ & 5/11 & [$0.4886$, $0.5078$] & $3.4\times10^{-3}$ \\
+\bottomrule
+\end{tabular}

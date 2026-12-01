@@ -8,6 +8,13 @@ All families are compared in one measure, Lebesgue measure on z = (s, ell) times
 on theta. The map (ell, theta) -> e has the Jacobian de = r^2 d ell d theta, so
 
     p(z, theta) = p4(s, e) r^2,    log p(z, theta) = log p4(s, e) + 2 ell.
+
+The density of the start and the direction is the integral of p(z, theta) over all ell.
+With d ell = dr / r it is the integral of p4 along the ray from s,
+
+    p(s, theta) = integral_0^inf p4(s, s + r u(theta)) r dr,
+
+a closed form with the normal cdf in each component (``GMM4.log_prob_s_theta``).
 """
 
 import json
@@ -19,11 +26,17 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 import numpy as np
+from scipy.special import erfcx, ndtr
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.mixture import GaussianMixture
 
 from cylmix.config import load_config
-from cylmix.distributions import gaussian_logpdf, log_weight_override
+from cylmix.distributions import (
+    LOG_2PI,
+    cholesky_whitening,
+    gaussian_logpdf,
+    log_weight_override,
+)
 from cylmix.em import (
     CONVERGED,
     MAX_ITERATIONS,
@@ -44,6 +57,14 @@ _SEARCH, _FINAL = "short", "full"
 _INIT_RULES: tuple[str, ...] = ("kmeans", "k-means++", "random", "random_from_data")
 # Number of leading entries of y that form the start position s.
 _DIM_S = 2
+_SQRT_2PI = float(np.sqrt(2.0 * np.pi))
+_SQRT_HALF_PI = float(np.sqrt(0.5 * np.pi))
+_SQRT_HALF = float(np.sqrt(0.5))
+# ``_log_ray_moment`` for beta < 0: the form with erfcx up to this |beta|, the continued
+# fraction above it. At 4 both are exact to about 2e-15, and the fraction of this depth
+# only gets better for a larger |beta|.
+_FRACTION_FROM = 4.0
+_FRACTION_DEPTH = 40
 
 
 def start_end_points(z: np.ndarray, theta: np.ndarray) -> np.ndarray:
@@ -74,6 +95,39 @@ def _logsumexp(a: np.ndarray, axis: int) -> np.ndarray:
     top = np.where(np.isfinite(top), top, 0.0)
     with np.errstate(divide="ignore"):
         return np.log(np.exp(a - top).sum(axis=axis)) + np.squeeze(top, axis=axis)
+
+
+def _log_ray_moment(beta: np.ndarray) -> np.ndarray:
+    """log g(beta) with g(beta) = integral_{-beta}^inf (x + beta) exp(-x^2 / 2) dx.
+
+    g(beta) = exp(-beta^2 / 2) + beta sqrt(2 pi) Phi(beta). The two terms are positive for
+    beta >= 0. For beta < 0 they cancel: with t = -beta and the Mills ratio
+    R(t) = Phi(-t) / phi(t), g = exp(-t^2 / 2) (1 - t R(t)) and 1 - t R(t) is about
+    1 / t^2. So three forms are used:
+
+    - beta >= 0: the sum itself.
+    - 0 < t <= 4: R(t) = sqrt(pi / 2) erfcx(t / sqrt 2), and log1p(-t R(t)).
+    - t > 4: the continued fraction R(t) = 1 / (t + K_1), K_n = n / (t + K_{n+1}), which
+      gives 1 - t R(t) = K_1 / (t + K_1) = 1 / ((t + K_2) (t + K_1)) with no difference of
+      near-equal numbers. It holds for every t, also where exp(-t^2 / 2) is 0.
+    """
+    beta = np.asarray(beta, dtype=float)
+    out = np.empty(beta.shape)
+    # A NaN is in none of the first two groups, so it runs through the last form and stays NaN.
+    positive = beta >= 0.0
+    near = ~positive & (beta >= -_FRACTION_FROM)
+    far = ~(positive | near)
+    with np.errstate(over="ignore", divide="ignore"):
+        b = beta[positive]
+        out[positive] = np.log(np.exp(-0.5 * b * b) + _SQRT_2PI * b * ndtr(b))
+        t = -beta[near]
+        out[near] = np.log1p(-t * _SQRT_HALF_PI * erfcx(t * _SQRT_HALF)) - 0.5 * t * t
+        t = -beta[far]
+        tail = np.zeros(t.shape)
+        for n in range(_FRACTION_DEPTH, 1, -1):
+            tail = n / (t + tail)
+        out[far] = -np.log(t + tail) - np.log(t + 1.0 / (t + tail)) - 0.5 * t * t
+    return out
 
 
 class GMM4:
@@ -193,18 +247,72 @@ class GMM4:
         return self._mix(self.component_log_prob_s(s), weights)
 
     def component_log_prob_s_theta(self, s: np.ndarray, theta: np.ndarray) -> np.ndarray:
-        """Not available: p_j(s, theta) of a Gaussian on (s, e) has no closed form."""
+        """Not offered: the score parts of the direction and the length need a
+        factorization p_j(s) p_j(theta | s) p_j(l | s, theta) that GMM4 does not have."""
         raise NotImplementedError(
-            "GMM4 has no closed form for p(s, theta): the integral over the pass length of a "
-            "Gaussian on the end point is not elementary. Use log_prob (joint) and log_prob_s "
-            "(start); the forecast score is their difference."
+            "GMM4 offers no component densities of (s, theta): the score parts of the "
+            "direction and the length are not defined for it. Use log_prob_s_theta for the "
+            "mixture density p(s, theta), and log_prob and log_prob_s for the forecast score."
         )
+
+    def _ray_log_prob(self, s: np.ndarray, theta: np.ndarray) -> np.ndarray:
+        """log integral_0^inf N4((s, s + r u(theta)); m_j, C_j) r dr, shape (N, K).
+
+        With C_j = L L^T and W = L^-1 (lower triangular), the whitened residual of the
+        point (s, s + r u) is a + r b with a = W ((s, s) - m_j) and b = W (0, u). The first
+        two entries of b are 0, so with a = (a_s, a_e), b = (0, b_e), A = |b_e|^2 and
+        beta = -a_e.b_e / sqrt(A):
+
+            |a + r b|^2 = |a_s|^2 + (a_e x b_e)^2 / A + x^2,    x = r sqrt(A) - beta,
+
+        and r dr = (x + beta) dx / A. The integral over r > 0 is
+
+            exp(-(|a_s|^2 + (a_e x b_e)^2 / A) / 2) g(beta) / (A (2 pi)^2 |C_j|^(1/2)),
+
+        with g of ``_log_ray_moment``. A start so far away that a square overflows gives
+        -inf, as in ``component_log_prob``. A row with a NaN or an infinite input gives NaN.
+        """
+        s = np.asarray(s, dtype=float)
+        theta = np.asarray(theta, dtype=float)
+        if s.ndim != 2 or s.shape[1] != _DIM_S or theta.shape != (s.shape[0],):
+            raise ValueError(f"expected s (N, 2) and theta (N,), got {s.shape} and {theta.shape}")
+        i, k = _DIM_S, self.K
+        chol, whiten = cholesky_whitening(self.cov)
+        log_norm = -np.log(np.diagonal(chol, axis1=1, axis2=2)).sum(axis=1) - 2.0 * LOG_2PI
+        # a = W (s, s) - W m: the two column blocks of W act on the same s.
+        to_a = (whiten[:, :, :i] + whiten[:, :, i:]).reshape(k * DIM_GMM4, i).T
+        offset = np.einsum("kij,kj->ki", whiten, self.means).reshape(k * DIM_GMM4)
+        to_b = whiten[:, i:, i:].reshape(k * i, i).T
+        out = np.empty((s.shape[0], k))
+        # The overflow of a far start and the NaN of an infinite input are handled below.
+        with np.errstate(over="ignore", invalid="ignore"):
+            unit = np.stack([np.cos(theta), np.sin(theta)], axis=1)
+            for lo, hi in chunk_bounds(s.shape[0]):
+                a = (s[lo:hi] @ to_a - offset).reshape(hi - lo, k, DIM_GMM4)
+                b = (unit[lo:hi] @ to_b).reshape(hi - lo, k, i)
+                a_e = a[:, :, i:]
+                scale = np.square(b).sum(axis=2)
+                beta = -(a_e * b).sum(axis=2) / np.sqrt(scale)
+                cross = a_e[:, :, 0] * b[:, :, 1] - a_e[:, :, 1] * b[:, :, 0]
+                quad = np.square(a[:, :, :i]).sum(axis=2) + cross * cross / scale
+                out[lo:hi] = _log_ray_moment(beta) - 0.5 * quad - np.log(scale)
+        out += log_norm
+        # With finite inputs a NaN can only come from an overflow (inf - inf or inf * 0).
+        finite_input = np.isfinite(s).all(axis=1) & np.isfinite(theta)
+        out[np.isnan(out) & finite_input[:, None]] = -np.inf
+        return out
 
     def log_prob_s_theta(
         self, s: np.ndarray, theta: np.ndarray, weights: np.ndarray | None = None
     ) -> np.ndarray:
-        """Not available, see ``component_log_prob_s_theta``."""
-        return self.component_log_prob_s_theta(s, theta)
+        """log p(s, theta) = log sum_j w_j integral p_j(s, ell, theta) d ell, shape (N,).
+
+        The integral runs over all ell, in the common measure (Lebesgue on s times arc
+        length on theta). p_j = N4 r^2 and d ell = dr / r, so it is the integral of
+        N4((s, s + r u(theta)); m_j, C_j) r dr over r > 0, see ``_ray_log_prob``
+        (SPEC 7.3, the pre-pass density). ``weights`` replaces pi as in ``log_prob``.
+        """
+        return self._mix(self._ray_log_prob(s, theta), weights)
 
     def cond_ell_params(self, s: np.ndarray, theta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Not available: ell given s and theta is not Gaussian in a GMM4 component."""
