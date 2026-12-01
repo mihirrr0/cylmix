@@ -27,6 +27,7 @@ MATCHES = {"train": 3, "val": 3, "test": 2}
 COMPETITIONS = (2, 11)
 MODELS = ("IND-2", "IND-3", "CYL-2")
 STAGES_WITH_SPLIT = ("sample", "zones", "metrics", "tables", "figures")
+LOG = "results/test_access_log.csv"
 
 
 def _load_script(name):
@@ -124,8 +125,12 @@ def _configs(root):
     return folder / "destination.yaml"
 
 
-def make_workspace(root):
-    """Synthetic passes, three models with score tables, xT, baselines, configs, a git tree."""
+def make_workspace(root, tracked_log=False):
+    """Synthetic passes, three models with score tables, xT, baselines, configs, a git tree.
+
+    With ``tracked_log`` the access log of the locked splits is in the commit, with one
+    row of an earlier scoring, as in the project after its first final scoring.
+    """
     rng = np.random.default_rng(11)
     frame = _passes(rng)
     (root / "data" / "processed").mkdir(parents=True)
@@ -186,6 +191,23 @@ def make_workspace(root):
     (root / ".gitignore").write_text("data/\n")
     _git(root, "init", "-q")
     _git(root, "add", ".gitignore", "configs", "results/models")
+    if tracked_log:
+        log = root / LOG
+        with log.open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=destination.ACCESS_LOG_COLUMNS)
+            writer.writeheader()
+            writer.writerow(
+                {
+                    "utc_time": "2026-11-30T13:38:41+00:00",
+                    "split": "test",
+                    "model_file": "results/models/IND-2.json",
+                    "model_sha256": "0" * 64,
+                    "git_commit": "1" * 40,
+                    "n_passes": 99,
+                    "output": "results/scores/IND-2__test.json",
+                }
+            )
+        _git(root, "add", LOG)
     _git(root, "commit", "-q", "-m", "first")
 
     def run(stage, *extra):
@@ -200,6 +222,12 @@ def workspace(tmp_path):
     return make_workspace(tmp_path)
 
 
+@pytest.fixture
+def tracked(tmp_path):
+    """A workspace whose access log is a tracked file with one earlier row."""
+    return make_workspace(tmp_path, tracked_log=True)
+
+
 @pytest.fixture(scope="module")
 def chain(tmp_path_factory):
     """A workspace on which every stage ran one time on the validation split."""
@@ -212,7 +240,7 @@ def chain(tmp_path_factory):
 
 
 def _log_rows(root):
-    log = root / "results" / "test_access_log.csv"
+    log = root / LOG
     if not log.exists():
         return []
     with log.open(newline="") as f:
@@ -552,3 +580,130 @@ def test_final_runs_the_later_stages_on_the_test_split(workspace):
     assert len(rows) == 5 and rows[-1]["output"] == "results/figures/destination/test"
     with pytest.raises(LockedSplitError):
         run("metrics", "--split", "test")
+
+
+# ----- the lock when the access log is a tracked file ----------------------------------
+
+
+def _final(workspace, stage, *extra):
+    return workspace["run"](stage, "--split", "test", "--final", *extra)
+
+
+def test_tracked_log_clean_tree_passes(tracked):
+    assert _git(tracked["root"], "status", "--porcelain", "--untracked-files=no") == ""
+    assert _final(tracked, "sample") == 0
+    assert len(_log_rows(tracked["root"])) == 2
+
+
+def test_new_rows_in_the_access_log_do_not_close_the_lock(tracked):
+    root = tracked["root"]
+    assert _final(tracked, "sample") == 0
+    # The row of the sample makes the tracked log differ from the commit.
+    assert _git(root, "status", "--porcelain", "--untracked-files=no").split() == ["M", LOG]
+    assert _final(tracked, "zones", "--models", "IND-2") == 0
+    assert _final(tracked, "zones", "--models", "CYL-2") == 0
+    assert len(_log_rows(root)) == 4
+    assert (root / "data" / "zones" / "CYL-2__test.npz").exists()
+
+
+def test_a_change_in_another_tracked_file_refuses(tracked):
+    root = tracked["root"]
+    assert _final(tracked, "sample") == 0
+    with (root / "configs" / "budgets.yaml").open("a") as f:
+        f.write("# a change\n")
+    for stage in ("zones", "metrics", "tables", "figures"):
+        assert _final(tracked, stage) == 1
+    assert len(_log_rows(root)) == 2
+    assert not list((root / "data" / "zones").glob("*.npz"))
+    _git(root, "checkout", "configs/budgets.yaml")
+    assert _final(tracked, "zones", "--models", "IND-2") == 0
+
+
+def test_an_untracked_code_file_refuses(tracked):
+    root = tracked["root"]
+    assert _final(tracked, "sample") == 0
+    (root / "configs" / "new.yaml").write_text("a: 1\n")
+    assert _final(tracked, "zones") == 1
+    assert len(_log_rows(root)) == 2
+    assert not list((root / "data" / "zones").glob("*.npz"))
+
+
+def test_a_log_that_lost_or_changed_a_committed_row_refuses(tracked):
+    root = tracked["root"]
+    assert _final(tracked, "sample") == 0
+    log = root / LOG
+    # Bytes, not text: the rows end with the line ends of the csv module.
+    content = log.read_bytes()
+    log.write_bytes(content.replace(b"IND-2__test.json", b"IND-9__test.json"))
+    assert _final(tracked, "zones") == 1
+    lines = content.splitlines(keepends=True)
+    log.write_bytes(lines[0] + b"".join(lines[2:]))
+    assert _final(tracked, "zones") == 1
+    assert not list((root / "data" / "zones").glob("*.npz"))
+    log.write_bytes(content)
+    assert _final(tracked, "zones", "--models", "IND-2") == 0
+
+
+def test_a_second_zones_run_of_a_logged_model_refuses(tracked, capsys):
+    root = tracked["root"]
+    assert _final(tracked, "sample") == 0
+    assert _final(tracked, "zones", "--models", "IND-3") == 0
+    file = root / "data" / "zones" / "IND-3__test.npz"
+    before = file.stat().st_mtime_ns
+    capsys.readouterr()
+    assert _final(tracked, "zones", "--models", "IND-3") == 0
+    assert "IND-3: refused" in capsys.readouterr().out
+    assert file.stat().st_mtime_ns == before and len(_log_rows(root)) == 3
+    file.unlink()
+    assert _final(tracked, "zones", "--models", "IND-3") == 0
+    assert not file.exists() and len(_log_rows(root)) == 3
+
+
+def test_rehearsal_of_the_five_final_stages_with_a_tracked_log(tracked):
+    """The planned final run: five commands in sequence, the log grows in between."""
+    root = tracked["root"]
+    commit = _git(root, "rev-parse", "HEAD")
+    for stage in ("sample", "zones", "metrics", "tables", "figures"):
+        assert _final(tracked, stage) == 0, stage
+    rows = _log_rows(root)
+    # One earlier row, the sample, three models, the pass table for the figures.
+    assert len(rows) == 6
+    assert [row["output"] for row in rows[1:]] == [
+        "data/zones/sample__test.parquet",
+        *(f"data/zones/{name}__test.npz" for name in MODELS),
+        "results/figures/destination/test",
+    ]
+    assert all(row["git_commit"] == commit for row in rows[1:])
+    # The committed rows are still the first rows of the file.
+    committed = _git(root, "show", f"HEAD:{LOG}")
+    assert (root / LOG).read_text().startswith(committed)
+
+    folder = root / "results" / "destination" / "test"
+    first = json.loads((folder / "sample.json").read_text())
+    # The record of the sample is written after its row: the log has grown already.
+    assert first["git_dirty"] is False
+    for file in [
+        folder / "sample.json",
+        folder / "CYL-2.json",
+        folder / "transition.json",
+        root / "results" / "tables" / "destination" / "test" / "tables.json",
+        root / "results" / "figures" / "destination" / "test" / "figures.json",
+    ]:
+        record = json.loads(file.read_text())
+        assert record["final"] is True and record["git_commit"] == commit
+        # Only the access log differs from the commit, and the record says so.
+        assert record["git_dirty"] is False and record["git_untracked_code"] == []
+        assert record["git_dirty_ignores"] == LOG
+        assert record["access_log_state"] == "rows added since the commit"
+    with np.load(root / "data" / "zones" / "IND-2__test.npz") as data:
+        meta = json.loads(str(data["meta"]))
+    assert meta["git_dirty"] is False and meta["git_dirty_ignores"] == LOG
+
+
+def test_provenance_of_a_validation_run_reports_other_changes(tracked):
+    root = tracked["root"]
+    with (root / "configs" / "budgets.yaml").open("a") as f:
+        f.write("# a change\n")
+    assert tracked["run"]("sample") == 0
+    record = json.loads((root / "results" / "destination" / "val" / "sample.json").read_text())
+    assert record["git_dirty"] is True and record["access_log_state"] == "as in the commit"

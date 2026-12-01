@@ -20,6 +20,14 @@ Lock of the test split (SPEC section 2): a locked split is opened only with ``fi
 on a git tree whose code is exactly the last commit. Every read of the pass table of a
 locked split, and every computation of the zones of a model on it, adds one row to the
 access log, and neither is done a second time.
+
+The access log is a tracked file, and each stage of a final run is a call of its own, so
+the log differs from the commit as soon as the first stage has added its row. The lock
+and the records therefore read the state of the tree without the access log
+(``code_state``): new rows after the committed rows are allowed, every other change in
+a tracked file and every code file that git does not track still close the lock. A
+record names the file that was left out (``git_dirty_ignores``) and the state of the
+log (``access_log_state``).
 """
 
 import csv
@@ -27,6 +35,7 @@ import hashlib
 import json
 import logging
 import os
+import subprocess
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -92,6 +101,11 @@ FAILED = "check failed"
 # Starts of one call of the zone probabilities, in units of ``chunk_rows``. The blocks
 # end where the chunks of one call over all starts end, so the values are the same.
 BLOCK_CHUNKS = 256
+# States of the access log against the last commit (``access_log_state`` of a record).
+LOG_COMMITTED = "as in the commit"
+LOG_APPENDED = "rows added since the commit"
+LOG_NEW = "not in the commit"
+LOG_CHANGED = "committed rows changed or removed"
 
 
 class StageError(RuntimeError):
@@ -259,28 +273,89 @@ class Job:
                 "experiment": self.shown(self.path("experiment")),
             },
             "final": self.final,
-            **git_state(self.repo),
+            **code_state(self),
         }
 
 
 # ----- the lock ------------------------------------------------------------------------
 
 
+def _git_bytes(repo: Path, *arguments: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(repo), *arguments], capture_output=True, check=False)
+
+
+def access_log_state(job: Job) -> tuple[str | None, str]:
+    """Path of the access log in the repository (None if outside) and its state.
+
+    ``LOG_COMMITTED``: the file is the one of the last commit (or there is no file).
+    ``LOG_APPENDED``: the committed bytes are the start of the file, and more follows.
+    ``LOG_NEW``: the last commit has no such file. ``LOG_CHANGED``: anything else, that
+    is a committed row was changed or removed.
+    """
+    log = job.path("access_log")
+    try:
+        relative = log.resolve().relative_to(job.repo.resolve()).as_posix()
+    except ValueError:
+        return None, LOG_NEW
+    committed = _git_bytes(job.repo, "show", f"HEAD:{relative}")
+    if committed.returncode != 0:
+        return relative, LOG_NEW
+    present = log.read_bytes() if log.exists() else None
+    if present == committed.stdout:
+        return relative, LOG_COMMITTED
+    if present is not None and present.startswith(committed.stdout):
+        return relative, LOG_APPENDED
+    return relative, LOG_CHANGED
+
+
+def code_state(job: Job) -> dict[str, Any]:
+    """State of the code for the lock and for the records, without the access log.
+
+    As ``cylmix.provenance.git_state``, but ``git_dirty`` is true when a tracked file
+    other than the access log differs from the last commit: a final run adds rows to
+    that file between its stages. ``git_dirty_ignores`` names the file that was left out
+    (None if the log is not in the repository) and ``access_log_state`` says how it
+    differs from the commit.
+    """
+    state = git_state(job.repo)
+    relative, log_state = access_log_state(job)
+    if relative is not None:
+        others = _git_bytes(
+            job.repo,
+            "status",
+            "--porcelain",
+            "--untracked-files=no",
+            "--",
+            ":(top)",
+            f":(top,exclude){relative}",
+        )
+        if others.returncode != 0:
+            raise StageError(f"git status failed: {others.stderr.decode(errors='replace')}")
+        state["git_dirty"] = bool(others.stdout.strip())
+    return {**state, "git_dirty_ignores": relative, "access_log_state": log_state}
+
+
 def open_split(job: Job, split: str) -> bool:
     """Check that ``split`` may be read; return True if it is a locked split.
 
     A locked split needs ``final`` and code that is exactly the last commit: no change
-    in a tracked file and no code file that git does not track. The check comes before
-    anything is read.
+    in a tracked file and no code file that git does not track. The access log alone may
+    differ from the commit, and only by rows after the committed rows (``code_state``).
+    The check comes before anything is read.
     """
     check_splits([split], allow_locked=job.final)
     locked = split in LOCKED_SPLITS
     if locked:
-        state = git_state(job.repo)
+        state = code_state(job)
         if state["git_dirty"] or state["git_untracked_code"]:
             raise StageError(
                 f"the split {split} needs a clean git tree: commit the changes in tracked "
                 f"files and the new code files first ({state['git_untracked_code']})"
+            )
+        if state["access_log_state"] == LOG_CHANGED:
+            raise StageError(
+                f"the access log {state['git_dirty_ignores']} lost or changed a committed "
+                f"row: the split {split} stays closed"
             )
     return locked
 
