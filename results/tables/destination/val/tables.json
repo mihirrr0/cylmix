@@ -1,0 +1,73 @@
+{
+ "split": "val",
+ "n": 45400,
+ "n_matches": 227,
+ "forecasters": [
+  "uniform",
+  "marginal",
+  "transition",
+  "IND-4",
+  "IND-6",
+  "IND-8",
+  "IND-12",
+  "IND-16",
+  "IND-24",
+  "IND-32",
+  "IND-48",
+  "CYL-4",
+  "CYL-8",
+  "CYL-16",
+  "CYL-32",
+  "HIERF-4",
+  "HIERF-8",
+  "HIERF-16",
+  "HIERF-32",
+  "HIERI-4",
+  "HIERI-8",
+  "HIERI-16",
+  "HIERI-32",
+  "GMM4-5",
+  "GMM4-10",
+  "GMM4-19",
+  "GMM4-38"
+ ],
+ "reference_family": "IND",
+ "bootstrap": {
+  "master_seed": 20261115,
+  "seed_keys": [
+   71
+  ],
+  "n_resamples": 5000,
+  "level": 0.95,
+  "stream": "bootstrap"
+ },
+ "direction": {
+  "log_loss": "lower is better",
+  "brier": "lower is better",
+  "top1": "higher is better",
+  "top5": "higher is better",
+  "xt_squared_error": "lower is better"
+ },
+ "difference": "model minus reference",
+ "tables": [
+  "results/tables/destination/val/metrics_by_budget.csv",
+  "results/tables/destination/val/metrics_by_budget.tex",
+  "results/tables/destination/val/metrics_all.csv",
+  "results/tables/destination/val/metrics_all.tex",
+  "results/tables/destination/val/paired_vs_reference.csv",
+  "results/tables/destination/val/paired_vs_reference.tex",
+  "results/tables/destination/val/paired_vs_transition.csv",
+  "results/tables/destination/val/paired_vs_transition.tex"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/destination.yaml",
+  "sha256": "01e4d42023f9f470fc56628e46f1258784f3c76ca4aca5107d5899eb243e7ec7",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml"
+ },
+ "final": false,
+ "git_commit": "659d16b5c379c33107a66e5540156d0dbf4a6320",
+ "git_dirty": false,
+ "git_untracked_code": []
+}

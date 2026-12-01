@@ -1,0 +1,23 @@
+{
+ "split": "val",
+ "passes_per_match": 200,
+ "master_seed": 20261115,
+ "seed_stream": "destination-sample",
+ "seed_rule": "cylmix.seeds.stream(master_seed, seed_stream, match_id)",
+ "n_passes_split": 195853,
+ "n_matches": 227,
+ "n_matches_kept_whole": 0,
+ "n_sampled": 45400,
+ "event_ids_sha256": "fd4aa1c974cfa5ed3bb58917a767b93773c4417b4dd4b140ccd384f284f2e90b",
+ "sample_file": "data/zones/sample__val.parquet",
+ "config": {
+  "file": "configs/destination.yaml",
+  "sha256": "01e4d42023f9f470fc56628e46f1258784f3c76ca4aca5107d5899eb243e7ec7",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml"
+ },
+ "final": false,
+ "git_commit": "659d16b5c379c33107a66e5540156d0dbf4a6320",
+ "git_dirty": false,
+ "git_untracked_code": []
+}

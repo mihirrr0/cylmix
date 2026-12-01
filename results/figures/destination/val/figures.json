@@ -1,0 +1,54 @@
+{
+ "split": "val",
+ "budget": "B3",
+ "forecasters": [
+  "transition",
+  "IND-24",
+  "CYL-16"
+ ],
+ "n_sampled": 45400,
+ "n_passes_split": 195853,
+ "radius_m": 3.0,
+ "n_real_passes": {
+  "own_half_centre": 848,
+  "left_flank": 1698,
+  "box_edge": 231
+ },
+ "reliability_min_bin_pairs": 1000,
+ "xt_rms_gap_of_zone_means": {
+  "transition": {
+   "rms_gap_pass_weighted": 0.002675476155532817,
+   "rms_gap_unweighted": 0.011862371860261739
+  },
+  "IND-24": {
+   "rms_gap_pass_weighted": 0.006044125462438948,
+   "rms_gap_unweighted": 0.011098080794234492
+  },
+  "CYL-16": {
+   "rms_gap_pass_weighted": 0.003558244550898839,
+   "rms_gap_unweighted": 0.010280433134781228
+  }
+ },
+ "figures": [
+  "results/figures/destination/val/reliability.pdf",
+  "results/figures/destination/val/reliability.png",
+  "results/figures/destination/val/reliability.csv",
+  "results/figures/destination/val/xt_by_start_zone.pdf",
+  "results/figures/destination/val/xt_by_start_zone.png",
+  "results/figures/destination/val/xt_by_start_zone.csv",
+  "results/figures/destination/val/manager.pdf",
+  "results/figures/destination/val/manager.png",
+  "results/figures/destination/val/manager.csv"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/destination.yaml",
+  "sha256": "01e4d42023f9f470fc56628e46f1258784f3c76ca4aca5107d5899eb243e7ec7",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml"
+ },
+ "final": false,
+ "git_commit": "659d16b5c379c33107a66e5540156d0dbf4a6320",
+ "git_dirty": false,
+ "git_untracked_code": []
+}

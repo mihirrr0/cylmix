@@ -1,0 +1,25 @@
+{
+ "split": "val",
+ "n_starts": 500,
+ "starts_sha256": "75a80fe3447828f19d0b66e41721c31fbf58bb03f74bf1b6b9094d847d7e648b",
+ "first_panel": 180,
+ "tolerance": 0.001,
+ "master_seed": 20261115,
+ "seed_stream": "destination-convergence",
+ "n_models": 24,
+ "all_mean_below_tolerance": true,
+ "all_max_below_tolerance": true,
+ "largest_mean_tv": 6.493549750340613e-05,
+ "largest_max_tv": 0.00021079671943197777,
+ "table": "results/destination/zone_convergence.csv",
+ "config": {
+  "file": "configs/destination.yaml",
+  "sha256": "01e4d42023f9f470fc56628e46f1258784f3c76ca4aca5107d5899eb243e7ec7",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml"
+ },
+ "final": false,
+ "git_commit": "659d16b5c379c33107a66e5540156d0dbf4a6320",
+ "git_dirty": false,
+ "git_untracked_code": []
+}

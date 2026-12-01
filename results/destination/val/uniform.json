@@ -1,0 +1,46 @@
+{
+ "forecaster": "uniform",
+ "split": "val",
+ "n_matches": 227,
+ "n": 45400,
+ "log_loss": 5.257495372027782,
+ "brier": 0.994791666666667,
+ "ece": 7.648066568770318e-07,
+ "top_label_ece": 0.004899963289280469,
+ "top1": 0.005208333333333334,
+ "top5": 0.026041666666666664,
+ "xt_rmse": 0.03305813538253349,
+ "xt_mean_forecast": 0.01964099739196198,
+ "xt_mean_realized": 0.01963454011665268,
+ "n_below_floor": 0,
+ "floor": 1e-12,
+ "ece_bins": 15,
+ "kind": "baseline",
+ "check": {
+  "min_probability": 0.005208333333333333,
+  "rows_non_negative": true,
+  "max_row_sum_error": 0.0,
+  "row_sum_tolerance": 1e-12,
+  "rows_sum_to_one": true
+ },
+ "xt_file": "results/xt/xt_surface.json",
+ "xt_sha256": "3d4a0cd632fefb155c8f57a182e13325bd9e7b648226b81eccb36ac7575a1a7e",
+ "baselines_file": "results/destination/baselines.json",
+ "baselines_sha256": "255ec930c0b0b4c18b22f86a8aefe7a5942183ecc15123a3769bdf72bd3f0915",
+ "sample": {
+  "passes_per_match": 200,
+  "event_ids_sha256": "fd4aa1c974cfa5ed3bb58917a767b93773c4417b4dd4b140ccd384f284f2e90b"
+ },
+ "values_file": "data/zones/values__uniform__val.parquet",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/destination.yaml",
+  "sha256": "01e4d42023f9f470fc56628e46f1258784f3c76ca4aca5107d5899eb243e7ec7",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml"
+ },
+ "final": false,
+ "git_commit": "659d16b5c379c33107a66e5540156d0dbf4a6320",
+ "git_dirty": false,
+ "git_untracked_code": []
+}
