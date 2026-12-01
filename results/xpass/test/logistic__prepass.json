@@ -1,0 +1,49 @@
+{
+ "forecaster": "logistic",
+ "kind": "reference",
+ "input": "prepass",
+ "split": "test",
+ "family": null,
+ "n_components": null,
+ "budget": null,
+ "q_budget": null,
+ "q": null,
+ "n_matches": 229,
+ "n": 201434,
+ "n_completed": 159740,
+ "completion_rate": 0.7930140889819991,
+ "mean_probability": 0.7826013872693434,
+ "log_loss": 0.42230863183865763,
+ "brier": 0.13338733082169008,
+ "auc": 0.8010347883630081,
+ "ece": 0.04122344792504998,
+ "ece_bins": 15,
+ "n_clipped": 0,
+ "n_nonfinite": 0,
+ "min_probability": 0.35243217648753694,
+ "max_probability": 0.9999240965061851,
+ "prior_completed": 0.7785455886484968,
+ "fit_notes": [],
+ "input_files": [
+  "data/xpass/references/logistic__prepass.joblib"
+ ],
+ "input_sha256": [
+  "046b85e3502424c1404342655d336d2b963ac5b17b81b65b9b8c882cf9e3847c"
+ ],
+ "event_ids_sha256": "edb70243c22af589282991ecc8c4634ee6a7834511cd9c40a063b60d81c756cc",
+ "prediction_file": "data/xpass/predictions/test/logistic__prepass.npz",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "smoke": false,
+ "git_commit": "dfa0d1724f87aa66a455ed730e63db094ced25b8",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}

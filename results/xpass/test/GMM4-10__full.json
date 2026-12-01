@@ -1,0 +1,51 @@
+{
+ "forecaster": "GMM4-10",
+ "kind": "mixture",
+ "input": "full",
+ "split": "test",
+ "family": "GMM4",
+ "n_components": 10,
+ "budget": "B2",
+ "q_budget": 143,
+ "q": 149,
+ "n_matches": 229,
+ "n": 201434,
+ "n_completed": 159740,
+ "completion_rate": 0.7930140889819991,
+ "mean_probability": 0.7873780937567009,
+ "log_loss": 0.3700501566125209,
+ "brier": 0.11549315417019039,
+ "auc": 0.8520422548720147,
+ "ece": 0.01458410782299635,
+ "ece_bins": 15,
+ "n_clipped": 0,
+ "n_nonfinite": 0,
+ "min_probability": 3.8272095176692e-07,
+ "max_probability": 0.9999972813768976,
+ "prior_completed": 0.7785455886484968,
+ "fit_notes": [],
+ "input_files": [
+  "results/models/xpass/GMM4-10__completed.json",
+  "results/models/xpass/GMM4-10__failed.json"
+ ],
+ "input_sha256": [
+  "72a32e10ad44e7c715eed3ec75179bd3d0455dd1378794e19ba7285df5703dca",
+  "4115bb5911afbe4f3210590c20bd88c45f1da81319ff57a57090ef5840b2c24a"
+ ],
+ "event_ids_sha256": "edb70243c22af589282991ecc8c4634ee6a7834511cd9c40a063b60d81c756cc",
+ "prediction_file": "data/xpass/predictions/test/GMM4-10__full.npz",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "smoke": false,
+ "git_commit": "dfa0d1724f87aa66a455ed730e63db094ced25b8",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}

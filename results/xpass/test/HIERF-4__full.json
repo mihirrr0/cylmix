@@ -1,0 +1,53 @@
+{
+ "forecaster": "HIERF-4",
+ "kind": "mixture",
+ "input": "full",
+ "split": "test",
+ "family": "HIERF",
+ "n_components": 4,
+ "budget": "B1",
+ "q_budget": 71,
+ "q": 71,
+ "n_matches": 229,
+ "n": 201434,
+ "n_completed": 159740,
+ "completion_rate": 0.7930140889819991,
+ "mean_probability": 0.7868680088469661,
+ "log_loss": 0.38205203492387263,
+ "brier": 0.11870568455942393,
+ "auc": 0.8375255351958253,
+ "ece": 0.015400766719909021,
+ "ece_bins": 15,
+ "n_clipped": 0,
+ "n_nonfinite": 0,
+ "min_probability": 0.0005799570138296893,
+ "max_probability": 0.998235672989415,
+ "prior_completed": 0.7785455886484968,
+ "fit_notes": [
+  "HIERF-4__failed: flagged"
+ ],
+ "input_files": [
+  "results/models/xpass/HIERF-4__completed.json",
+  "results/models/xpass/HIERF-4__failed.json"
+ ],
+ "input_sha256": [
+  "3c466ffb9f921e50a5741a194883aab809ad1a7b412c8e90a1efe773f5e4d586",
+  "cbcf72502fafb526c037435ade0137e388b9ee7c2052bdaa10e6d3542439ecb1"
+ ],
+ "event_ids_sha256": "edb70243c22af589282991ecc8c4634ee6a7834511cd9c40a063b60d81c756cc",
+ "prediction_file": "data/xpass/predictions/test/HIERF-4__full.npz",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "smoke": false,
+ "git_commit": "dfa0d1724f87aa66a455ed730e63db094ced25b8",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}

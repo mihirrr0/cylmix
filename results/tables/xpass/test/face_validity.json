@@ -1,0 +1,43 @@
+{
+ "caption": "Sanity look, not a result: completions above expected per 100 passes = 100 x mean(completed - P(complete)) over the passes of a player.",
+ "split": "test",
+ "input": "full",
+ "model": "CYL-16",
+ "reference": "boosting",
+ "min_passes": 300,
+ "n_listed": 10,
+ "n_players_eligible": 83,
+ "n_passes_without_player": 0,
+ "n_players_named": 20,
+ "names_from": "data/raw",
+ "names_rule": "one event file per match of name_matches; only the names of the listed players are kept; on a locked split each read is a row of the access log",
+ "event_files_read": [
+  "data/raw/events/266310.json.gz",
+  "data/raw/events/3753990.json.gz",
+  "data/raw/events/3754018.json.gz",
+  "data/raw/events/3754159.json.gz",
+  "data/raw/events/3825835.json.gz",
+  "data/raw/events/3879824.json.gz",
+  "data/raw/events/3879845.json.gz",
+  "data/raw/events/3901205.json.gz",
+  "data/raw/events/3901213.json.gz"
+ ],
+ "tables": [
+  "results/tables/xpass/test/face_validity.csv",
+  "results/tables/xpass/test/face_validity.tex"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "smoke": false,
+ "git_commit": "dfa0d1724f87aa66a455ed730e63db094ced25b8",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}

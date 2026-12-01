@@ -1,0 +1,30 @@
+{
+ "split": "test",
+ "budget": "B3",
+ "forecasters": [
+  "IND-24",
+  "CYL-16",
+  "boosting"
+ ],
+ "n": 201434,
+ "ece_bins": 15,
+ "figures": [
+  "results/figures/xpass/test/reliability.pdf",
+  "results/figures/xpass/test/reliability.png",
+  "results/figures/xpass/test/reliability.csv"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "smoke": false,
+ "git_commit": "dfa0d1724f87aa66a455ed730e63db094ced25b8",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}

@@ -1,0 +1,33 @@
+% Input: full input (s, ell, theta).
+% Completion forecasts P(complete | x) (SPEC 7.3). Split test: 201434 passes of 229 matches.
+% Lower is better: log-loss, Brier, ECE (15 equal-mass bins). Higher is better: AUC.
+% prior: the constant forecast P = training completion rate (the floor). logistic, boosting: reference classifiers; they are tuned on the validation passes, so their validation metrics are optimistic.
+% q: free parameters of one class density; the classifier has 2 q + 1. clipped: passes whose probability was outside [1e-12, 1 - 1e-12].
+\begin{tabular}{llrrrrrrr}
+\toprule
+Budget & Forecaster & $K$ & $q$ & log-loss & Brier & AUC & ECE & clipped \\
+\midrule
+ & prior & -- & -- & $0.5106$ & $0.1644$ & $0.5000$ & $1.6\times10^{-2}$ & 0 \\
+ & logistic & -- & -- & $0.4073$ & $0.1287$ & $0.8109$ & $3.5\times10^{-2}$ & 0 \\
+ & boosting & -- & -- & $0.3326$ & $0.1031$ & $0.8781$ & $8.0\times10^{-3}$ & 0 \\
+\midrule
+B1 & IND-6 & 6 & 71 & $0.3918$ & $0.1203$ & $0.8383$ & $2.9\times10^{-2}$ & 0 \\
+B1 & CYL-4 & 4 & 71 & $0.3741$ & $0.1156$ & $0.8470$ & $2.3\times10^{-2}$ & 0 \\
+B1 & HIERF-4 & 4 & 71 & $0.3821$ & $0.1187$ & $0.8375$ & $1.5\times10^{-2}$ & 0 \\
+B1 & GMM4-5 & 5 & 74 & $0.3911$ & $0.1230$ & $0.8316$ & $2.4\times10^{-2}$ & 0 \\
+\midrule
+B2 & IND-12 & 12 & 143 & $0.3712$ & $0.1154$ & $0.8513$ & $2.6\times10^{-2}$ & 0 \\
+B2 & CYL-8 & 8 & 143 & $0.3745$ & $0.1159$ & $0.8547$ & $2.9\times10^{-2}$ & 0 \\
+B2 & HIERF-8 & 8 & 143 & $0.3729$ & $0.1154$ & $0.8491$ & $2.7\times10^{-2}$ & 0 \\
+B2 & GMM4-10 & 10 & 149 & $0.3701$ & $0.1155$ & $0.8520$ & $1.5\times10^{-2}$ & 0 \\
+\midrule
+B3 & IND-24 & 24 & 287 & $0.3630$ & $0.1127$ & $0.8591$ & $2.3\times10^{-2}$ & 0 \\
+B3 & CYL-16 & 16 & 287 & $0.3596$ & $0.1113$ & $0.8623$ & $1.9\times10^{-2}$ & 0 \\
+B3 & HIERF-16 & 16 & 287 & $0.3667$ & $0.1139$ & $0.8568$ & $2.4\times10^{-2}$ & 0 \\
+B3 & GMM4-19 & 19 & 284 & $0.3457$ & $0.1078$ & $0.8690$ & $7.4\times10^{-3}$ & 0 \\
+\midrule
+B4 & IND-48 & 48 & 575 & $0.3513$ & $0.1095$ & $0.8659$ & $1.6\times10^{-2}$ & 0 \\
+B4 & CYL-32 & 32 & 575 & $0.3422$ & $0.1067$ & $0.8724$ & $1.1\times10^{-2}$ & 0 \\
+B4 & HIERF-32 & 32 & 575 & $0.3536$ & $0.1103$ & $0.8637$ & $1.6\times10^{-2}$ & 0 \\
+\bottomrule
+\end{tabular}
