@@ -1,0 +1,104 @@
+# Decision metrics "where will the ball go?" and "how much threat?" (SPEC sections 7.1, 7.2).
+
+# xT surface: value iteration from xT = 0, stopped at the first update whose largest
+# change of a zone value is below the tolerance (SPEC section 7.2).
+xt:
+  tolerance: 1.0e-8
+  max_iterations: 10000
+
+# Zone baselines: the smoothing values alpha of the transition matrix. The one with the
+# lowest zone log-loss on the validation passes is kept (SPEC section 7.1).
+baselines:
+  alphas: [0.01, 0.1, 1.0]
+
+# Zone forecasts of the fitted models on a fixed sample of passes
+# (scripts/06a_destination.py). The models are those of configs/budgets.yaml (24 models);
+# no model is fitted here.
+forecasts:
+  # Files and folders, relative to the project folder. Everything under data/ holds
+  # per-pass tables and is never committed.
+  paths:
+    passes: data/processed/passes.parquet
+    experiment: configs/experiment.yaml
+    numerics: configs/numerics.yaml
+    budgets: configs/budgets.yaml
+    # Families, reference family and model list of the main experiment.
+    main: configs/main_experiment.yaml
+    models: results/models
+    # Per-pass score tables and score summaries of the main experiment
+    # (<name>__<split>.parquet with log_G, <name>__<split>.json with the leak metrics).
+    scores: data/scores
+    score_summaries: results/scores
+    xt: results/xt/xt_surface.json
+    baselines: results/destination/baselines.json
+    # sample__<split>.parquet, <name>__<split>.npz (zone probabilities) and
+    # values__<name>__<split>.parquet (per-pass metric values).
+    zones: data/zones
+    # zone_convergence.csv, and <split>/<name>.json with the metrics of one forecaster.
+    results: results/destination
+    tables: results/tables/destination
+    figures: results/figures/destination
+    access_log: results/test_access_log.csv
+
+  # Split of the convergence test and of all development runs.
+  validation_split: val
+
+  # The same passes for every model: this number of passes of each match, drawn without
+  # replacement with the stream (master_seed, stream, match_id); a match with fewer
+  # passes keeps all. Chosen by the compute rule of this phase: 200 if the zone
+  # probabilities of the 24 models on the validation and the test sample take at most
+  # 5 hours, else 100. Measured on 2026-12-01 (8 threads): about 50 s per 1,000 passes
+  # for the 24 models, so about 1.3 hours for the 91,200 passes of 200 per match.
+  sample:
+    passes_per_match: 200
+    stream: destination-sample
+
+  # Convergence test of the nodes per panel (SPEC section 7.1) on the fitted models.
+  # The number of starts, the first number of nodes and the tolerance are in the block
+  # "zones" of configs/numerics.yaml. The starts are drawn from the validation sample.
+  convergence:
+    stream: destination-convergence
+
+  # Check of each zone file: the sum over the zones before the division against
+  # exp(log_G) of the per-pass score table, on this number of sampled passes (the same
+  # for every model), and the row sums of the probabilities.
+  feasible_check:
+    passes: 1000
+    stream: destination-feasible-check
+    # SPEC section 7.1: the sum before normalization equals G(s) within this value.
+    tolerance: 1.0e-3
+    row_sum_tolerance: 1.0e-12
+
+  # Rules of the metrics (SPEC section 7.1, amendment 6).
+  probability_floor: 1.0e-12
+  ece_bins: 15
+
+  # Keys of the bootstrap seed stream, cylmix.seeds.stream(master_seed, "bootstrap", key).
+  # All paired differences of one split share the resampled matches. The number of
+  # resamples and the level are in configs/experiment.yaml. (The main experiment uses
+  # the keys 51 to 53 and 61, the simulation study 1 to 3.)
+  seed_keys:
+    val: 71
+    test: 72
+
+  # Decimals in the LaTeX tables. The CSV files are never rounded.
+  latex:
+    mean_decimals: 4
+    difference_decimals: 4
+
+  figures:
+    # The figures show the transition matrix and these families at this budget.
+    budget: B3
+    families: [IND, CYL]
+    # Manager figure: start points in metres (x along the attack, y = 68 is the left
+    # touchline of the attacking team) and the radius around them for the real passes.
+    radius_m: 3.0
+    locations:
+      - {name: own_half_centre, label: "Own half, centre", x: 30.0, y: 34.0}
+      - {name: left_flank, label: Left flank, x: 60.0, y: 64.0}
+      - {name: box_edge, label: Edge of the box, x: 86.0, y: 34.0}
+    # Second panel of the reliability diagram: bins of equal width in log10(p), from
+    # 10^lowest_decade to 1.
+    reliability:
+      bins_per_decade: 4
+      lowest_decade: -6
