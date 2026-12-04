@@ -1,0 +1,21 @@
+% Mechanism test (SPEC 7.4, validation only, never a result). self: team weights and team matrices learned from all validation passes of the team, the matches that are scored. honest: the 5 latest training matches. Both with tau = 100.
+% The row of the team matrix has the global matrix in the column n = 0.
+% Split val: 45400 sampled passes of 227 matches (the sample of the zone forecasts).
+% Cells: mean difference [lower, upper], 95% match-bootstrap interval, B = 5000, seed keys [91]. Zone log-loss, lower is better: a negative difference favours the model.
+\begin{tabular}{lrrrrrr}
+\toprule
+Forecaster & $n = 0$ & honest & self & self $-$ honest & honest $-$ ($n = 0$) & self $-$ ($n = 0$) \\
+\midrule
+IND-24 & $4.1281$ & $4.1229$ & $4.1179$ & $-0.0050$ [$-0.0060$, $-0.0040$] & $-0.0052$ [$-0.0066$, $-0.0038$] & $-0.0102$ [$-0.0113$, $-0.0091$] \\
+CYL-16 & $4.0961$ & $4.0922$ & $4.0888$ & $-0.0035$ [$-0.0043$, $-0.0026$] & $-0.0039$ [$-0.0050$, $-0.0028$] & $-0.0074$ [$-0.0084$, $-0.0064$] \\
+HIERF-16 & $4.1337$ & $4.1315$ & $4.1290$ & $-0.0025$ [$-0.0031$, $-0.0018$] & $-0.0022$ [$-0.0032$, $-0.0013$] & $-0.0047$ [$-0.0056$, $-0.0039$] \\
+GMM4-19 & $4.0847$ & $4.0811$ & $4.0773$ & $-0.0039$ [$-0.0047$, $-0.0031$] & $-0.0035$ [$-0.0047$, $-0.0024$] & $-0.0074$ [$-0.0085$, $-0.0063$] \\
+\midrule
+IND-48 & $4.0800$ & $4.0749$ & $4.0633$ & $-0.0116$ [$-0.0130$, $-0.0102$] & $-0.0051$ [$-0.0069$, $-0.0033$] & $-0.0168$ [$-0.0182$, $-0.0153$] \\
+CYL-32 & $4.0583$ & $4.0525$ & $4.0449$ & $-0.0077$ [$-0.0088$, $-0.0065$] & $-0.0058$ [$-0.0073$, $-0.0042$] & $-0.0134$ [$-0.0148$, $-0.0121$] \\
+HIERF-32 & $4.0905$ & $4.0865$ & $4.0805$ & $-0.0060$ [$-0.0070$, $-0.0050$] & $-0.0040$ [$-0.0053$, $-0.0027$] & $-0.0100$ [$-0.0111$, $-0.0090$] \\
+GMM4-38 & $4.0569$ & $4.0519$ & $4.0443$ & $-0.0075$ [$-0.0086$, $-0.0065$] & $-0.0050$ [$-0.0064$, $-0.0036$] & $-0.0126$ [$-0.0139$, $-0.0113$] \\
+\midrule
+team-matrix & $4.0595$ & $4.0833$ & $3.5327$ & $-0.5506$ [$-0.5588$, $-0.5428$] & $0.0238$ [$0.0218$, $0.0258$] & $-0.5268$ [$-0.5347$, $-0.5193$] \\
+\bottomrule
+\end{tabular}

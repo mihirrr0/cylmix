@@ -1,0 +1,80 @@
+{
+ "rule": "team with the largest total variation 1/2 sum_k |pi^T_k - pi_k| between its shrunk weights and the weights of the model (the smaller team id on a tie); its components with the largest |pi^T_k - pi_k|",
+ "model": "CYL-16",
+ "model_file": "results/models/CYL-16.json",
+ "model_sha256": "e81b45ec919c2df1dd20cbf33a12d0825a83b525a1847ad3c5349217ba351da0",
+ "weights_file": "results/scouting/weights/CYL-16__n20.csv",
+ "weights_sha256": "a57f0c3b08e60205dbbfd2c535c4ffeb322b204cb9b83f2dd2873712e85df1c3",
+ "n_matches": 20,
+ "tau": 100.0,
+ "n_teams": 80,
+ "team_id": 131,
+ "team": "Paris Saint-Germain",
+ "team_named": true,
+ "name_from": "match lists under data/raw, entries of train matches only",
+ "n_passes": 14722,
+ "total_variation": 0.12228534052683053,
+ "total_variation_of_the_next_teams": [
+  {
+   "team_id": 131,
+   "total_variation": 0.12228534052683053
+  },
+  {
+   "team_id": 290,
+   "total_variation": 0.09856847777271922
+  },
+  {
+   "team_id": 136,
+   "total_variation": 0.08664828366929762
+  },
+  {
+   "team_id": 37,
+   "total_variation": 0.08563447363138567
+  },
+  {
+   "team_id": 22,
+   "total_variation": 0.08417357758528554
+  }
+ ],
+ "n_components": 5,
+ "components": [
+  15,
+  6,
+  8,
+  10,
+  13
+ ],
+ "ellipse": "1-standard-deviation contour of the start point: mean alpha_s + A_1 B_s u(mu), covariance S_ss + B_s Cov[u] B_s^T",
+ "arrow": "from the start mean along mu, length exp(alpha_ell + B_ell u(mu)) metres",
+ "files": [
+  "results/figures/scouting/team_report_CYL-16.pdf",
+  "results/figures/scouting/team_report_CYL-16.png",
+  "results/figures/scouting/team_report_CYL-16.csv"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/retrieval.yaml",
+  "sha256": "1601a005bcae7eaa0aa6d8dc39c72c4e3327aedfc7c2457748fd664433b6e1e7",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "git_commit": "0d666f4f79e32fef9b84e9f0e92e604e183e7a1c",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/retrieval.yaml",
+  "configs/scouting.yaml",
+  "scripts/06c_retrieval.py",
+  "scripts/06c_scouting.py",
+  "src/cylmix/decision/retrieval.py",
+  "src/cylmix/decision/retrieval_run.py",
+  "src/cylmix/decision/retrieval_tables.py",
+  "src/cylmix/decision/scouting.py",
+  "src/cylmix/decision/scouting_eval.py",
+  "src/cylmix/decision/scouting_figures.py",
+  "src/cylmix/decision/scouting_report.py",
+  "src/cylmix/decision/scouting_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

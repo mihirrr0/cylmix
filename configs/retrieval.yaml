@@ -1,0 +1,123 @@
+# Player retrieval from the style of the passes (SPEC section 7.4 (b), amendment 10),
+# and the example team report (scripts/06c_retrieval.py).
+#
+# "Can we recognise a player from the style of his passes?" The fitted models stay
+# frozen. Style vector of a player in a split = mean responsibility of his passes.
+# Gallery = the training vectors; queries = the vectors of a later split; rank by L1
+# distance. The models are those of configs/budgets.yaml (24 models); they are not
+# listed here.
+
+# Files and folders, relative to the project folder.
+paths:
+  passes: data/processed/passes.parquet
+  experiment: configs/experiment.yaml
+  budgets: configs/budgets.yaml
+  # Only the block "report" is read: the order of the families and the reference family.
+  main: configs/main_experiment.yaml
+  # <name>.json of each fitted model.
+  models: results/models
+  # <name>__<split>.npz (arrays player_id, n_passes, vectors) and <name>__<split>.json
+  # for every player with at least one pass of the split; players__<split>.csv with the
+  # pass counts of each player (all passes and per competition). The vectors of the
+  # second fits are in the sub-folder "replicate". The tables can be built again from
+  # these files without the passes. One file per model with a row per player, so the
+  # folder is under data/ and is never committed.
+  vectors: data/scouting/retrieval/vectors
+  # <split>/summary.json, <split>/eligible_players.csv and <split>/ranks.csv.
+  results: results/scouting/retrieval
+  tables: results/tables/scouting/retrieval
+  figures: results/figures/scouting
+  access_log: results/test_access_log.csv
+  # Match lists of the source, read only for the name of the team of the report.
+  raw: data/raw
+  # match_id -> split.
+  splits: data/processed/splits.json
+  # <model>__n<matches>.csv with one row per team: team_id, n_passes, tau, w0, w1, ...
+  # (the shrunk team weights of the team forecast, scripts/06c_scouting.py).
+  team_weights: results/scouting/weights
+
+# The gallery, the query split of all development runs, and the locked query split of
+# the stage "final".
+gallery_split: train
+validation_split: val
+final_split: test
+
+# A player is in the pool when he has at least this number of open-play passes in the
+# gallery split and in the query split.
+eligibility:
+  min_gallery_passes: 300
+  min_query_passes: 100
+
+# Top-k columns of the tables (Table 1 of SoccerMix); the MRR is always added.
+top_k: [1, 3, 5, 10]
+
+# Rows per call of the responsibilities, and query rows per block of the distance
+# matrix, to bound the memory. They do not change a number.
+chunk_rows: 50000
+distance_chunk_rows: 64
+
+# Largest allowed |sum of a style vector - 1|.
+row_sum_tolerance: 1.0e-9
+
+# Paired differences on the same players. Each family minus this family at the same
+# budget, the extra pairs at each budget, and each model minus the zone heat map.
+# Supplement block "equal K" (amendment 11): the comparison family of
+# configs/main_experiment.yaml minus this family at the same K, for each K of the
+# equal-K block of configs/budgets.yaml (CYL-K minus IND-K, K = 4, 8, 16, 32).
+reference_family: IND
+extra_pairs:
+  - {model: CYL, reference: GMM4}
+# Metrics of the LaTeX table of the paired differences and of the seed sensitivity (the
+# CSV files hold all metrics).
+paired_metrics: [top1, mrr]
+
+# Bootstrap over players: the eligible players are drawn with replacement, the gallery
+# stays whole. The draws of one query split come from
+# cylmix.seeds.stream(master_seed, stream, key), and those of the pool of one league
+# from the same call with the further key competition_id. So all rows and all paired
+# differences of one pool share the drawn players. The number of resamples and the
+# level are in configs/experiment.yaml.
+bootstrap:
+  stream: scouting-retrieval
+  seed_keys:
+    val: 1
+    test: 2
+
+# Control row: random vectors, uniform on the simplex, drawn two times for each player
+# (gallery and query) from cylmix.seeds.stream(master_seed, stream, key of the query
+# split, r), r = 0 .. replicates - 1. One draw is too noisy to read (with N = 721 a
+# draw has 1 top-1 hit on average), so the table row is the mean over the draws with
+# the standard error of that mean, not a bootstrap interval (amendment 11). Check: the
+# mean top-1 and the mean MRR must be within check_tolerance standard errors of the
+# chance values 1 / N and H_N / N.
+random:
+  stream: scouting-retrieval-random
+  dimension: 16
+  replicates: 200
+  check_tolerance: 4.0
+
+# Seed sensitivity (validation only): the second fits of these models, made with
+# another subsample and other starts, as extra rows of a supplement table.
+seed_sensitivity:
+  folder: results/models/replicate
+  group: replicate
+  models: [IND-6, IND-12, IND-24, IND-48, CYL-4, CYL-8, CYL-16, CYL-32]
+
+# Decimals in the LaTeX tables: the top-k in percent, and the MRR. The CSV files are
+# never rounded.
+latex:
+  percent_decimals: 1
+  mrr_decimals: 3
+  # The same for the row of the random vectors, whose numbers are near chance.
+  random_percent_decimals: 2
+  random_mrr_decimals: 4
+
+# Example report of one team (SPEC 7.4, "Example report"): the team whose shrunk
+# weights at n_matches adaptation matches differ most from the weights of the model
+# (total variation), and its n_components components with the largest |difference|.
+report:
+  model: CYL-16
+  n_matches: 20
+  n_components: 5
+  # Largest allowed |sum of the weights of a team - 1| in the weights file.
+  weight_sum_tolerance: 1.0e-8

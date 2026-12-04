@@ -1,0 +1,114 @@
+{
+ "gallery_split": "train",
+ "query_split": "val",
+ "n_eligible": 721,
+ "difference": "model minus reference",
+ "bootstrap": {
+  "stream": "scouting-retrieval",
+  "n_resamples": 5000,
+  "level": 0.95,
+  "unit": "eligible players (queries), drawn with replacement; the gallery stays whole",
+  "pools": {
+   "all": {
+    "n_players": 721,
+    "seed_keys": [
+     1
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     1
+    ]
+   },
+   "Premier League": {
+    "n_players": 172,
+    "seed_keys": [
+     1,
+     2
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     1,
+     2
+    ]
+   },
+   "Ligue 1": {
+    "n_players": 193,
+    "seed_keys": [
+     1,
+     7
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     1,
+     7
+    ]
+   },
+   "La Liga": {
+    "n_players": 183,
+    "seed_keys": [
+     1,
+     11
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     1,
+     11
+    ]
+   },
+   "Serie A": {
+    "n_players": 173,
+    "seed_keys": [
+     1,
+     12
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     1,
+     12
+    ]
+   }
+  }
+ },
+ "tables": [
+  "results/tables/scouting/retrieval/val/retrieval.csv",
+  "results/tables/scouting/retrieval/val/retrieval.tex",
+  "results/tables/scouting/retrieval/val/paired.csv",
+  "results/tables/scouting/retrieval/val/paired.tex",
+  "results/tables/scouting/retrieval/val/by_league.csv",
+  "results/tables/scouting/retrieval/val/by_league.tex",
+  "results/tables/scouting/retrieval/val/seed_sensitivity.csv",
+  "results/tables/scouting/retrieval/val/seed_sensitivity.tex"
+ ],
+ "summary": "results/scouting/retrieval/val/summary.json",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/retrieval.yaml",
+  "sha256": "1601a005bcae7eaa0aa6d8dc39c72c4e3327aedfc7c2457748fd664433b6e1e7",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "git_commit": "0d666f4f79e32fef9b84e9f0e92e604e183e7a1c",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/retrieval.yaml",
+  "configs/scouting.yaml",
+  "scripts/06c_retrieval.py",
+  "scripts/06c_scouting.py",
+  "src/cylmix/decision/retrieval.py",
+  "src/cylmix/decision/retrieval_run.py",
+  "src/cylmix/decision/retrieval_tables.py",
+  "src/cylmix/decision/scouting.py",
+  "src/cylmix/decision/scouting_eval.py",
+  "src/cylmix/decision/scouting_figures.py",
+  "src/cylmix/decision/scouting_report.py",
+  "src/cylmix/decision/scouting_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

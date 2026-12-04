@@ -1,0 +1,42 @@
+{
+ "split": "val",
+ "table": "results/tables/scouting/val/levels.csv",
+ "gain_table": "results/tables/scouting/val/paired.csv",
+ "n_passes": 45400,
+ "n_matches": 227,
+ "figures": [
+  "results/figures/scouting/val/log_loss_by_n.pdf",
+  "results/figures/scouting/val/log_loss_by_n.png",
+  "results/figures/scouting/val/log_loss_by_n.csv",
+  "results/figures/scouting/val/gain_by_n.pdf",
+  "results/figures/scouting/val/gain_by_n.png",
+  "results/figures/scouting/val/gain_by_n.csv"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/scouting.yaml",
+  "sha256": "90553e4a951c13ff932f7c0535d3c2ecffd82cf81d2b32b37ae35bdf0f208f8f",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "git_commit": "0d666f4f79e32fef9b84e9f0e92e604e183e7a1c",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/retrieval.yaml",
+  "configs/scouting.yaml",
+  "scripts/06c_retrieval.py",
+  "scripts/06c_scouting.py",
+  "src/cylmix/decision/retrieval.py",
+  "src/cylmix/decision/retrieval_run.py",
+  "src/cylmix/decision/retrieval_tables.py",
+  "src/cylmix/decision/scouting.py",
+  "src/cylmix/decision/scouting_eval.py",
+  "src/cylmix/decision/scouting_figures.py",
+  "src/cylmix/decision/scouting_report.py",
+  "src/cylmix/decision/scouting_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

@@ -26,8 +26,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy import sparse
+from scipy.special import ndtr
 
 from cylmix.config import load_config
+from cylmix.distributions import gaussian_logpdf
 from cylmix.pitch import (
     MIN_PASS_LENGTH,
     N_ZONES,
@@ -304,6 +307,180 @@ def zone_probabilities(
             "there, so P(zone | s) is not defined"
         )
     return ZoneProbabilities(raw / feasible[:, None], feasible, int(n_panel))
+
+
+def _length_components(
+    rays: LengthRays, s: np.ndarray, theta: np.ndarray, log_radii: np.ndarray
+) -> tuple[np.ndarray, Any]:
+    """Ray mass of each component of IND, CYL or HIER on a block of starts.
+
+    Returns ``terms`` (n, T, K) and a function ``mass(m)`` -> (n, T, K) with
+    Q_k(s, theta, R_m) = exp(c_n) terms mass(m), R_m = exp(``log_radii[:, :, m]``) > 1 and
+    c_n one constant per start. ``terms`` is p_k(s, theta) / exp(c_n) times the sign of
+    the tail in which the two cdf values are taken (as in ``LengthRays.block``), and
+    ``mass`` is the signed difference of these values, so the product is not negative.
+    """
+    # With weights 1 the log terms are log p_k(s, theta). The largest one is the scale of
+    # the start, so every exponential is of a number that is not positive.
+    a, mean = rays._log_terms(s, theta, np.zeros(rays.K))
+    with np.errstate(invalid="ignore"):
+        a -= a.max(axis=(1, 2), keepdims=True)
+    terms = np.exp(a, out=a)
+    lo = -mean * rays.inv_sigma
+    sign = np.where(lo > 0.0, -1.0, 1.0)
+    base = ndtr(sign * lo)
+    scale = sign * rays.inv_sigma
+    terms *= sign
+
+    def mass(m: int) -> np.ndarray:
+        x = log_radii[:, :, m, None] - mean
+        x *= scale
+        ndtr(x, out=x)
+        x -= base
+        return x
+
+    return terms, mass
+
+
+def _end_point_components(
+    rays: EndPointRays, s: np.ndarray, theta: np.ndarray, radii: np.ndarray
+) -> tuple[np.ndarray, Any]:
+    """Ray mass of each component of GMM4 on a block of starts.
+
+    As ``_length_components``: Q_k(s, theta, R_m) = exp(c_n) terms mass(m). ``terms`` is
+    N(s; m_s, C_ss) c_k exp(-q_min / 2) / A relative to the largest start density, and
+    ``mass`` the bracket of the closed form in ``EndPointRays``.
+    """
+    start = gaussian_logpdf(s, rays.mean_s, rays.cov_ss)
+    with np.errstate(invalid="ignore"):
+        share = np.exp(start - start.max(axis=1, keepdims=True) + rays.log_c)
+    cos, sin = np.cos(theta), np.sin(theta)
+    unit = np.stack([cos, sin], axis=-1)
+    a = np.stack([cos * cos, cos * sin, sin * sin], axis=-1) @ rays.quadratic_coef
+    root = np.sqrt(a)
+    d = rays.offset + np.einsum("kij,nj->nki", rays.slope, s)
+    beta = unit @ np.einsum("kij,nki->njk", rays.whiten, d)
+    beta /= root
+    h = np.stack(
+        [
+            rays.whiten[:, 0, 0] * d[:, :, 1] - rays.whiten[:, 1, 0] * d[:, :, 0],
+            -rays.whiten[:, 1, 1] * d[:, :, 0],
+        ],
+        axis=1,
+    )
+    terms = unit @ h
+    with np.errstate(over="ignore"):
+        terms *= terms
+    terms *= -0.5
+    terms /= a
+    np.exp(terms, out=terms)
+    terms /= a
+    terms *= share[:, None, :]
+    lo = root - beta
+    sign = np.where(lo > 0.0, -1.0, 1.0)
+    base = ndtr(sign * lo)
+    with np.errstate(over="ignore"):
+        edge = np.exp(-0.5 * lo * lo)
+    tail = beta * sign
+    tail *= np.sqrt(2.0 * np.pi)
+
+    def mass(m: int) -> np.ndarray:
+        hi = radii[:, :, m, None] * root
+        hi -= beta
+        cdf = sign * hi
+        ndtr(cdf, out=cdf)
+        cdf -= base
+        cdf *= tail
+        with np.errstate(over="ignore"):
+            hi *= hi
+        hi *= -0.5
+        np.exp(hi, out=hi)
+        cdf += edge
+        cdf -= hi
+        return cdf
+
+    return terms, mass
+
+
+def _component_block(rays: LengthRays | EndPointRays, s: np.ndarray, n_panel: int) -> np.ndarray:
+    """Zone masses of each component for a block of starts, shape (n, K, 192).
+
+    The pieces of the rays are those of ``_zone_block``. Piece m of ray i adds
+    weights_i [Q_k(r_{m+1}) - Q_k(r_m)] to the zone of the piece, for every component k
+    at once: a sparse matrix (zone of the piece, ray) times the table (ray, component).
+    """
+    n, k = s.shape[0], rays.K
+    theta, far, node_weights = edge_panel_nodes(s, n_panel)
+    radii, zones = ray_segments(s, theta, far)
+    if isinstance(rays, EndPointRays):
+        terms, mass = _end_point_components(rays, s, theta, radii)
+    else:
+        with np.errstate(divide="ignore"):
+            terms, mass = _length_components(rays, s, theta, np.log(radii))
+    n_rays = theta.shape[1]
+    ray = np.arange(n * n_rays)
+    cell = zones + N_ZONES * np.arange(n)[:, None, None]
+    # No length of at least 1 m below the first radius, which is 1 m: Q_k is 0 there.
+    inner = np.zeros((n * n_rays, k))
+    out = np.zeros((n * N_ZONES, k))
+    for m in range(zones.shape[2]):
+        outer = mass(m + 1)
+        outer *= terms
+        outer = outer.reshape(n * n_rays, k)
+        # Q_k goes up with R. A negative difference is rounding.
+        piece = np.maximum(outer - inner, 0.0)
+        # A ray with R_max <= 1 has pieces of length 0 only.
+        piece[(radii[:, :, m + 1] <= MIN_PASS_LENGTH).ravel()] = 0.0
+        scatter = sparse.csr_array(
+            (node_weights.ravel(), (cell[:, :, m].ravel(), ray)),
+            shape=(n * N_ZONES, n * n_rays),
+        )
+        out += scatter @ piece
+        inner = outer
+    return np.ascontiguousarray(out.reshape(n, N_ZONES, k).transpose(0, 2, 1))
+
+
+def component_zone_masses(
+    model: Any,
+    s: np.ndarray,
+    n_panel: int = DEFAULT_ZONE_PANEL_NODES,
+    chunk_rows: int = DEFAULT_CHUNK_ROWS,
+    n_jobs: int = 1,
+) -> np.ndarray:
+    """Zone masses M_k(s, zone) of each component alone, shape (N, K, 192).
+
+    P_raw(zone | s) of ``zone_probabilities`` is linear in the mixture weights. With
+    Q_k(s, theta, R) the ray mass of component k (weight 1) and c(s) one constant per
+    start (the largest component density of the start),
+
+        M_k(s, zone) = sum_i weights_i sum_{pieces of ray i in the zone}
+                       [Q_k(s, theta_i, r_out) - Q_k(s, theta_i, r_in)] / c(s),
+
+    on the same nodes and pieces. For any weights w (the K weights of the model; for HIER
+    the K parent weights, the child weights stay in the components):
+
+        P(zone | s; w) = sum_k w_k M_k(s, zone) / sum_zone sum_k w_k M_k(s, zone),
+
+    which is ``zone_probabilities(model, s, weights=w).probabilities`` to rounding. The
+    constant c(s) leaves the ratio. So the forecasts of many weight settings need one
+    pass over the rays. Nothing is clipped, floored or divided here.
+
+    A start off the pitch raises ``ValueError``, as in ``zone_probabilities``.
+    """
+    s = check_starts(s)
+    outside = ~on_pitch(s)
+    if outside.any():
+        raise ValueError(
+            f"{int(outside.sum())} start points are off the pitch (or NaN), the first at row "
+            f"{int(np.flatnonzero(outside)[0])}: P(zone | s) is defined for a start on the pitch"
+        )
+    rays = ray_kernel(model)
+
+    def run(a: int, b: int) -> np.ndarray:
+        return _component_block(rays, s[a:b], n_panel)
+
+    parts = map_chunks(run, s.shape[0], chunk_rows, n_jobs)
+    return np.concatenate(parts) if parts else np.empty((0, rays.K, N_ZONES))
 
 
 def total_variation(p: np.ndarray, q: np.ndarray) -> np.ndarray:

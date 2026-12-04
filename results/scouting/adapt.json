@@ -1,0 +1,153 @@
+{
+ "forecasters": {
+  "IND-24": {
+   "forecaster": "IND-24",
+   "kind": "model",
+   "K": 24,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 4.3655745685100555e-11,
+   "iterated": {
+    "max_rounds_used": 146,
+    "n_runs": 3200,
+    "n_not_converged": 0
+   },
+   "seconds": 1.1
+  },
+  "CYL-16": {
+   "forecaster": "CYL-16",
+   "kind": "model",
+   "K": 16,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 2.546585164964199e-11,
+   "iterated": {
+    "max_rounds_used": 68,
+    "n_runs": 3200,
+    "n_not_converged": 0
+   },
+   "seconds": 0.7
+  },
+  "HIERF-16": {
+   "forecaster": "HIERF-16",
+   "kind": "model",
+   "K": 16,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 6.184563972055912e-11,
+   "iterated": {
+    "max_rounds_used": 68,
+    "n_runs": 3200,
+    "n_not_converged": 0
+   },
+   "seconds": 1.3
+  },
+  "GMM4-19": {
+   "forecaster": "GMM4-19",
+   "kind": "model",
+   "K": 19,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 3.637978807091713e-11,
+   "iterated": {
+    "max_rounds_used": 106,
+    "n_runs": 3200,
+    "n_not_converged": 0
+   },
+   "seconds": 1.3
+  },
+  "IND-48": {
+   "forecaster": "IND-48",
+   "kind": "model",
+   "K": 48,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 5.820766091346741e-11,
+   "seconds": 0.6
+  },
+  "CYL-32": {
+   "forecaster": "CYL-32",
+   "kind": "model",
+   "K": 32,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 4.729372449219227e-11,
+   "seconds": 0.4
+  },
+  "HIERF-32": {
+   "forecaster": "HIERF-32",
+   "kind": "model",
+   "K": 32,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 3.637978807091713e-11,
+   "seconds": 0.9
+  },
+  "GMM4-38": {
+   "forecaster": "GMM4-38",
+   "kind": "model",
+   "K": 38,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 2.7284841053187847e-11,
+   "seconds": 0.6
+  },
+  "team-matrix": {
+   "forecaster": "team-matrix",
+   "kind": "matrix",
+   "n_passes_largest_n": 689506,
+   "seconds": 0.4
+  },
+  "replicate__IND-24": {
+   "forecaster": "replicate__IND-24",
+   "kind": "replicate",
+   "K": 24,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 5.4569682106375694e-11,
+   "seconds": 0.2
+  },
+  "replicate__CYL-16": {
+   "forecaster": "replicate__CYL-16",
+   "kind": "replicate",
+   "K": 16,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 2.546585164964199e-11,
+   "seconds": 0.2
+  },
+  "replicate__IND-48": {
+   "forecaster": "replicate__IND-48",
+   "kind": "replicate",
+   "K": 48,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 4.9112713895738125e-11,
+   "seconds": 0.5
+  },
+  "replicate__CYL-32": {
+   "forecaster": "replicate__CYL-32",
+   "kind": "replicate",
+   "K": 32,
+   "n_passes_largest_n": 689506,
+   "max_count_gap": 4.547473508864641e-11,
+   "seconds": 0.3
+  }
+ },
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/scouting.yaml",
+  "sha256": "90553e4a951c13ff932f7c0535d3c2ecffd82cf81d2b32b37ae35bdf0f208f8f",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "git_commit": "0d666f4f79e32fef9b84e9f0e92e604e183e7a1c",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/retrieval.yaml",
+  "configs/scouting.yaml",
+  "scripts/06c_retrieval.py",
+  "scripts/06c_scouting.py",
+  "src/cylmix/decision/retrieval.py",
+  "src/cylmix/decision/retrieval_run.py",
+  "src/cylmix/decision/retrieval_tables.py",
+  "src/cylmix/decision/scouting.py",
+  "src/cylmix/decision/scouting_eval.py",
+  "src/cylmix/decision/scouting_figures.py",
+  "src/cylmix/decision/scouting_report.py",
+  "src/cylmix/decision/scouting_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

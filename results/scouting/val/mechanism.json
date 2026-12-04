@@ -1,0 +1,47 @@
+{
+ "split": "val",
+ "tau": 100.0,
+ "n_honest": 5,
+ "note": "the self-adapted weights saw the scored passes: this is a test of the mechanism, not a result",
+ "bootstrap": {
+  "master_seed": 20261115,
+  "seed_keys": [
+   91
+  ],
+  "n_resamples": 5000,
+  "level": 0.95,
+  "stream": "bootstrap"
+ },
+ "difference": "model minus reference, zone log-loss (lower is better)",
+ "tables": [
+  "results/tables/scouting/val/mechanism.csv",
+  "results/tables/scouting/val/mechanism.tex"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/scouting.yaml",
+  "sha256": "90553e4a951c13ff932f7c0535d3c2ecffd82cf81d2b32b37ae35bdf0f208f8f",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "git_commit": "0d666f4f79e32fef9b84e9f0e92e604e183e7a1c",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/retrieval.yaml",
+  "configs/scouting.yaml",
+  "scripts/06c_retrieval.py",
+  "scripts/06c_scouting.py",
+  "src/cylmix/decision/retrieval.py",
+  "src/cylmix/decision/retrieval_run.py",
+  "src/cylmix/decision/retrieval_tables.py",
+  "src/cylmix/decision/scouting.py",
+  "src/cylmix/decision/scouting_eval.py",
+  "src/cylmix/decision/scouting_figures.py",
+  "src/cylmix/decision/scouting_report.py",
+  "src/cylmix/decision/scouting_tables.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

@@ -1,0 +1,108 @@
+# Team forecast with few matches (SPEC section 7.4 (a), rules of amendment 10;
+# scripts/06c_scouting.py).
+#
+# "We have n matches of the next opponent. How well can we forecast where they play?"
+# The fitted models stay frozen. Only the mixing weights of a team are learned, from its
+# n most recent training matches, and the zone forecast P(zone | s) uses these weights.
+# No model is fitted here.
+
+scouting:
+  # Files and folders, relative to the project folder. Everything under data/ holds
+  # per-pass tables and is never committed.
+  paths:
+    passes: data/processed/passes.parquet
+    experiment: configs/experiment.yaml
+    numerics: configs/numerics.yaml
+    budgets: configs/budgets.yaml
+    # The zone forecasts of Phase 6A: their samples (200 passes per match) are the
+    # scored passes, so n = 0 gives the Phase 6A numbers again.
+    destination: configs/destination.yaml
+    models: results/models
+    # Second-seed fits of the main experiment (seed sensitivity).
+    replicate_models: results/models/replicate
+    # The global transition matrix of SPEC section 7.1.
+    baselines: results/destination/baselines.json
+    # adapt/<forecaster>.npz (soft counts or zone counts of every team and n),
+    # teams__<split>.parquet (team of each sampled pass) and
+    # loss__<forecaster>__<split>.parquet (per-pass zone log-loss of every setting).
+    data: data/scouting
+    # adaptation.json, adapt.json, tau.json, weights/<model>__n<n>.csv and
+    # <split>/ with the records of the forecasts and the tables.
+    results: results/scouting
+    tables: results/tables/scouting
+    figures: results/figures/scouting
+    access_log: results/test_access_log.csv
+
+  # Split of all development runs, and the locked split of the stage "final".
+  validation_split: val
+  final_split: test
+
+  # Families of the forecast and the family that the others are compared with. The
+  # models are those of the two budgets below in configs/budgets.yaml.
+  families: [IND, CYL, HIERF, GMM4]
+  reference_family: IND
+  primary_budget: B3
+  sensitivity_budget: B4
+
+  # Sizes n of the adaptation sets A(T, n): the n training matches of a team with the
+  # latest (match_date, match_id). n = 0 (the frozen model) is always scored.
+  n_matches: [1, 2, 5, 10, 20]
+
+  # Shrinkage pi^T = (N^T + tau pi) / (n^T + tau). For each forecaster and n, tau is the
+  # value of the primary grid with the lowest validation log-loss (ties: the larger
+  # tau). The same choice on the long grid is a supplement: it shows what a choice on
+  # the edge of the primary grid hides. The long grid must hold the primary grid.
+  tau:
+    primary: [100, 300, 1000, 3000]
+    long: [10, 30, 100, 300, 1000, 3000, 10000, 30000]
+
+  # Smoothing of the global transition matrix P that the team matrix is shrunk to:
+  # P^T(z' | z) = (C^T_zz' + tau P(z' | z)) / (C^T_z + tau). It must be the alpha that
+  # Phase 6A chose.
+  transition_alpha: 0.1
+
+  # Supplement: iterated team weights at this budget, from pi^T = pi, until the largest
+  # change of a weight is below the tolerance.
+  iterated:
+    budget: B3
+    tolerance: 1.0e-10
+    max_rounds: 500
+
+  # Seed sensitivity (validation only): the second fits of these families at both
+  # budgets, CYL minus IND for the four pairings of fits.
+  replicate:
+    families: [IND, CYL]
+
+  # Mechanism test (validation only, never a result): weights and team matrices
+  # learned from the scored validation matches themselves, against the honest run with
+  # this n, both with this tau.
+  mechanism:
+    tau: 100
+    n_matches: 5
+
+  # Zero rule of the zone log-loss (SPEC section 7.1, amendment 6).
+  probability_floor: 1.0e-12
+
+  # Checks. The n = 0 log-loss of a model must be the Phase 6A value within the first
+  # number. The soft counts of a team must add up to its number of passes within the
+  # second.
+  phase6a_tolerance: 1.0e-10
+  count_tolerance: 1.0e-6
+
+  # Keys of the bootstrap seed stream, cylmix.seeds.stream(master_seed, "bootstrap", key).
+  # All intervals of one split share the resampled matches. The number of resamples and
+  # the level are in configs/experiment.yaml. (The main experiment uses the keys 51 to
+  # 53 and 61, the zone forecasts 71 and 72, the completion forecasts 81 and 82.)
+  seed_keys:
+    val: 91
+    test: 92
+
+  # Decimals in the LaTeX tables. The CSV files are never rounded.
+  latex:
+    mean_decimals: 4
+    difference_decimals: 4
+
+  # Size of the figure in inches.
+  figure:
+    width: 8.6
+    height: 3.9

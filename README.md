@@ -189,6 +189,128 @@ The decision rule of H1 is defined on the test split. A run with `--split val` w
 `h1_validation_preview`, which applies the same rule to the validation split and is
 labelled as a preview.
 
+## Team scouting
+
+We have n matches of the next opponent. How well can we forecast where they play the
+ball? The fitted models stay frozen. Only the K mixing weights are learned for a team,
+from the passes of its n latest training matches (n = 1, 2, 5, 10, 20):
+
+```
+N_k  = sum of the responsibilities of component k over these passes
+pi_T = (N + tau * pi) / (n_passes + tau)
+```
+
+The zone forecast `P(zone | start)` of the team then uses `pi_T` in place of the weights
+`pi` of the model; n = 0 is the model as fitted. The baseline is the transition matrix
+of the team, shrunk by row to the global 192 x 192 matrix in the same way. The models
+are IND, CYL, HIERF and GMM4 at the budgets B3 (primary) and B4. For each forecaster
+and n, `tau` is the value of {100, 300, 1000, 3000} with the lowest validation log-loss;
+the same choice on a longer grid is reported next to it.
+
+```
+uv run python scripts/06c_scouting.py adapt
+uv run python scripts/06c_scouting.py forecast --split val
+uv run python scripts/06c_scouting.py choose-tau
+uv run python scripts/06c_scouting.py metrics --split val
+uv run python scripts/06c_scouting.py replicate
+uv run python scripts/06c_scouting.py mechanism
+uv run python scripts/06c_scouting.py figures --split val
+uv run python scripts/06c_scouting.py final
+```
+
+| Stage | What it does |
+|---|---|
+| `adapt` | adaptation matches of every team and n, soft counts of every model, zone counts of the team matrix, iterated weights; stops if an adaptation match of a team is not strictly earlier than every scored match of that team |
+| `forecast` | per-pass zone log-loss on the 200 sampled passes per match of the zone forecasts, for every forecaster, n and `tau` |
+| `choose-tau` | validation only: `tau` per forecaster and n (`results/scouting/tau.json`) and the team weights (`results/scouting/weights/<model>__n<n>.csv`) |
+| `metrics` | tables: levels, paired differences with 95% match-bootstrap intervals, the same for the longer grid, iterated weights against one-step weights |
+| `replicate` | validation only: CYL minus IND for the four pairings of the main and the second-seed fits |
+| `mechanism` | validation only, not a result: weights learned from the scored matches themselves, against the honest run with n = 5 |
+| `figures` | zone log-loss against n, and the gain against n (log-loss at n minus the same forecaster at n = 0, with its paired interval), one panel per budget |
+| `final` | the test split, one time, with the `tau` of the validation split |
+
+The zone mass of a mixture is linear in its weights. So the zone masses of each
+component are computed one time per pass (`cylmix.decision.zones.component_zone_masses`)
+and every weight setting is applied to them; with the weights of the model this gives
+the zone forecast of `scripts/06a_destination.py` again, and the stage `forecast` checks
+that for each model.
+
+Tables are in `results/tables/scouting/<split>/`, the figure in
+`results/figures/scouting/<split>/`, records in `results/scouting/`. The settings are
+in `configs/scouting.yaml`. The stage `final` needs a clean git tree, adds its reads of
+the test split to `results/test_access_log.csv` and refuses a second run.
+
+## Player retrieval
+
+Can we recognise a player from the style of his passes? The 24 fitted models stay frozen.
+The style vector of a player in a split is the mean responsibility of his passes: K
+numbers for IND, CYL and GMM4, and 3K numbers (the leaves) for HIERF and HIERI. The
+gallery holds the training vectors; the queries are the vectors of the same players in a
+later split. For each query the gallery is ranked by L1 distance, and the rank of a
+player is 1 + the number of other players that are as close as his own training vector
+or closer (a tie counts against him). The protocol is the one of Table 1 of SoccerMix,
+inside one season.
+
+```
+uv run python scripts/06c_retrieval.py vectors
+uv run python scripts/06c_retrieval.py retrieve --split val
+uv run python scripts/06c_retrieval.py report
+uv run python scripts/06c_retrieval.py final
+```
+
+| Stage | What it does |
+|---|---|
+| `vectors` | style vectors of every player of the training and the validation split, for each model, for the zone heat map (192 start-zone shares) and for the second fits in `results/models/replicate/` |
+| `retrieve` | top-1, top-3, top-5, top-10 and MRR with intervals, the paired differences, one pool per league, the seed sensitivity |
+| `report` | example report of one team (below) |
+| `final` | the test split, one time: its vectors and the tables of train against test |
+
+A player is in the pool when he has at least 300 passes in the training split and at
+least 100 in the query split. The primary pool holds the players of all four leagues;
+the supplement has one pool per league (the league of most of the training passes of the
+player; a few players play the later split in another league and stay in the pool of
+their training league). Two reference rows stand next to the models: the zone heat map
+and random vectors. One draw of random vectors is too noisy to read, so that row is the
+mean over 200 independent draws (stream `scouting-retrieval-random`, keys `k` and the
+number of the draw) with the standard error of the mean in place of an interval. The
+mean must be at chance (top-k = k / N, MRR = H_N / N) within 4 standard errors, and the
+gallery against itself must give 100% top-1; `retrieve` checks both and ends with exit
+code 1 if one fails.
+
+The intervals are 95% percentile intervals of a bootstrap over players: the queries are
+drawn with replacement 5,000 times and the gallery stays whole. The stream is
+`numpy.random.SeedSequence(master_seed, spawn_key=(crc32("scouting-retrieval"), k))` with
+`k` = 1 (`val`), 2 (`test`), and the further key `competition_id` for the pool of one
+league. All rows and all paired differences of one pool use the same drawn players.
+
+Outputs:
+
+| File | Content |
+|---|---|
+| `data/scouting/retrieval/vectors/<name>__<split>.npz` | arrays `player_id`, `n_passes`, `vectors` for every player with at least one pass; `players__<split>.csv` has the pass counts |
+| `results/scouting/retrieval/<split>/` | `summary.json` (seeds, config, git commit, checks), `eligible_players.csv`, `ranks.csv` (the rank of each player in each row) |
+| `results/tables/scouting/retrieval/<split>/retrieval` | one row per style vector: N, dimension, top-k and MRR with intervals (random vectors: mean and standard error, columns `*_se`) |
+| `.../paired` | each family minus IND at the same budget, CYL minus GMM4, each model minus the zone heat map; last block "equal K" (supplement): CYL-K minus IND-K for K = 4, 8, 16, 32 |
+| `.../by_league` | the level table with one pool per league |
+| `.../seed_sensitivity` | second fit against main fit of IND and CYL (validation only) |
+
+`retrieve` reads the saved vectors only, so the tables can be built again without the
+table of passes. The split `test` is read by `final` alone: it needs a clean git tree,
+writes one row to `results/test_access_log.csv` for the read of the passes and one for
+each vector file, and refuses a second run. A `final` run that stopped goes on from the
+complete vector files; it never computes a logged file a second time, and it stops with
+the name of the file when one is incomplete.
+
+The stage `report` draws the example report of one team for the model CYL-16. It reads
+the shrunk team weights of the team forecast (`results/scouting/weights/CYL-16__n20.csv`,
+training passes only) and takes the team with the largest total variation
+`1/2 sum_k |pi^T_k - pi_k|` to the league weights, and its 5 components with the largest
+`|pi^T_k - pi_k|`. Each component is drawn on the pitch as the 1-standard-deviation
+ellipse of its start point and an arrow along its mean direction with the typical pass
+length; the colour is the weight difference. Outputs:
+`results/figures/scouting/team_report_CYL-16` (PDF, PNG, CSV with the plotted numbers,
+JSON record). The settings of all stages are in `configs/retrieval.yaml`.
+
 ## License
 
 The code in this repository is released under the MIT License (see `LICENSE`). The
