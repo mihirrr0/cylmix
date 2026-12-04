@@ -1,0 +1,99 @@
+{
+ "gallery_split": "train",
+ "query_split": "test",
+ "n_eligible": 722,
+ "difference": "model minus reference",
+ "bootstrap": {
+  "stream": "scouting-retrieval",
+  "n_resamples": 5000,
+  "level": 0.95,
+  "unit": "eligible players (queries), drawn with replacement; the gallery stays whole",
+  "pools": {
+   "all": {
+    "n_players": 722,
+    "seed_keys": [
+     2
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     2
+    ]
+   },
+   "Premier League": {
+    "n_players": 169,
+    "seed_keys": [
+     2,
+     2
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     2,
+     2
+    ]
+   },
+   "Ligue 1": {
+    "n_players": 198,
+    "seed_keys": [
+     2,
+     7
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     2,
+     7
+    ]
+   },
+   "La Liga": {
+    "n_players": 183,
+    "seed_keys": [
+     2,
+     11
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     2,
+     11
+    ]
+   },
+   "Serie A": {
+    "n_players": 172,
+    "seed_keys": [
+     2,
+     12
+    ],
+    "seed_entropy": 20261115,
+    "seed_spawn_key": [
+     1990668374,
+     2,
+     12
+    ]
+   }
+  }
+ },
+ "tables": [
+  "results/tables/scouting/retrieval/test/retrieval.csv",
+  "results/tables/scouting/retrieval/test/retrieval.tex",
+  "results/tables/scouting/retrieval/test/paired.csv",
+  "results/tables/scouting/retrieval/test/paired.tex",
+  "results/tables/scouting/retrieval/test/by_league.csv",
+  "results/tables/scouting/retrieval/test/by_league.tex"
+ ],
+ "summary": "results/scouting/retrieval/test/summary.json",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/retrieval.yaml",
+  "sha256": "1601a005bcae7eaa0aa6d8dc39c72c4e3327aedfc7c2457748fd664433b6e1e7",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "git_commit": "8d2855a24e79d083e4ec87fa1a0e9d4e19078270",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}

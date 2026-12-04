@@ -1,0 +1,29 @@
+{
+ "split": "test",
+ "table": "results/tables/scouting/test/levels.csv",
+ "gain_table": "results/tables/scouting/test/paired.csv",
+ "n_passes": 45800,
+ "n_matches": 229,
+ "figures": [
+  "results/figures/scouting/test/log_loss_by_n.pdf",
+  "results/figures/scouting/test/log_loss_by_n.png",
+  "results/figures/scouting/test/log_loss_by_n.csv",
+  "results/figures/scouting/test/gain_by_n.pdf",
+  "results/figures/scouting/test/gain_by_n.png",
+  "results/figures/scouting/test/gain_by_n.csv"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/scouting.yaml",
+  "sha256": "90553e4a951c13ff932f7c0535d3c2ecffd82cf81d2b32b37ae35bdf0f208f8f",
+  "numerics": "configs/numerics.yaml",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "git_commit": "8d2855a24e79d083e4ec87fa1a0e9d4e19078270",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}
