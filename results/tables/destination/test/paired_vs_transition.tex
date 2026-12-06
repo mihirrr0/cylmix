@@ -1,10 +1,11 @@
 % Differences: forecaster minus the transition matrix.
 % Split test: 45800 sampled passes of 229 matches (200 per match, all if fewer).
 % Cells: mean difference [lower, upper], 95% match-bootstrap interval, B = 5000, seed keys [72].
-% Lower is better for log-loss, Brier and squared xT error: a negative difference favours the model. Higher is better for top-1 and top-5: a positive difference favours the model.
+% Lower is better for log-loss, Brier and the squared error of the predicted endpoint value: a negative difference favours the model. Higher is better for top-1 and top-5: a positive difference favours the model.
+% Predicted endpoint value of a pass: sum over the zones of P(z | s) xT(z), compared with xT of the realized end zone (SPEC 7.2).
 \begin{tabular}{lllrrrrr}
 \toprule
-Budget & Model & Reference & $\Delta$ log-loss & $\Delta$ Brier & $\Delta$ top-1 & $\Delta$ top-5 & $\Delta$ sq. xT error \\
+Budget & Model & Reference & $\Delta$ log-loss & $\Delta$ Brier & $\Delta$ top-1 & $\Delta$ top-5 & $\Delta$ sq. endpoint value error \\
 \midrule
  & uniform & transition & $1.1985$ [$1.1843$, $1.2125$] & $0.0219$ [$0.0215$, $0.0224$] & $-0.0523$ [$-0.0546$, $-0.0500$] & $-0.2110$ [$-0.2153$, $-0.2067$] & $3.8\times10^{-4}$ [$3.5\times10^{-4}$, $4.2\times10^{-4}$] \\
 \midrule

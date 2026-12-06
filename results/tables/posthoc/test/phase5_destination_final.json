@@ -1,0 +1,54 @@
+{
+ "label": "post hoc, not part of H1",
+ "split": "test",
+ "external_split": "external",
+ "outputs": [
+  "results/tables/posthoc/test/phase5_cyl_minus_gmm4.csv",
+  "results/tables/posthoc/test/phase5_cyl_minus_gmm4.tex",
+  "results/tables/posthoc/test/destination_cyl_minus_gmm4.csv",
+  "results/tables/posthoc/test/destination_cyl_minus_gmm4.tex",
+  "results/tables/posthoc/test/phase5_destination.json",
+  "results/tables/destination/test/metrics_by_budget.tex",
+  "results/tables/destination/test/metrics_all.tex",
+  "results/tables/destination/test/paired_vs_reference.tex",
+  "results/tables/destination/test/paired_vs_transition.tex",
+  "results/figures/destination/test/xt_by_start_zone.pdf",
+  "results/figures/destination/test/xt_by_start_zone.png",
+  "results/figures/destination/test/xt_by_start_zone.csv",
+  "results/tables/destination/test/relabel.json",
+  "results/tables/destination/test/endpoint_value_by_outcome.csv",
+  "results/tables/destination/test/endpoint_value_by_outcome.tex",
+  "results/tables/destination/test/endpoint_value_power.csv",
+  "results/tables/destination/test/endpoint_value_power.tex",
+  "results/tables/destination/test/endpoint_value.json"
+ ],
+ "started_utc": "2026-12-06T09:46:19+00:00",
+ "finished_utc": "2026-12-06T09:46:24+00:00",
+ "git_commit": "b674766b3ab5cdddaaba9e9a25996a060d410823",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/posthoc.yaml",
+  "sha256": "fb0ef7f3bcdd79b0e55996b77188519dd40ddc274226eee258a8672fdf7a34b1",
+  "experiment": {
+   "file": "configs/experiment.yaml",
+   "sha256": "f7043089545b5d734c78c4e01fb9f91bb42bc25af9222592cf8ad184320bdc0c"
+  },
+  "budgets": {
+   "file": "configs/budgets.yaml",
+   "sha256": "1bdedcb594b642f1a21468d77600192fc0c0a78cefe04536f95509888300e197"
+  },
+  "main": {
+   "file": "configs/main_experiment.yaml",
+   "sha256": "feb9ba597a462b403b14708ae74040ba376f80592af81ca8748e06937f43d094"
+  },
+  "destination": {
+   "file": "configs/destination.yaml",
+   "sha256": "244693ea6e155986dfe0b9605ff2a9a78db5a91931f39df05cc2279a3a3a9c65"
+  }
+ },
+ "final": true,
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

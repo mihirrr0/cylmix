@@ -1,0 +1,23 @@
+% Post hoc, not part of H1 (SPEC 7.5). CYL minus GMM4 at equal budget, per pass in nats; higher is better, so a positive difference favours CYL.
+% Scores of the model conditioned on the feasible set; feasible passes only.
+% Cells: mean difference [lower, upper], 95% match-bootstrap interval, B = 5000, the seed keys of Phase 5: (key of the split) for all passes, (key of the split, competition_id) for one competition.
+\begin{tabular}{llllllrr}
+\toprule
+Passes & Budget & Model & $q$ & Reference & $q$ & $\Delta F_{B}$ & $\Delta J_{B}$ \\
+\midrule
+test & B1 & CYL-4 & 71 & GMM4-5 & 74 & $-0.0092$ [$-0.0123$, $-0.0062$] & $-0.0303$ [$-0.0340$, $-0.0269$] \\
+test & B2 & CYL-8 & 143 & GMM4-10 & 149 & $-0.0313$ [$-0.0346$, $-0.0281$] & $-0.0428$ [$-0.0463$, $-0.0395$] \\
+test & B3 & CYL-16 & 287 & GMM4-19 & 284 & $-0.0077$ [$-0.0099$, $-0.0056$] & $-0.0112$ [$-0.0135$, $-0.0089$] \\
+test & B4 & CYL-32 & 575 & GMM4-38 & 569 & $0.0033$ [$0.0016$, $0.0051$] & $-0.0005$ [$-0.0023$, $0.0014$] \\
+\midrule
+Bundesliga & B1 & CYL-4 & 71 & GMM4-5 & 74 & $-0.0243$ [$-0.0300$, $-0.0186$] & $-0.0481$ [$-0.0562$, $-0.0398$] \\
+Bundesliga & B2 & CYL-8 & 143 & GMM4-10 & 149 & $-0.0497$ [$-0.0577$, $-0.0416$] & $-0.0646$ [$-0.0723$, $-0.0568$] \\
+Bundesliga & B3 & CYL-16 & 287 & GMM4-19 & 284 & $-0.0185$ [$-0.0243$, $-0.0128$] & $-0.0246$ [$-0.0309$, $-0.0181$] \\
+Bundesliga & B4 & CYL-32 & 575 & GMM4-38 & 569 & $-0.0064$ [$-0.0114$, $-0.0014$] & $-0.0110$ [$-0.0160$, $-0.0058$] \\
+\midrule
+FIFA World Cup 2018 & B1 & CYL-4 & 71 & GMM4-5 & 74 & $-0.0176$ [$-0.0230$, $-0.0124$] & $-0.0373$ [$-0.0429$, $-0.0315$] \\
+FIFA World Cup 2018 & B2 & CYL-8 & 143 & GMM4-10 & 149 & $-0.0286$ [$-0.0346$, $-0.0229$] & $-0.0449$ [$-0.0515$, $-0.0387$] \\
+FIFA World Cup 2018 & B3 & CYL-16 & 287 & GMM4-19 & 284 & $-0.0234$ [$-0.0273$, $-0.0196$] & $-0.0324$ [$-0.0366$, $-0.0282$] \\
+FIFA World Cup 2018 & B4 & CYL-32 & 575 & GMM4-38 & 569 & $-0.0131$ [$-0.0167$, $-0.0099$] & $-0.0143$ [$-0.0179$, $-0.0111$] \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,17 @@
+% Post hoc, not part of H1 (SPEC 7.5). Size of the differences of the predicted endpoint value, all sampled passes.
+% Predicted endpoint value of a pass: sum over the zones of P(z | s) xT(z), compared with xT of the realized end zone (SPEC 7.2). A failed pass is valued at the zone where it ended, while the xT surface gives a failed move 0.
+% Split test: 45800 sampled passes of 229 matches, 36135 completed and 9665 failed (column completed of the pass table).
+% Delta MSE (%): model minus reference as a percent of the MSE of the reference; the interval is the bootstrap interval of Delta MSE divided by that MSE. Intervals: 95% match bootstrap on the passes of the subset, B = 5000, seed keys [72] (the keys of 6A).
+% MSD (%): mean squared difference of the two forecasts, percent of the MSE of the reference.
+% MSE constant mean: the realized endpoint value against its mean over the passes. start-zone bound: against its mean over the passes of the same start zone, on the scored passes themselves (in-sample, optimistic): a bound, not a model.
+\begin{tabular}{lllrrrrr}
+\toprule
+Budget & Model & Reference & $\Delta$MSE (\%) & MSD (\%) & MSE reference & MSE constant mean & start-zone bound \\
+\midrule
+B1 & CYL-4 & IND-6 & $0.61$ [$0.15$, $1.08$] & $1.01$ & $7.14\times10^{-4}$ & $1.03\times10^{-3}$ & $6.42\times10^{-4}$ \\
+B2 & CYL-8 & IND-12 & $0.71$ [$0.40$, $1.03$] & $0.43$ & $6.94\times10^{-4}$ & $1.03\times10^{-3}$ & $6.42\times10^{-4}$ \\
+B3 & CYL-16 & IND-24 & $-1.22$ [$-2.57$, $0.05$] & $5.63$ & $6.58\times10^{-4}$ & $1.03\times10^{-3}$ & $6.42\times10^{-4}$ \\
+B4 & CYL-32 & IND-48 & $0.05$ [$-0.86$, $1.00$] & $2.29$ & $6.43\times10^{-4}$ & $1.03\times10^{-3}$ & $6.42\times10^{-4}$ \\
+B4 & CYL-32 & transition & $-0.32$ [$-1.14$, $0.47$] & $2.44$ & $6.46\times10^{-4}$ & $1.03\times10^{-3}$ & $6.42\times10^{-4}$ \\
+\bottomrule
+\end{tabular}

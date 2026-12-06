@@ -1,0 +1,223 @@
+{
+ "label": "post hoc, not part of H1",
+ "split": "test",
+ "n": 45800,
+ "n_matches": 229,
+ "n_completed": 36135,
+ "n_failed": 9665,
+ "outcome": "column completed of the pass table, joined on the event id of the sample",
+ "xt_file": "results/xt/xt_surface.json",
+ "xt_sha256": "3d4a0cd632fefb155c8f57a182e13325bd9e7b648226b81eccb36ac7575a1a7e",
+ "sample": {
+  "file": "data/zones/sample__test.parquet",
+  "event_ids_sha256": "acd2576a0c22c577439b0ace4a5220ea0f5bc78b79f945c28d0d99735e2ede51"
+ },
+ "pairs": [
+  {
+   "budget": "B1",
+   "model": "CYL-4",
+   "q": 71,
+   "reference": "IND-6",
+   "q_reference": 71
+  },
+  {
+   "budget": "B2",
+   "model": "CYL-8",
+   "q": 143,
+   "reference": "IND-12",
+   "q_reference": 143
+  },
+  {
+   "budget": "B3",
+   "model": "CYL-16",
+   "q": 287,
+   "reference": "IND-24",
+   "q_reference": 287
+  },
+  {
+   "budget": "B4",
+   "model": "CYL-32",
+   "q": 575,
+   "reference": "IND-48",
+   "q_reference": 575
+  },
+  {
+   "budget": "B4",
+   "model": "CYL-32",
+   "q": 575,
+   "reference": "transition",
+   "q_reference": null
+  }
+ ],
+ "value_added": {
+  "rule": "error of the value added (f - xT(start)) - (xT(end) - xT(start)) against the error of the endpoint value f - xT(end)",
+  "max_abs_difference_error": 5.551115123125783e-17,
+  "max_abs_difference_squared_error": 4.163336342344337e-17,
+  "tolerance": 1e-12,
+  "ok": true,
+  "per_forecaster": {
+   "uniform": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "marginal": {
+    "error": 2.7755575615628914e-17,
+    "squared_error": 1.0408340855860843e-17
+   },
+   "transition": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 2.7755575615628914e-17
+   },
+   "IND-4": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 2.7755575615628914e-17
+   },
+   "IND-6": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "IND-8": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "IND-12": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "IND-16": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "IND-24": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "IND-32": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "IND-48": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "CYL-4": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "CYL-8": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "CYL-16": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 2.7755575615628914e-17
+   },
+   "CYL-32": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 2.7755575615628914e-17
+   },
+   "HIERF-4": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "HIERF-8": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "HIERF-16": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 2.7755575615628914e-17
+   },
+   "HIERF-32": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "HIERI-4": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "HIERI-8": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "HIERI-16": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 2.7755575615628914e-17
+   },
+   "HIERI-32": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "GMM4-5": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "GMM4-10": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 4.163336342344337e-17
+   },
+   "GMM4-19": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 2.7755575615628914e-17
+   },
+   "GMM4-38": {
+    "error": 5.551115123125783e-17,
+    "squared_error": 2.7755575615628914e-17
+   }
+  }
+ },
+ "saved_squared_error": {
+  "max_abs_difference": 0.0,
+  "tolerance": 1e-12
+ },
+ "shares": {
+  "max_abs_deviation_from_1": 2.220446049250313e-16,
+  "tolerance": 1e-12
+ },
+ "consistency_with_published_6a": {
+  "rule": "delta MSE and interval on all passes against the rows of the squared error in paired_vs_reference.csv and paired_vs_transition.csv",
+  "max_abs_difference": 0.0
+ },
+ "bootstrap": {
+  "master_seed": 20261115,
+  "n_resamples": 5000,
+  "level": 0.95,
+  "seed_keys": [
+   72
+  ],
+  "stream": "bootstrap"
+ },
+ "tables": [
+  "results/tables/destination/test/endpoint_value_by_outcome.csv",
+  "results/tables/destination/test/endpoint_value_by_outcome.tex",
+  "results/tables/destination/test/endpoint_value_power.csv",
+  "results/tables/destination/test/endpoint_value_power.tex"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/posthoc.yaml",
+  "sha256": "fb0ef7f3bcdd79b0e55996b77188519dd40ddc274226eee258a8672fdf7a34b1",
+  "experiment": {
+   "file": "configs/experiment.yaml",
+   "sha256": "f7043089545b5d734c78c4e01fb9f91bb42bc25af9222592cf8ad184320bdc0c"
+  },
+  "budgets": {
+   "file": "configs/budgets.yaml",
+   "sha256": "1bdedcb594b642f1a21468d77600192fc0c0a78cefe04536f95509888300e197"
+  },
+  "main": {
+   "file": "configs/main_experiment.yaml",
+   "sha256": "feb9ba597a462b403b14708ae74040ba376f80592af81ca8748e06937f43d094"
+  },
+  "destination": {
+   "file": "configs/destination.yaml",
+   "sha256": "244693ea6e155986dfe0b9605ff2a9a78db5a91931f39df05cc2279a3a3a9c65"
+  }
+ },
+ "final": true,
+ "git_commit": "b674766b3ab5cdddaaba9e9a25996a060d410823",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

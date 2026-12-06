@@ -1,0 +1,13 @@
+% Post hoc, not part of H1 (SPEC 7.5). CYL minus GMM4 at equal budget on the zone forecasts of 6A (SPEC 7.1).
+% Split test: 45800 sampled passes of 229 matches. Log-loss: lower is better (a negative difference favours CYL); top-1: higher is better.
+% Cells: mean difference [lower, upper], 95% match-bootstrap interval, B = 5000, seed keys [72] (the keys of 6A).
+\begin{tabular}{lllllrr}
+\toprule
+Budget & Model & $q$ & Reference & $q$ & $\Delta$ log-loss & $\Delta$ top-1 \\
+\midrule
+B1 & CYL-4 & 71 & GMM4-5 & 74 & $0.0033$ [$-0.0011$, $0.0075$] & $0.0030$ [$0.0009$, $0.0052$] \\
+B2 & CYL-8 & 143 & GMM4-10 & 149 & $0.0187$ [$0.0141$, $0.0235$] & $0.0046$ [$0.0021$, $0.0070$] \\
+B3 & CYL-16 & 287 & GMM4-19 & 284 & $0.0062$ [$0.0029$, $0.0095$] & $0.0024$ [$0.0003$, $0.0047$] \\
+B4 & CYL-32 & 575 & GMM4-38 & 569 & $-0.0009$ [$-0.0037$, $0.0018$] & $0.0035$ [$0.0014$, $0.0057$] \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,228 @@
+{
+ "label": "post hoc, not part of H1",
+ "split": "test",
+ "phase5": {
+  "pairs": [
+   {
+    "budget": "B1",
+    "model": "CYL-4",
+    "q": 71,
+    "reference": "GMM4-5",
+    "q_reference": 74
+   },
+   {
+    "budget": "B2",
+    "model": "CYL-8",
+    "q": 143,
+    "reference": "GMM4-10",
+    "q_reference": 149
+   },
+   {
+    "budget": "B3",
+    "model": "CYL-16",
+    "q": 287,
+    "reference": "GMM4-19",
+    "q_reference": 284
+   },
+   {
+    "budget": "B4",
+    "model": "CYL-32",
+    "q": 575,
+    "reference": "GMM4-38",
+    "q_reference": 569
+   }
+  ],
+  "metrics": [
+   "F_B",
+   "J_B"
+  ],
+  "pass_sets": {
+   "test": {
+    "competition": "all competitions",
+    "seed_keys": [
+     52
+    ]
+   },
+   "external/competition 9": {
+    "competition": "Bundesliga",
+    "seed_keys": [
+     53,
+     9
+    ]
+   },
+   "external/competition 43": {
+    "competition": "FIFA World Cup 2018",
+    "seed_keys": [
+     53,
+     43
+    ]
+   }
+  },
+  "score_files": {
+   "test": [
+    "data/scores/CYL-4__test.parquet",
+    "data/scores/GMM4-5__test.parquet",
+    "data/scores/CYL-8__test.parquet",
+    "data/scores/GMM4-10__test.parquet",
+    "data/scores/CYL-16__test.parquet",
+    "data/scores/GMM4-19__test.parquet",
+    "data/scores/CYL-32__test.parquet",
+    "data/scores/GMM4-38__test.parquet",
+    "data/scores/IND-6__test.parquet",
+    "data/scores/IND-12__test.parquet",
+    "data/scores/IND-24__test.parquet",
+    "data/scores/IND-48__test.parquet"
+   ],
+   "external": [
+    "data/scores/CYL-4__external.parquet",
+    "data/scores/GMM4-5__external.parquet",
+    "data/scores/CYL-8__external.parquet",
+    "data/scores/GMM4-10__external.parquet",
+    "data/scores/CYL-16__external.parquet",
+    "data/scores/GMM4-19__external.parquet",
+    "data/scores/CYL-32__external.parquet",
+    "data/scores/GMM4-38__external.parquet",
+    "data/scores/IND-6__external.parquet",
+    "data/scores/IND-12__external.parquet",
+    "data/scores/IND-24__external.parquet",
+    "data/scores/IND-48__external.parquet"
+   ]
+  },
+  "reproduction_of_phase5": {
+   "file": "results/tables/main/test/paired_differences.csv",
+   "comparison": "CYL minus IND",
+   "metrics": [
+    "F_B",
+    "J_B"
+   ],
+   "passes": [
+    "test",
+    "test/competition 2",
+    "test/competition 11",
+    "test/competition 12",
+    "test/competition 7",
+    "external/competition 9",
+    "external/competition 43"
+   ],
+   "n_rows_compared": 56,
+   "max_abs_difference": 0.0,
+   "counts_equal": true,
+   "identical": true
+  }
+ },
+ "destination": {
+  "pairs": [
+   {
+    "budget": "B1",
+    "model": "CYL-4",
+    "q": 71,
+    "reference": "GMM4-5",
+    "q_reference": 74
+   },
+   {
+    "budget": "B2",
+    "model": "CYL-8",
+    "q": 143,
+    "reference": "GMM4-10",
+    "q_reference": 149
+   },
+   {
+    "budget": "B3",
+    "model": "CYL-16",
+    "q": 287,
+    "reference": "GMM4-19",
+    "q_reference": 284
+   },
+   {
+    "budget": "B4",
+    "model": "CYL-32",
+    "q": 575,
+    "reference": "GMM4-38",
+    "q_reference": 569
+   }
+  ],
+  "metrics": [
+   "log_loss",
+   "top1"
+  ],
+  "seed_keys": [
+   72
+  ],
+  "consistency_with_published_6a": {
+   "rule": "mean difference = (model - IND) - (reference - IND) of paired_vs_reference",
+   "max_abs_difference": 6.938893903907228e-18
+  }
+ },
+ "bootstrap": {
+  "master_seed": 20261115,
+  "n_resamples": 5000,
+  "level": 0.95,
+  "stream": "bootstrap",
+  "phase5_seed_keys": {
+   "val": 51,
+   "test": 52,
+   "external": 53
+  },
+  "destination_seed_keys": {
+   "val": 71,
+   "test": 72
+  }
+ },
+ "tables": [
+  "results/tables/posthoc/test/phase5_cyl_minus_gmm4.csv",
+  "results/tables/posthoc/test/phase5_cyl_minus_gmm4.tex",
+  "results/tables/posthoc/test/destination_cyl_minus_gmm4.csv",
+  "results/tables/posthoc/test/destination_cyl_minus_gmm4.tex"
+ ],
+ "other_outputs": {
+  "endpoint_value": [
+   "results/tables/destination/test/endpoint_value_by_outcome.csv",
+   "results/tables/destination/test/endpoint_value_by_outcome.tex",
+   "results/tables/destination/test/endpoint_value_power.csv",
+   "results/tables/destination/test/endpoint_value_power.tex",
+   "results/tables/destination/test/endpoint_value.json"
+  ],
+  "relabel": [
+   "results/tables/destination/test/metrics_by_budget.tex",
+   "results/tables/destination/test/metrics_all.tex",
+   "results/tables/destination/test/paired_vs_reference.tex",
+   "results/tables/destination/test/paired_vs_transition.tex",
+   "results/figures/destination/test/xt_by_start_zone.pdf",
+   "results/figures/destination/test/xt_by_start_zone.png",
+   "results/figures/destination/test/xt_by_start_zone.csv",
+   "results/tables/destination/test/relabel.json"
+  ]
+ },
+ "checks": {
+  "phase5_reproduced": true,
+  "relabel_max_abs_difference": 0.0,
+  "value_added_max_abs_difference": 5.551115123125783e-17
+ },
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/posthoc.yaml",
+  "sha256": "fb0ef7f3bcdd79b0e55996b77188519dd40ddc274226eee258a8672fdf7a34b1",
+  "experiment": {
+   "file": "configs/experiment.yaml",
+   "sha256": "f7043089545b5d734c78c4e01fb9f91bb42bc25af9222592cf8ad184320bdc0c"
+  },
+  "budgets": {
+   "file": "configs/budgets.yaml",
+   "sha256": "1bdedcb594b642f1a21468d77600192fc0c0a78cefe04536f95509888300e197"
+  },
+  "main": {
+   "file": "configs/main_experiment.yaml",
+   "sha256": "feb9ba597a462b403b14708ae74040ba376f80592af81ca8748e06937f43d094"
+  },
+  "destination": {
+   "file": "configs/destination.yaml",
+   "sha256": "244693ea6e155986dfe0b9605ff2a9a78db5a91931f39df05cc2279a3a3a9c65"
+  }
+ },
+ "final": true,
+ "git_commit": "b674766b3ab5cdddaaba9e9a25996a060d410823",
+ "git_dirty": false,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}
