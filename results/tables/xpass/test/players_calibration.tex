@@ -1,0 +1,39 @@
+% Completion above model expectation (post hoc, not part of H1, SPEC 7.5): completion above model expectation per 100 passes = 100 x mean(completed - P(complete)) over the passes of a player. Split test, full input, 201434 passes.
+% Shift: completion rate of the split 0.7930 minus the training rate pi_1 = 0.7785 is +0.0145.
+% Gap x 100 = 100 (mean y - mean P) on the passes of the group; 95% match-bootstrap interval, B = 5000, seed keys [82]. Position group of a pass from its position: Goalkeeper GK; a name with Back DEF; a name with Midfield MID; others FWD.
+% Passes per group: {'GK': 8840, 'DEF': 81080, 'MID': 78337, 'FWD': 33177, 'unmapped': 0} (sum 201434, split 201434).
+\begin{tabular}{lllrrrr}
+\toprule
+Forecaster & Grouping & Group & $n$ & mean $P$ & mean $y$ & Gap $\times$ 100 \\
+\midrule
+CYL-16 & all & all & 201{,}434 & $0.7770$ & $0.7930$ & $1.60$ [$1.30$, $1.91$] \\
+CYL-16 & position group & GK & 8{,}840 & $0.6124$ & $0.6796$ & $6.72$ [$5.92$, $7.54$] \\
+CYL-16 & position group & DEF & 81{,}080 & $0.7732$ & $0.8054$ & $3.23$ [$2.89$, $3.57$] \\
+CYL-16 & position group & MID & 78{,}337 & $0.8052$ & $0.8172$ & $1.20$ [$0.78$, $1.59$] \\
+CYL-16 & position group & FWD & 33{,}177 & $0.7635$ & $0.7358$ & $-2.77$ [$-3.35$, $-2.21$] \\
+CYL-16 & competition & 2 & 49{,}093 & $0.7713$ & $0.7922$ & $2.09$ [$1.45$, $2.68$] \\
+CYL-16 & competition & 7 & 51{,}663 & $0.7792$ & $0.7890$ & $0.98$ [$0.30$, $1.67$] \\
+CYL-16 & competition & 11 & 50{,}035 & $0.7768$ & $0.7876$ & $1.08$ [$0.42$, $1.75$] \\
+CYL-16 & competition & 12 & 50{,}643 & $0.7804$ & $0.8033$ & $2.29$ [$1.82$, $2.78$] \\
+\midrule
+IND-24 & all & all & 201{,}434 & $0.7759$ & $0.7930$ & $1.71$ [$1.40$, $2.02$] \\
+IND-24 & position group & GK & 8{,}840 & $0.6466$ & $0.6796$ & $3.30$ [$2.54$, $4.09$] \\
+IND-24 & position group & DEF & 81{,}080 & $0.7718$ & $0.8054$ & $3.36$ [$3.02$, $3.72$] \\
+IND-24 & position group & MID & 78{,}337 & $0.8010$ & $0.8172$ & $1.61$ [$1.21$, $1.99$] \\
+IND-24 & position group & FWD & 33{,}177 & $0.7609$ & $0.7358$ & $-2.51$ [$-3.10$, $-1.94$] \\
+IND-24 & competition & 2 & 49{,}093 & $0.7702$ & $0.7922$ & $2.20$ [$1.56$, $2.79$] \\
+IND-24 & competition & 7 & 51{,}663 & $0.7780$ & $0.7890$ & $1.09$ [$0.39$, $1.80$] \\
+IND-24 & competition & 11 & 50{,}035 & $0.7755$ & $0.7876$ & $1.21$ [$0.55$, $1.88$] \\
+IND-24 & competition & 12 & 50{,}643 & $0.7795$ & $0.8033$ & $2.38$ [$1.91$, $2.87$] \\
+\midrule
+boosting & all & all & 201{,}434 & $0.7850$ & $0.7930$ & $0.80$ [$0.50$, $1.10$] \\
+boosting & position group & GK & 8{,}840 & $0.6408$ & $0.6796$ & $3.89$ [$3.15$, $4.65$] \\
+boosting & position group & DEF & 81{,}080 & $0.7803$ & $0.8054$ & $2.51$ [$2.17$, $2.85$] \\
+boosting & position group & MID & 78{,}337 & $0.8109$ & $0.8172$ & $0.63$ [$0.23$, $1.02$] \\
+boosting & position group & FWD & 33{,}177 & $0.7740$ & $0.7358$ & $-3.82$ [$-4.36$, $-3.29$] \\
+boosting & competition & 2 & 49{,}093 & $0.7798$ & $0.7922$ & $1.24$ [$0.63$, $1.80$] \\
+boosting & competition & 7 & 51{,}663 & $0.7874$ & $0.7890$ & $0.16$ [$-0.53$, $0.86$] \\
+boosting & competition & 11 & 50{,}035 & $0.7844$ & $0.7876$ & $0.32$ [$-0.33$, $0.98$] \\
+boosting & competition & 12 & 50{,}643 & $0.7883$ & $0.8033$ & $1.50$ [$1.03$, $2.00$] \\
+\bottomrule
+\end{tabular}

@@ -2,6 +2,16 @@
  "split": "test",
  "n": 201434,
  "n_matches": 229,
+ "inputs": [
+  "full",
+  "prepass",
+  "start"
+ ],
+ "input_labels": {
+  "full": "full",
+  "prepass": "start + direction",
+  "start": "start only"
+ },
  "forecasters": [
   "CYL-16",
   "CYL-32",
@@ -25,46 +35,66 @@
  "states": {
   "prior (full)": "done",
   "prior (prepass)": "done",
+  "prior (start)": "done",
   "logistic (full)": "done",
   "logistic (prepass)": "done",
+  "logistic (start)": "done",
   "boosting (full)": "done",
   "boosting (prepass)": "done",
+  "boosting (start)": "done",
   "IND-6 (full)": "done",
   "IND-6 (prepass)": "done",
+  "IND-6 (start)": "done",
   "CYL-4 (full)": "done",
   "CYL-4 (prepass)": "done",
+  "CYL-4 (start)": "done",
   "HIERF-4 (full)": "done",
   "HIERF-4 (prepass)": "done",
+  "HIERF-4 (start)": "done",
   "GMM4-5 (full)": "done",
   "GMM4-5 (prepass)": "done",
+  "GMM4-5 (start)": "done",
   "IND-12 (full)": "done",
   "IND-12 (prepass)": "done",
+  "IND-12 (start)": "done",
   "CYL-8 (full)": "done",
   "CYL-8 (prepass)": "done",
+  "CYL-8 (start)": "done",
   "HIERF-8 (full)": "done",
   "HIERF-8 (prepass)": "done",
+  "HIERF-8 (start)": "done",
   "GMM4-10 (full)": "done",
   "GMM4-10 (prepass)": "done",
+  "GMM4-10 (start)": "done",
   "IND-24 (full)": "done",
   "IND-24 (prepass)": "done",
+  "IND-24 (start)": "done",
   "CYL-16 (full)": "done",
   "CYL-16 (prepass)": "done",
+  "CYL-16 (start)": "done",
   "HIERF-16 (full)": "done",
   "HIERF-16 (prepass)": "done",
+  "HIERF-16 (start)": "done",
   "GMM4-19 (full)": "done",
   "GMM4-19 (prepass)": "done",
+  "GMM4-19 (start)": "done",
   "IND-48 (full)": "done",
   "IND-48 (prepass)": "done",
+  "IND-48 (start)": "done",
   "CYL-32 (full)": "done",
   "CYL-32 (prepass)": "done",
+  "CYL-32 (start)": "done",
   "HIERF-32 (full)": "done",
   "HIERF-32 (prepass)": "done",
+  "HIERF-32 (start)": "done",
   "GMM4-38 (full)": "left out on purpose",
-  "GMM4-38 (prepass)": "left out on purpose"
+  "GMM4-38 (prepass)": "left out on purpose",
+  "GMM4-38 (start)": "left out on purpose"
  },
  "not_scored": {
   "GMM4-38 (full)": "left out on purpose",
-  "GMM4-38 (prepass)": "left out on purpose"
+  "GMM4-38 (prepass)": "left out on purpose",
+  "GMM4-38 (start)": "left out on purpose"
  },
  "allowed_missing": [
   "GMM4-38"
@@ -91,11 +121,129 @@
  },
  "difference": "model minus reference",
  "ece_bins": 15,
+ "size_rule": "Size (SPEC 7.5): mixtures 2 q + 1 (two class densities and the prior); logistic regression: coefficients + intercept; boosting: 2 x split nodes + leaves + 1, counted from the saved model; constant forecast: 1.",
+ "reference_sizes": [
+  {
+   "reference": "logistic",
+   "input": "full",
+   "size": 16,
+   "rule": "coefficients + intercept",
+   "coefficients": 15,
+   "intercept": 1,
+   "file": "data/xpass/references/logistic__full.joblib",
+   "sha256": "58d61587ec59642f8980313efdd447ad368b80349a795d6da49a7b9a4ec7caa9"
+  },
+  {
+   "reference": "boosting",
+   "input": "full",
+   "size": 105834,
+   "rule": "2 x split nodes + leaves + 1 (a split stores a feature and a threshold, a leaf a value, plus the baseline)",
+   "trees": 1163,
+   "split_nodes": 34890,
+   "leaves": 36053,
+   "baseline_values": 1,
+   "file": "data/xpass/references/boosting__full.joblib",
+   "sha256": "24d71f7c393f49492934832cc630b4e399b9879348d68a3ceb25628eb12454e8"
+  },
+  {
+   "reference": "logistic",
+   "input": "prepass",
+   "size": 11,
+   "rule": "coefficients + intercept",
+   "coefficients": 10,
+   "intercept": 1,
+   "file": "data/xpass/references/logistic__prepass.joblib",
+   "sha256": "046b85e3502424c1404342655d336d2b963ac5b17b81b65b9b8c882cf9e3847c"
+  },
+  {
+   "reference": "boosting",
+   "input": "prepass",
+   "size": 45683,
+   "rule": "2 x split nodes + leaves + 1 (a split stores a feature and a threshold, a leaf a value, plus the baseline)",
+   "trees": 502,
+   "split_nodes": 15060,
+   "leaves": 15562,
+   "baseline_values": 1,
+   "file": "data/xpass/references/boosting__prepass.joblib",
+   "sha256": "e1a30b8f17c1eebc018f2b84ed3081790aa7abe6f54f6361439bd342bd15a865"
+  },
+  {
+   "reference": "logistic",
+   "input": "start",
+   "size": 4,
+   "rule": "coefficients + intercept",
+   "coefficients": 3,
+   "intercept": 1,
+   "file": "data/xpass/references/logistic__start.joblib",
+   "sha256": "3825176bf7d6c97142c1689aa00b3e0993e679a2d0e60b6f394aab0a5906270b"
+  },
+  {
+   "reference": "boosting",
+   "input": "start",
+   "size": 6644,
+   "rule": "2 x split nodes + leaves + 1 (a split stores a feature and a threshold, a leaf a value, plus the baseline)",
+   "trees": 73,
+   "split_nodes": 2190,
+   "leaves": 2263,
+   "baseline_values": 1,
+   "file": "data/xpass/references/boosting__start.joblib",
+   "sha256": "a5b264be1d6dca98fc1ba3f54d18c293fe86d93c3cdc30963261ad00c0e05b49"
+  }
+ ],
+ "unchanged_check": {
+  "metrics_full": {
+   "file": "results/tables/xpass/test/metrics_full.csv",
+   "ok": true,
+   "rows_compared": 18,
+   "columns_compared": 20,
+   "largest_absolute_difference": 0.0,
+   "changed_columns": [],
+   "missing_rows": [],
+   "missing_columns": []
+  },
+  "metrics_prepass": {
+   "file": "results/tables/xpass/test/metrics_prepass.csv",
+   "ok": true,
+   "rows_compared": 18,
+   "columns_compared": 20,
+   "largest_absolute_difference": 0.0,
+   "changed_columns": [],
+   "missing_rows": [],
+   "missing_columns": []
+  },
+  "metrics_start": {
+   "file": "results/tables/xpass/test/metrics_start.csv",
+   "ok": null,
+   "note": "no earlier file"
+  },
+  "paired_within_budget": {
+   "file": "results/tables/xpass/test/paired_within_budget.csv",
+   "ok": true,
+   "rows_compared": 66,
+   "columns_compared": 16,
+   "largest_absolute_difference": 0.0,
+   "changed_columns": [],
+   "missing_rows": [],
+   "missing_columns": []
+  },
+  "paired_vs_references": {
+   "file": "results/tables/xpass/test/paired_vs_references.csv",
+   "ok": true,
+   "rows_compared": 186,
+   "columns_compared": 16,
+   "largest_absolute_difference": 0.0,
+   "changed_columns": [],
+   "missing_rows": [],
+   "missing_columns": []
+  }
+ },
  "tables": [
   "results/tables/xpass/test/metrics_full.csv",
   "results/tables/xpass/test/metrics_full.tex",
   "results/tables/xpass/test/metrics_prepass.csv",
   "results/tables/xpass/test/metrics_prepass.tex",
+  "results/tables/xpass/test/metrics_start.csv",
+  "results/tables/xpass/test/metrics_start.tex",
   "results/tables/xpass/test/paired_within_budget.csv",
   "results/tables/xpass/test/paired_within_budget.tex",
   "results/tables/xpass/test/paired_vs_references.csv",
@@ -104,14 +252,14 @@
  "master_seed": 20261115,
  "config": {
   "file": "configs/xpass.yaml",
-  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
   "experiment": "configs/experiment.yaml",
   "budgets": "configs/budgets.yaml"
  },
  "final": true,
  "smoke": false,
- "git_commit": "dfa0d1724f87aa66a455ed730e63db094ced25b8",
- "git_dirty": false,
+ "git_commit": "abdb4da109f5f426245bf4efd2d7dec07063a6f0",
+ "git_dirty": true,
  "git_untracked_code": [],
  "git_dirty_ignores": "results/test_access_log.csv",
  "access_log_state": "rows added since the commit"

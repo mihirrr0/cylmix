@@ -41,17 +41,11 @@
   "experiment": "configs/experiment.yaml",
   "budgets": "configs/budgets.yaml"
  },
- "final": false,
+ "final": true,
  "smoke": false,
- "git_commit": "ad1503e8c37dd71629ea19a712fe8987a70c7abc",
+ "git_commit": "abdb4da109f5f426245bf4efd2d7dec07063a6f0",
  "git_dirty": true,
- "git_untracked_code": [
-  "configs/posthoc.yaml",
-  "configs/xpass_seeds.yaml",
-  "scripts/06d_posthoc.py",
-  "scripts/06d_xpass.py",
-  "src/cylmix/posthoc.py"
- ],
+ "git_untracked_code": [],
  "git_dirty_ignores": "results/test_access_log.csv",
- "access_log_state": "as in the commit"
+ "access_log_state": "rows added since the commit"
 }

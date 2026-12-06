@@ -16,14 +16,14 @@
  "master_seed": 20261115,
  "config": {
   "file": "configs/xpass.yaml",
-  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
   "experiment": "configs/experiment.yaml",
   "budgets": "configs/budgets.yaml"
  },
  "final": true,
  "smoke": false,
- "git_commit": "dfa0d1724f87aa66a455ed730e63db094ced25b8",
- "git_dirty": false,
+ "git_commit": "abdb4da109f5f426245bf4efd2d7dec07063a6f0",
+ "git_dirty": true,
  "git_untracked_code": [],
  "git_dirty_ignores": "results/test_access_log.csv",
  "access_log_state": "rows added since the commit"

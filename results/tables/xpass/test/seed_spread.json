@@ -1,0 +1,46 @@
+{
+ "label": "post hoc, not part of H1",
+ "split": "test",
+ "replicates": [
+  0,
+  1,
+  2
+ ],
+ "replicate_rule": "r = 0: the main class fits; r >= 1: stream keys (xpass-seed, class name, r)",
+ "stable_rule": "all 9 gaps (3 model fits x 3 reference fits) have the same sign",
+ "budgets_complete": [
+  "B1",
+  "B2",
+  "B3",
+  "B4"
+ ],
+ "missing": {},
+ "bootstrap": {
+  "master_seed": 20261115,
+  "seed_keys": [
+   82
+  ],
+  "n_resamples": 5000,
+  "level": 0.95,
+  "stream": "bootstrap"
+ },
+ "uncertainties": "match (bootstrap interval of the main pair) and fit (range of the 9 gaps) are reported side by side and never combined",
+ "tables": [
+  "results/tables/xpass/test/seed_spread.csv",
+  "results/tables/xpass/test/seed_spread.tex"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "smoke": false,
+ "git_commit": "abdb4da109f5f426245bf4efd2d7dec07063a6f0",
+ "git_dirty": true,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}

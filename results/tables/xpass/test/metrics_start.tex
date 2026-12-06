@@ -1,0 +1,35 @@
+% Input: start-only input (s). post hoc, not part of H1.
+% Completion forecasts P(complete | x) (SPEC 7.3). Split test: 201434 passes of 229 matches.
+% Lower is better: log-loss, Brier, ECE (15 equal-mass bins). Higher is better: AUC.
+% prior: the constant forecast P = training completion rate (the floor). logistic, boosting: reference classifiers; they are tuned on the validation passes, so their validation metrics are optimistic.
+% q: free parameters of one class density; the classifier has 2 q + 1. clipped: passes whose probability was outside [1e-12, 1 - 1e-12].
+% Size (SPEC 7.5): mixtures 2 q + 1 (two class densities and the prior); logistic regression: coefficients + intercept; boosting: 2 x split nodes + leaves + 1, counted from the saved model; constant forecast: 1.
+% The size column and the start-only input are post hoc, not part of H1 (SPEC 7.5).
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Budget & Forecaster & $K$ & $q$ & Size & log-loss & Brier & AUC & ECE & clipped \\
+\midrule
+ & prior & -- & -- & 1 & $0.5106$ & $0.1644$ & $0.5000$ & $1.6\times10^{-2}$ & 0 \\
+ & logistic & -- & -- & 4 & $0.5077$ & $0.1632$ & $0.5492$ & $5.9\times10^{-2}$ & 0 \\
+ & boosting & -- & -- & 6{,}644 & $0.4863$ & $0.1552$ & $0.6347$ & $1.6\times10^{-2}$ & 0 \\
+\midrule
+B1 & IND-6 & 6 & 71 & 143 & $0.5029$ & $0.1611$ & $0.5933$ & $3.9\times10^{-2}$ & 0 \\
+B1 & CYL-4 & 4 & 71 & 143 & $0.4947$ & $0.1581$ & $0.6054$ & $2.5\times10^{-2}$ & 0 \\
+B1 & HIERF-4 & 4 & 71 & 143 & $0.4997$ & $0.1597$ & $0.5854$ & $3.0\times10^{-2}$ & 0 \\
+B1 & GMM4-5 & 5 & 74 & 149 & $0.4933$ & $0.1577$ & $0.6005$ & $2.5\times10^{-2}$ & 0 \\
+\midrule
+B2 & IND-12 & 12 & 143 & 287 & $0.4899$ & $0.1566$ & $0.6242$ & $1.8\times10^{-2}$ & 0 \\
+B2 & CYL-8 & 8 & 143 & 287 & $0.4940$ & $0.1587$ & $0.6252$ & $2.4\times10^{-2}$ & 0 \\
+B2 & HIERF-8 & 8 & 143 & 287 & $0.4925$ & $0.1573$ & $0.6166$ & $2.6\times10^{-2}$ & 0 \\
+B2 & GMM4-10 & 10 & 149 & 299 & $0.4919$ & $0.1574$ & $0.6200$ & $2.0\times10^{-2}$ & 0 \\
+\midrule
+B3 & IND-24 & 24 & 287 & 575 & $0.4890$ & $0.1563$ & $0.6280$ & $1.9\times10^{-2}$ & 0 \\
+B3 & CYL-16 & 16 & 287 & 575 & $0.4891$ & $0.1563$ & $0.6262$ & $1.8\times10^{-2}$ & 0 \\
+B3 & HIERF-16 & 16 & 287 & 575 & $0.4904$ & $0.1567$ & $0.6218$ & $2.0\times10^{-2}$ & 0 \\
+B3 & GMM4-19 & 19 & 284 & 569 & $0.4885$ & $0.1561$ & $0.6293$ & $1.6\times10^{-2}$ & 0 \\
+\midrule
+B4 & IND-48 & 48 & 575 & 1{,}151 & $0.4880$ & $0.1559$ & $0.6320$ & $1.8\times10^{-2}$ & 0 \\
+B4 & CYL-32 & 32 & 575 & 1{,}151 & $0.4875$ & $0.1557$ & $0.6324$ & $1.6\times10^{-2}$ & 0 \\
+B4 & HIERF-32 & 32 & 575 & 1{,}151 & $0.4881$ & $0.1559$ & $0.6305$ & $1.7\times10^{-2}$ & 0 \\
+\bottomrule
+\end{tabular}

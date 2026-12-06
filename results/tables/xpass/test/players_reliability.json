@@ -1,0 +1,95 @@
+{
+ "label": "post hoc, not part of H1",
+ "split": "test",
+ "input": "full",
+ "score_model": "CYL-16",
+ "calibration_forecasters": [
+  "CYL-16",
+  "IND-24",
+  "boosting"
+ ],
+ "reference": "boosting",
+ "min_passes": 300,
+ "n_listed": 10,
+ "n_passes": 201434,
+ "n_passes_without_player": 0,
+ "pass_group_counts": {
+  "GK": 8840,
+  "DEF": 81080,
+  "MID": 78337,
+  "FWD": 33177,
+  "unmapped": 0
+ },
+ "pass_group_counts_sum": 201434,
+ "n_unmapped": 0,
+ "player_group_counts": {
+  "GK": 0,
+  "DEF": 36,
+  "MID": 43,
+  "FWD": 4
+ },
+ "n_players_eligible": 83,
+ "group_mean_per_100": {
+  "GK": 6.722650634056994,
+  "DEF": 3.2259988784482383,
+  "MID": 1.1973101817131124,
+  "FWD": -2.7673011902728524
+ },
+ "completion_rate": 0.7930140889819991,
+ "prior_completed": 0.7785455886484968,
+ "shift": 0.014468500333502332,
+ "shift_rule": "completion rate of the split minus pi_1 of the training passes",
+ "spearman_score_model_vs_reference": 0.9689769531086017,
+ "overlap": {
+  "n": 6,
+  "player_ids": [
+   3311,
+   3496,
+   3568,
+   5506,
+   7024,
+   7030
+  ],
+  "rule": "top 10 by score and top 10 by position-adjusted score"
+ },
+ "old_top_10_table": "results/tables/xpass/test/face_validity.csv",
+ "old_top_10_agrees": true,
+ "bootstrap": {
+  "master_seed": 20261115,
+  "seed_keys": [
+   82
+  ],
+  "n_resamples": 5000,
+  "level": 0.95,
+  "stream": "bootstrap"
+ },
+ "rank_resamples": 1000,
+ "rank_level": 0.9,
+ "event_files_read": [
+  "data/raw/events/265944.json.gz",
+  "data/raw/events/266557.json.gz",
+  "data/raw/events/3753990.json.gz",
+  "data/raw/events/3754134.json.gz",
+  "data/raw/events/3879827.json.gz",
+  "data/raw/events/3901233.json.gz"
+ ],
+ "words": "completion above model expectation per 100 passes = 100 x mean(completed - P(complete)) over the passes of a player",
+ "tables": [
+  "results/tables/xpass/test/players_reliability.csv",
+  "results/tables/xpass/test/players_reliability.tex"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": true,
+ "smoke": false,
+ "git_commit": "abdb4da109f5f426245bf4efd2d7dec07063a6f0",
+ "git_dirty": true,
+ "git_untracked_code": [],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "rows added since the commit"
+}

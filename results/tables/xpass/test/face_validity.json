@@ -1,5 +1,5 @@
 {
- "caption": "Sanity look, not a result: completions above expected per 100 passes = 100 x mean(completed - P(complete)) over the passes of a player.",
+ "caption": "Sanity look, not a result: completion above model expectation per 100 passes = 100 x mean(completed - P(complete)) over the passes of a player.",
  "split": "test",
  "input": "full",
  "model": "CYL-16",
