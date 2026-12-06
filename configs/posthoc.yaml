@@ -1,0 +1,50 @@
+# Post hoc tables of SPEC section 7.5 (amendment 12): post hoc, not part of H1
+# (scripts/06d_posthoc.py, stages val and final).
+#
+# No model is scored again and no number that exists changes: every table is built from
+# the saved per-pass files of Phase 5 (data/scores/) and Phase 6A (data/zones/). The
+# seed, the keys of the bootstrap seed stream, the number of resamples, the budgets and
+# the folders of those files are not repeated here: they are read from the configs that
+# this file names, so the new intervals use the keys of the phase whose numbers they
+# extend (Phase 5: block "report" of main_experiment.yaml; 6A: block "forecasts" of
+# destination.yaml).
+
+posthoc:
+  # Files and folders, relative to the project folder.
+  paths:
+    experiment: configs/experiment.yaml
+    budgets: configs/budgets.yaml
+    # Budgets, families, splits, seed keys and the folders of the Phase 5 scores and tables.
+    main: configs/main_experiment.yaml
+    # Folders of the 6A sample, per-pass values, summaries, tables and figures, the xT
+    # surface, the pass table, the seed keys of 6A and the access log of the locked splits.
+    destination: configs/destination.yaml
+    # Outputs of the CYL - GMM4 tables: <tables>/<split>/. The tables of the predicted
+    # endpoint value go to the 6A tables folder of destination.yaml.
+    tables: results/tables/posthoc
+
+  # Equal-budget comparison "family minus reference family", with the models of each
+  # budget of the budgets config.
+  equal_budget:
+    family: CYL
+    reference_family: GMM4
+    # Phase 5 scores (conditioned on the feasible set; higher is better).
+    phase5_metrics: [F_B, J_B]
+    # 6A per-pass values: zone log-loss and top-1 hit rate.
+    destination_metrics: [log_loss, top1]
+
+  # Predicted endpoint value sum_z P(z | s) xT(z) (SPEC 7.2, 7.5): the paired comparisons
+  # are "family minus reference family" at every budget, and the model of the family at
+  # this budget minus the transition matrix.
+  endpoint_value:
+    family: CYL
+    reference_family: IND
+    transition_budget: B4
+
+  # Checks. value_added: largest allowed |error of the value added - error of the
+  # endpoint value| over all passes and forecasters; the same bound holds for the saved
+  # squared error against the one computed again from the saved forecast. share: largest
+  # allowed |share on completed + share on failed - 1|.
+  tolerances:
+    value_added: 1.0e-12
+    share: 1.0e-12

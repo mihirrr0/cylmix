@@ -1,14 +1,17 @@
-"""The two reference classifiers of the completion forecast (SPEC section 7.3).
+"""The two reference classifiers of the completion forecast (SPEC sections 7.3 and 7.5).
 
 Raw inputs of a pass, from the model columns of the pass table:
 
 - full input: ``s_x, s_y, ell, cos_theta, sin_theta`` (5);
-- pre-pass input: ``s_x, s_y, cos_theta, sin_theta`` (4, no length).
+- start + direction input (key ``prepass``): ``s_x, s_y, cos_theta, sin_theta`` (4, no
+  length);
+- start-only input (key ``start``, SPEC 7.5): ``s_x, s_y`` (2, no direction, no length).
 
 ``logistic``: logistic regression on the raw inputs and all pairwise products of two
-different raw inputs (5 + 10 = 15 columns, or 4 + 6 = 10), each column standardized with
-its mean and standard deviation over the training passes. L2 penalty; the ``C`` of the
-grid with the lowest log-loss on the validation passes is kept.
+different raw inputs (5 + 10 = 15 columns, 4 + 6 = 10, or 2 + 1 = 3:
+``s_x, s_y, s_x*s_y``), each column standardized with its mean and standard deviation
+over the training passes. L2 penalty; the ``C`` of the grid with the lowest log-loss on
+the validation passes is kept.
 
 ``boosting``: ``HistGradientBoostingClassifier`` on the raw inputs (no products),
 log-loss, early stopping on the log-loss of the validation passes (given to ``fit`` as
@@ -21,9 +24,14 @@ Both are fitted on the training passes only. The validation passes choose the gr
 and stop the boosting, so the validation metrics of the references are optimistic.
 
 Leakage rules in the code: ``raw_inputs`` refuses a table with a column that the input
-may not use (for the pre-pass input: ``ell`` and every other column of the length or of
-the end point), and a fitted reference predicts only from a table whose columns are
-exactly its raw inputs, by name.
+may not use (for the start + direction input: ``ell`` and every other column of the
+length or of the end point; for the start-only input also ``theta``), and a fitted
+reference predicts only from a table whose columns are exactly its raw inputs, by name.
+
+Size of a fitted reference (SPEC 7.5, "Size of a classifier"): the logistic regression
+stores its coefficients and its intercept; the boosting stores, for each tree, a feature
+and a threshold for each split node and a value for each leaf, plus one baseline value,
+so its size is 2 x (split nodes) + leaves + 1.
 """
 
 import hashlib
@@ -41,27 +49,29 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 
 from cylmix.decision import xpass_metrics
-from cylmix.decision.xpass import INPUT_KINDS
+from cylmix.decision.xpass import ALL_INPUTS
 
 LOGISTIC, BOOSTING = "logistic", "boosting"
 REFERENCES: tuple[str, ...] = (LOGISTIC, BOOSTING)
-# Columns of the pass table that each input may read (SPEC 7.3: the pre-pass path reads
-# no length and no end point).
+# Columns of the pass table that each input may read (SPEC 7.3: the start + direction
+# path reads no length and no end point; SPEC 7.5: the start-only path reads the start).
 PASS_COLUMNS: dict[str, tuple[str, ...]] = {
     "full": ("s_x", "s_y", "ell", "theta"),
     "prepass": ("s_x", "s_y", "theta"),
+    "start": ("s_x", "s_y"),
 }
 RAW_INPUTS: dict[str, tuple[str, ...]] = {
     "full": ("s_x", "s_y", "ell", "cos_theta", "sin_theta"),
     "prepass": ("s_x", "s_y", "cos_theta", "sin_theta"),
+    "start": ("s_x", "s_y"),
 }
 # Columns that are no input of any forecaster and may travel with the passes.
 ID_COLUMNS: tuple[str, ...] = ("event_id", "match_id", "competition_id", "player_id", "completed")
 
 
 def check_input(input: str) -> str:
-    if input not in INPUT_KINDS:
-        raise ValueError(f"unknown input {input!r}, expected one of {INPUT_KINDS}")
+    if input not in ALL_INPUTS:
+        raise ValueError(f"unknown input {input!r}, expected one of {ALL_INPUTS}")
     return input
 
 
@@ -70,7 +80,8 @@ def raw_inputs(passes: pd.DataFrame, input: str) -> pd.DataFrame:
 
     ``passes`` must hold the columns ``PASS_COLUMNS[input]``; besides them only the id
     columns are allowed. Any other column raises ``ValueError``: a table that was read
-    with the length cannot reach the pre-pass input by accident.
+    with the length cannot reach the start + direction input by accident, and a table
+    with the direction cannot reach the start-only input.
     """
     allowed = PASS_COLUMNS[check_input(input)]
     extra = sorted(set(passes.columns) - set(allowed) - set(ID_COLUMNS))
@@ -79,10 +90,11 @@ def raw_inputs(passes: pd.DataFrame, input: str) -> pd.DataFrame:
     missing = sorted(set(allowed) - set(passes.columns))
     if missing:
         raise ValueError(f"the {input} input needs the columns {missing}")
-    theta = passes["theta"].to_numpy(dtype=float)
     columns = {name: passes[name].to_numpy(dtype=float) for name in allowed if name != "theta"}
-    columns["cos_theta"] = np.cos(theta)
-    columns["sin_theta"] = np.sin(theta)
+    if "theta" in allowed:
+        theta = passes["theta"].to_numpy(dtype=float)
+        columns["cos_theta"] = np.cos(theta)
+        columns["sin_theta"] = np.sin(theta)
     return pd.DataFrame({name: columns[name] for name in RAW_INPUTS[input]})
 
 
@@ -326,3 +338,54 @@ def load_reference(path: str | Path, sha256: str) -> Reference:
     if not isinstance(reference, Reference):
         raise ValueError(f"{path} does not hold a fitted reference")
     return reference
+
+
+# ----- size ----------------------------------------------------------------------------
+
+
+def boosting_tree_counts(estimator: Any) -> dict[str, int]:
+    """Trees, split nodes and leaves of a fitted ``HistGradientBoostingClassifier``.
+
+    scikit-learn keeps the trees in ``_predictors`` (one list per iteration, one tree per
+    class score; one tree for two classes); each tree is a ``TreePredictor`` whose
+    ``nodes`` array marks a leaf with ``is_leaf``. There is no public accessor.
+    """
+    trees = splits = leaves = 0
+    for iteration in estimator._predictors:
+        for tree in iteration:
+            is_leaf = np.asarray(tree.nodes["is_leaf"], dtype=bool)
+            trees += 1
+            leaves += int(is_leaf.sum())
+            splits += int((~is_leaf).sum())
+    return {
+        "trees": trees,
+        "split_nodes": splits,
+        "leaves": leaves,
+        "baseline_values": int(np.size(estimator._baseline_prediction)),
+    }
+
+
+def reference_size(reference: Reference) -> dict[str, Any]:
+    """Size of a fitted reference by the rule of SPEC 7.5, with the counts it is made of.
+
+    Logistic regression: coefficients + intercept (the standardization is not counted).
+    Boosting: 2 x (split nodes) + leaves + baseline values (one for two classes).
+    """
+    estimator = reference.estimator
+    if reference.name == LOGISTIC:
+        coefficients, intercept = int(estimator.coef_.size), int(estimator.intercept_.size)
+        return {
+            "size": coefficients + intercept,
+            "rule": "coefficients + intercept",
+            "coefficients": coefficients,
+            "intercept": intercept,
+        }
+    if reference.name == BOOSTING:
+        counts = boosting_tree_counts(estimator)
+        return {
+            "size": 2 * counts["split_nodes"] + counts["leaves"] + counts["baseline_values"],
+            "rule": "2 x split nodes + leaves + 1 (a split stores a feature and a threshold, "
+            "a leaf a value, plus the baseline)",
+            **counts,
+        }
+    raise ValueError(f"unknown reference {reference.name!r}")

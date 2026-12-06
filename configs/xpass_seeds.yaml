@@ -1,0 +1,35 @@
+# Seed replicates of the xPass class fits (SPEC section 7.5, "Seed replicates of xPass").
+#
+# The main class fits of configs/xpass.yaml are fitted again with new seeds, on the same
+# two class files (the original labels, data/xpass/train_<class>.parquet, with the hashes
+# of results/xpass/class_data.json). Everything else is as in the main fits: the start
+# rule and the controls of SPEC section 5 (configs/numerics.yaml), the threads of the
+# block "fits" of configs/xpass.yaml. The spread of a model over its three fits (the main
+# fit and the replicates) is the fit noise of the CYL - IND gaps.
+#
+#   uv run python scripts/06b_fit_classes.py plan --seeds configs/xpass_seeds.yaml
+#   uv run python scripts/06b_fit_classes.py fit --seeds configs/xpass_seeds.yaml
+
+seeds:
+  # A class fit of the replicate r has the stream keys (stream, class name, r), each name
+  # turned into an integer with CRC-32, the rule of cylmix.seeds.stream. The main fit has
+  # (xpass, class name), so no replicate shares its subsample rows or its starts. The name
+  # must differ from the stream of the label shuffle too: its permuted classes have the
+  # sizes of the real ones, so equal keys would draw the same subsample rows.
+  stream: xpass-seed
+  # The main fit is the replicate 0; these are the new seeds.
+  replicates: [1, 2]
+  # Models: each family at each budget, with the K of configs/budgets.yaml. Both classes
+  # of each model are fitted. Every model here must have its main fits.
+  families: [IND, CYL]
+  budgets: [B1, B2, B3, B4]
+  # Sub-folder of the models and the logs of configs/xpass.yaml: the fits of the
+  # replicate r go to results/models/xpass/seeds/r<r>/, their logs to
+  # data/logs/xpass/seeds/r<r>/ and one line per finished fit to
+  # data/logs/xpass/seeds/fits.log.
+  group: seeds
+  # Queue order, outermost loop first: budgets by growing size q, then the replicates
+  # and the families in the order of this file, then the classes in the order of
+  # configs/xpass.yaml (completed, failed). So a queue that is cut off leaves whole
+  # budgets with all their replicates.
+  order: [budget, replicate, family, class]

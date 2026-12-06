@@ -166,9 +166,9 @@ evaluation:
       direction_rad: 0.0
       step_m: 1.0
 
-  # Sanity table of the stage "final": completions above expected per 100 passes of the
-  # players with at least min_passes passes of the split, the n_listed highest and the
-  # n_listed lowest, for the model of this family and budget with this input.
+  # Sanity table of the stage "final": completion above model expectation per 100 passes
+  # of the players with at least min_passes passes of the split, the n_listed highest and
+  # the n_listed lowest, for the model of this family and budget with this input.
   face_validity:
     family: CYL
     budget: B3
@@ -176,6 +176,48 @@ evaluation:
     input: full
     min_passes: 300
     n_listed: 10
+
+  # Phase 6D (SPEC section 7.5, amendment 12; scripts/06d_xpass.py): the start-only
+  # input, the sizes, the seed spread, the post hoc table CYL - GMM4 and the player
+  # tables. Post hoc, not part of H1. No class model is fitted here; the intervals use
+  # the seed keys above and the resamples of configs/experiment.yaml.
+  phase6d:
+    # Done record of the final stage of this phase, next to the record of Phase 6B.
+    final_record: final_6d.json
+    # Seed replicates of the class fits (fitted by scripts/06b_fit_classes.py with
+    # configs/xpass_seeds.yaml): the fits of replicate r are in
+    # <models>/<group>/r<r>/ with the file names of the main fits and the stream keys
+    # (stream, class name, r). r = 0 is the main fit.
+    seeds:
+      group: seeds
+      stream: xpass-seed
+      replicates: [1, 2]
+      families: [IND, CYL]
+      budgets: [B1, B2, B3, B4]
+      # The gap is model family minus reference family; "stable across seeds" when all
+      # 3 x 3 gaps have the same sign.
+      model_family: CYL
+      reference_family: IND
+    # Post hoc CYL - GMM4 on the per-pass log-loss, at the budgets with both class fits.
+    posthoc:
+      folder: results/tables/posthoc
+      budgets: [B1, B2, B3]
+      model_family: CYL
+      reference_family: GMM4
+    # Player tables, "completion above model expectation" = 100 x mean(y - P).
+    players:
+      input: full
+      budget: B3
+      # The model of the player score (CYL-16) and the models of the calibration table
+      # (CYL-16 and IND-24) with the reference classifier.
+      score_family: CYL
+      calibration_families: [CYL, IND]
+      reference: boosting
+      min_passes: 300
+      n_listed: 10
+      # Rank intervals of the top n_listed: match-bootstrap resamples and level.
+      rank_resamples: 1000
+      rank_level: 0.9
 
   # Smoke run (option --smoke): the same path on a fixed random subsample of the rows,
   # to test the code and to time it. It is refused inside the project folder, and every

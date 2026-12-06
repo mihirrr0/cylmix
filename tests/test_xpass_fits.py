@@ -1,9 +1,14 @@
-"""Queue of the class fits: plan, selection, resume rules, log, and one run of the script."""
+"""Queue of the class fits: plan, selection, resume rules, log, and one run of the script.
+
+Also the queue of the seed replicates of SPEC section 7.5 (configs/xpass_seeds.yaml).
+"""
 
 import importlib.util
 import json
+import zlib
 from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
 
@@ -20,18 +25,22 @@ from cylmix.decision.xpass_fits import (
     STALE,
     ClassFit,
     Job,
+    SeedControls,
     StageError,
     XPassControls,
     estimated_minutes,
     fit_state,
+    main_fit,
     planned_fits,
     problems,
     run_fits,
+    seed_fits,
     select_fits,
     stage_prepare,
 )
 from cylmix.fitting import controls_sha256, fit_controls
 from cylmix.provenance import file_sha256
+from cylmix.seeds import SUBSAMPLE_STREAM, stream, subsample_rows
 from test_xpass_data import make_passes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -641,3 +650,294 @@ def test_script_with_replicates(job, capsys):
         assert report["status"] == CONVERGED
         assert report["stream_keys"] == list(fit_stream_keys("xpass-nc2", name, 2))
         assert (more.root / f"data/logs/xpass/nc2/r2/fit_IND-2__{name}.log").exists()
+
+
+# ----- seed replicates (SPEC 7.5) ------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def real_seeds():
+    return SeedControls.from_yaml(CONFIGS / "xpass_seeds.yaml")
+
+
+@pytest.fixture(scope="module")
+def real_seed_fits(real_controls, real_seeds):
+    return seed_fits(real_controls, real_seeds, load_config(CONFIGS / "budgets.yaml"))
+
+
+def test_seed_config_values(real_seeds):
+    config = load_config(CONFIGS / "xpass_seeds.yaml")["seeds"]
+    assert config["stream"] == "xpass-seed" and config["replicates"] == [1, 2]
+    assert config["families"] == ["IND", "CYL"]
+    assert config["budgets"] == ["B1", "B2", "B3", "B4"]
+    assert config["group"] == "seeds"
+    assert config["order"] == ["budget", "replicate", "family", "class"]
+    assert real_seeds.replicates == (1, 2) and real_seeds.stream == "xpass-seed"
+
+
+def test_seed_plan_has_the_32_fits_in_queue_order(real_seed_fits):
+    budgets = load_config(CONFIGS / "budgets.yaml")["budgets"]
+    assert len(real_seed_fits) == 32 and len({fit.label for fit in real_seed_fits}) == 32
+    # By growing budget; inside a budget r = 1 then r = 2, IND then CYL, completed then
+    # failed.
+    wanted = [
+        (budget, r, family, int(budgets[budget]["K"][family]), name)
+        for budget in ("B1", "B2", "B3", "B4")
+        for r in (1, 2)
+        for family in ("IND", "CYL")
+        for name in ("completed", "failed")
+    ]
+    assert [
+        (fit.budget, fit.replicate, fit.family, fit.K, fit.class_name) for fit in real_seed_fits
+    ] == wanted
+    assert [fit.label for fit in real_seed_fits[:5]] == [
+        "seeds/r1/IND-6__completed",
+        "seeds/r1/IND-6__failed",
+        "seeds/r1/CYL-4__completed",
+        "seeds/r1/CYL-4__failed",
+        "seeds/r2/IND-6__completed",
+    ]
+    assert real_seed_fits[-1].label == "seeds/r2/CYL-32__failed"
+    models = ["IND-6", "IND-12", "IND-24", "IND-48", "CYL-4", "CYL-8", "CYL-16", "CYL-32"]
+    assert {fit.model for fit in real_seed_fits} == set(models)
+
+
+def test_seed_outputs_are_under_the_seed_folders(real_controls, real_seeds, real_seed_fits):
+    job = Job(controls=real_controls, root=ROOT, repo=ROOT, seeds=real_seeds)
+    assert job.fits() == real_seed_fits
+    for fit in real_seed_fits:
+        folder = ROOT / "results/models/xpass/seeds" / f"r{fit.replicate}"
+        assert job.model_file(fit) == folder / f"{fit.name}.json"
+        assert job.report_file(fit) == folder / f"{fit.name}.fit.json"
+        assert job.log_file(fit).is_relative_to(ROOT / "data/logs/xpass/seeds")
+        # The original labels: the class file of the main fit, not one of the label shuffle.
+        assert job.data_file(fit) == ROOT / f"data/xpass/train_{fit.class_name}.parquet"
+        assert job.data_file(fit) == job.data_file(job.main_fit(fit))
+    assert job.fit_log == ROOT / "data/logs/xpass/seeds/fits.log"
+    # The main queue keeps its folders.
+    main = Job(controls=real_controls, root=ROOT, repo=ROOT)
+    assert main.fit_log == ROOT / "data/logs/xpass/fits.log"
+    assert main.fits() == planned_fits(real_controls, load_config(CONFIGS / "budgets.yaml"))
+
+
+def test_seed_stream_keys_differ_from_the_main_fit_and_the_other_replicate(
+    real_controls, real_seed_fits
+):
+    master_seed = int(load_config(CONFIGS / "experiment.yaml")["master_seed"])
+    for fit in real_seed_fits:
+        crc = zlib.crc32
+        assert fit.stream_keys == (
+            crc(b"xpass-seed"),
+            crc(fit.class_name.encode()),
+            fit.replicate,
+        )
+        assert fit.stream_keys == fit_stream_keys("xpass-seed", fit.class_name, fit.replicate)
+        main = main_fit(real_controls, fit)
+        assert main.stream_keys == fit_stream_keys("xpass", fit.class_name)
+        assert (main.label, main.group, main.K) == (fit.name, "", fit.K)
+    # One key set per class and replicate; none is a key set of a main fit or of NC2.
+    keys = {fit.stream_keys for fit in real_seed_fits}
+    assert len(keys) == 4
+    others = {fit.stream_keys for fit in planned_fits(real_controls, _budgets())}
+    assert not keys & others
+    # Different keys give different subsample rows of the class (here the failed class).
+    rows = [
+        subsample_rows(201_768, 100_000, stream(master_seed, SUBSAMPLE_STREAM, *key))
+        for key in (
+            fit_stream_keys("xpass", "failed"),
+            fit_stream_keys("xpass-seed", "failed", 1),
+            fit_stream_keys("xpass-seed", "failed", 2),
+        )
+    ]
+    for one in range(3):
+        for other in range(one + 1, 3):
+            assert not np.array_equal(rows[one], rows[other])
+
+
+def _budgets():
+    return load_config(CONFIGS / "budgets.yaml")
+
+
+def test_select_seed_fits(real_seed_fits):
+    assert select_fits(real_seed_fits, ["seeds"]) == real_seed_fits
+    assert len(select_fits(real_seed_fits, ["seeds/r2"])) == 16
+    assert [fit.label for fit in select_fits(real_seed_fits, ["seeds/r2/CYL-32"])] == [
+        "seeds/r2/CYL-32__completed",
+        "seeds/r2/CYL-32__failed",
+    ]
+    assert len(select_fits(real_seed_fits, ["seeds"], ["CYL"])) == 16
+    with pytest.raises(ValueError, match="no fit"):
+        select_fits(real_seed_fits, ["seeds-replicates"])
+    with pytest.raises(ValueError, match="no fit"):
+        select_fits(real_seed_fits, ["IND-6"])
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "message"),
+    [
+        ("stream", "xpass", "in use"),
+        ("stream", "xpass-nc2", "in use"),
+        ("group", "nc2", "label shuffle"),
+        ("replicates", [0, 1], "r = 1"),
+        ("replicates", [1, 1], "twice"),
+        ("order", ["budget", "family", "class"], "order"),
+        ("families", ["HIERI"], "main fits"),
+        ("budgets", ["B5"], "main fits"),
+    ],
+)
+def test_seed_config_errors(real_controls, key, value, message):
+    config = load_config(CONFIGS / "xpass_seeds.yaml")
+    config["seeds"][key] = value
+    with pytest.raises(ValueError, match=message):
+        seed_fits(real_controls, SeedControls.from_mapping(config), _budgets())
+
+
+def seed_job(job, replicates=(1, 2)):
+    """The project folder of ``job`` with a seed config for its two budgets."""
+    file = job.root / "configs" / "xpass_seeds.yaml"
+    config = load_config(CONFIGS / "xpass_seeds.yaml")
+    config["seeds"].update(budgets=["B1", "B2"], replicates=list(replicates))
+    file.write_text(yaml.safe_dump(config))
+    return Job(
+        controls=job.controls, root=job.root, repo=job.repo, seeds=SeedControls.from_yaml(file)
+    )
+
+
+def test_seed_queue_needs_the_main_fits_and_records_its_seeds(job):
+    stage_prepare(job)
+    seeds = seed_job(job)
+    fits = seeds.fits()
+    assert [fit.label for fit in fits[:4]] == [
+        "seeds/r1/IND-2__completed",
+        "seeds/r1/IND-2__failed",
+        "seeds/r1/CYL-1__completed",
+        "seeds/r1/CYL-1__failed",
+    ]
+    assert len(fits) == 16 and fits[-1].label == "seeds/r2/CYL-2__failed"
+    execute, calls = fake_fit(seeds)
+    with pytest.raises(StageError, match="main fit"):
+        run_fits(seeds, fits, execute=execute)
+    with pytest.raises(StageError, match="main fit"):
+        xpass_fits.plan(seeds, fits)
+    assert calls == []
+
+    main = [fit for fit in job.fits() if not fit.group]
+    run_fits(job, main, execute=fake_fit(job)[0])
+    reports = {fit.label: job.report_file(fit).read_text() for fit in main}
+    main_log = job.fit_log.read_text()
+    rows = xpass_fits.plan(seeds, fits)
+    assert [row.state for row in rows] == [""] * 16
+
+    first = run_fits(seeds, fits[:3], execute=execute)
+    assert [o.action for o in first] == [RAN] * 3
+    outcomes = run_fits(seeds, fits, execute=execute)
+    assert [o.action for o in outcomes] == [SKIPPED] * 3 + [RAN] * 13
+    assert calls == [fit.label for fit in fits]
+    assert all(o.state == CONVERGED for o in outcomes)
+    assert [o.action for o in run_fits(seeds, fits, execute=execute)] == [SKIPPED] * 16
+
+    manifest = json.loads(job.data_paths.manifest.read_text())
+    for fit in fits:
+        report_file = job.root / f"results/models/xpass/seeds/r{fit.replicate}/{fit.name}.fit.json"
+        report = json.loads(report_file.read_text())
+        main_report = json.loads(job.report_file(main_fit(job.controls, fit)).read_text())
+        sha256 = manifest["classes"][fit.class_name]["sha256"]
+        assert report["data"]["sha256"] == main_report["data"]["sha256"] == sha256
+        assert report["stream_keys"] == list(
+            fit_stream_keys("xpass-seed", fit.class_name, fit.replicate)
+        )
+        record = report["seed_replicate"]
+        assert record["stream"] == "xpass-seed" and record["class"] == fit.class_name
+        assert record["replicate"] == fit.replicate
+        assert record["stream_keys"] == report["stream_keys"]
+        assert record["entropy"] == 11 == report["master_seed"]
+        assert record["subsample_spawn_key"] == [zlib.crc32(b"init-subsample"), *fit.stream_keys]
+        assert record["data_file"] == f"data/xpass/train_{fit.class_name}.parquet"
+        assert record["data_sha256"] == sha256 and record["same_data_as_main_fit"] is True
+        assert record["main_fit"] == {
+            "report": f"results/models/xpass/{fit.name}.fit.json",
+            "stream": "xpass",
+            "stream_keys": list(fit_stream_keys("xpass", fit.class_name)),
+            "data_sha256": sha256,
+        }
+        assert fit_state(seeds, fit, manifest) == CONVERGED
+    # One line per seed fit in its own log; the main fits and their log did not change.
+    lines = (job.root / "data/logs/xpass/seeds/fits.log").read_text().splitlines()
+    assert [line.split()[1] for line in lines] == [fit.label for fit in fits]
+    assert {fit.label: job.report_file(fit).read_text() for fit in main} == reports
+    assert job.fit_log.read_text() == main_log
+
+
+def test_a_seed_fit_without_its_record_gets_it_on_a_restart(job):
+    stage_prepare(job)
+    run_fits(job, [fit for fit in job.fits() if not fit.group], execute=fake_fit(job)[0])
+    seeds = seed_job(job, replicates=(1,))
+    fit = seeds.fits()[0]
+    execute, calls = fake_fit(seeds)
+    run_fits(seeds, [fit], execute=execute)
+    file = seeds.report_file(fit)
+    report = json.loads(file.read_text())
+    # A stop between the end of the fit process and the record.
+    del report["seed_replicate"]
+    file.write_text(json.dumps(report))
+    outcome = run_fits(seeds, [fit], execute=execute)[0]
+    assert outcome.action == SKIPPED and len(calls) == 1
+    assert json.loads(file.read_text())["seed_replicate"]["replicate"] == 1
+
+
+def test_seed_fits_need_main_fits_of_the_present_class_file(job):
+    stage_prepare(job)
+    main = [fit for fit in job.fits() if not fit.group]
+    run_fits(job, main, execute=fake_fit(job)[0])
+    seeds = seed_job(job)
+    report_file = job.report_file(main[1])
+    report = json.loads(report_file.read_text())
+    report_file.write_text(json.dumps({**report, "data": {"sha256": "0" * 64}}))
+    with pytest.raises(StageError, match=f"main fit {main[1].label} was made from another"):
+        run_fits(seeds, seeds.fits(), execute=fake_fit(seeds)[0])
+    # A main fit in the folder of a seed replicate has other stream keys: stale.
+    seeds_fit = seeds.fits()[0]
+    report_file.write_text(json.dumps(report))
+    seeds.report_file(seeds_fit).parent.mkdir(parents=True)
+    for file in (seeds.model_file, seeds.report_file):
+        file(seeds_fit).write_text(file(main_fit(job.controls, seeds_fit)).read_text())
+    manifest = xpass_fits.checked_manifest(seeds)
+    assert fit_state(seeds, seeds_fit, manifest) == STALE
+
+
+def test_script_fits_a_seed_replicate(job, capsys):
+    seeds = seed_job(job, replicates=(1,))
+    arguments = ["--config", str(job.root / "configs" / "xpass.yaml"), "--root", str(job.root)]
+    seed_config = ["--seeds", str(job.root / "configs" / "xpass_seeds.yaml")]
+    assert script.main(["prepare", *arguments]) == 0
+    with pytest.raises(SystemExit):
+        script.main(["prepare", *arguments, *seed_config])
+    capsys.readouterr()
+    assert script.main(["fit", *arguments, *seed_config, "--only", "seeds/r1/IND-2"]) == 2
+    assert script.main(["fit", *arguments, "--only", "IND-2"]) == 0
+    capsys.readouterr()
+
+    # The other seed replicates have no main fits yet.
+    assert script.main(["plan", *arguments, *seed_config]) == 2
+    assert script.main(["plan", *arguments, *seed_config, "--only", "seeds/r1/IND-2"]) == 0
+    printed = capsys.readouterr().out
+    assert printed.count("to fit") == 2 and "seeds/r1/IND-2__failed" in printed
+    assert script.main(["fit", *arguments, *seed_config, "--only", "seeds/r1/IND-2"]) == 0
+    printed = capsys.readouterr().out
+    assert "seeds/r1/IND-2__completed: converged (ran)" in printed
+    assert "seeds/r1/IND-2__failed: converged (ran)" in printed
+    for name in CLASS_LABELS:
+        report = json.loads(
+            (job.root / f"results/models/xpass/seeds/r1/IND-2__{name}.fit.json").read_text()
+        )
+        main = json.loads((job.root / f"results/models/xpass/IND-2__{name}.fit.json").read_text())
+        assert report["status"] == CONVERGED
+        assert report["stream_keys"] == list(fit_stream_keys("xpass-seed", name, 1))
+        assert report["data"] == main["data"]
+        assert report["seed_replicate"]["same_data_as_main_fit"] is True
+        # Other seeds, same data: another subsample and other starts.
+        assert report["search_log_likelihoods"] != main["search_log_likelihoods"]
+        assert (job.root / f"data/logs/xpass/seeds/r1/fit_IND-2__{name}.log").exists()
+    assert len((job.root / "data/logs/xpass/seeds/fits.log").read_text().splitlines()) == 2
+    assert len((job.root / "data/logs/xpass/fits.log").read_text().splitlines()) == 2
+    assert seeds.fit_log == job.root / "data/logs/xpass/seeds/fits.log"

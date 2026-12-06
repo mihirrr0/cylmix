@@ -1,0 +1,204 @@
+{
+ "label": "post hoc, not part of H1",
+ "split": "val",
+ "phase5": {
+  "pairs": [
+   {
+    "budget": "B1",
+    "model": "CYL-4",
+    "q": 71,
+    "reference": "GMM4-5",
+    "q_reference": 74
+   },
+   {
+    "budget": "B2",
+    "model": "CYL-8",
+    "q": 143,
+    "reference": "GMM4-10",
+    "q_reference": 149
+   },
+   {
+    "budget": "B3",
+    "model": "CYL-16",
+    "q": 287,
+    "reference": "GMM4-19",
+    "q_reference": 284
+   },
+   {
+    "budget": "B4",
+    "model": "CYL-32",
+    "q": 575,
+    "reference": "GMM4-38",
+    "q_reference": 569
+   }
+  ],
+  "metrics": [
+   "F_B",
+   "J_B"
+  ],
+  "pass_sets": {
+   "val": {
+    "competition": "all competitions",
+    "seed_keys": [
+     51
+    ]
+   }
+  },
+  "score_files": {
+   "val": [
+    "data/scores/CYL-4__val.parquet",
+    "data/scores/GMM4-5__val.parquet",
+    "data/scores/CYL-8__val.parquet",
+    "data/scores/GMM4-10__val.parquet",
+    "data/scores/CYL-16__val.parquet",
+    "data/scores/GMM4-19__val.parquet",
+    "data/scores/CYL-32__val.parquet",
+    "data/scores/GMM4-38__val.parquet",
+    "data/scores/IND-6__val.parquet",
+    "data/scores/IND-12__val.parquet",
+    "data/scores/IND-24__val.parquet",
+    "data/scores/IND-48__val.parquet"
+   ]
+  },
+  "reproduction_of_phase5": {
+   "file": "results/tables/main/val/paired_differences.csv",
+   "comparison": "CYL minus IND",
+   "metrics": [
+    "F_B",
+    "J_B"
+   ],
+   "passes": [
+    "val",
+    "val/competition 2",
+    "val/competition 11",
+    "val/competition 12",
+    "val/competition 7"
+   ],
+   "n_rows_compared": 40,
+   "max_abs_difference": 0.0,
+   "counts_equal": true,
+   "identical": true
+  }
+ },
+ "destination": {
+  "pairs": [
+   {
+    "budget": "B1",
+    "model": "CYL-4",
+    "q": 71,
+    "reference": "GMM4-5",
+    "q_reference": 74
+   },
+   {
+    "budget": "B2",
+    "model": "CYL-8",
+    "q": 143,
+    "reference": "GMM4-10",
+    "q_reference": 149
+   },
+   {
+    "budget": "B3",
+    "model": "CYL-16",
+    "q": 287,
+    "reference": "GMM4-19",
+    "q_reference": 284
+   },
+   {
+    "budget": "B4",
+    "model": "CYL-32",
+    "q": 575,
+    "reference": "GMM4-38",
+    "q_reference": 569
+   }
+  ],
+  "metrics": [
+   "log_loss",
+   "top1"
+  ],
+  "seed_keys": [
+   71
+  ],
+  "consistency_with_published_6a": {
+   "rule": "mean difference = (model - IND) - (reference - IND) of paired_vs_reference",
+   "max_abs_difference": 6.5052130349130266e-18
+  }
+ },
+ "bootstrap": {
+  "master_seed": 20261115,
+  "n_resamples": 5000,
+  "level": 0.95,
+  "stream": "bootstrap",
+  "phase5_seed_keys": {
+   "val": 51,
+   "test": 52,
+   "external": 53
+  },
+  "destination_seed_keys": {
+   "val": 71,
+   "test": 72
+  }
+ },
+ "tables": [
+  "results/tables/posthoc/val/phase5_cyl_minus_gmm4.csv",
+  "results/tables/posthoc/val/phase5_cyl_minus_gmm4.tex",
+  "results/tables/posthoc/val/destination_cyl_minus_gmm4.csv",
+  "results/tables/posthoc/val/destination_cyl_minus_gmm4.tex"
+ ],
+ "other_outputs": {
+  "endpoint_value": [
+   "results/tables/destination/val/endpoint_value_by_outcome.csv",
+   "results/tables/destination/val/endpoint_value_by_outcome.tex",
+   "results/tables/destination/val/endpoint_value_power.csv",
+   "results/tables/destination/val/endpoint_value_power.tex",
+   "results/tables/destination/val/endpoint_value.json"
+  ],
+  "relabel": [
+   "results/tables/destination/val/metrics_by_budget.tex",
+   "results/tables/destination/val/metrics_all.tex",
+   "results/tables/destination/val/paired_vs_reference.tex",
+   "results/tables/destination/val/paired_vs_transition.tex",
+   "results/figures/destination/val/xt_by_start_zone.pdf",
+   "results/figures/destination/val/xt_by_start_zone.png",
+   "results/figures/destination/val/xt_by_start_zone.csv",
+   "results/tables/destination/val/relabel.json"
+  ]
+ },
+ "checks": {
+  "phase5_reproduced": true,
+  "relabel_max_abs_difference": 0.0,
+  "value_added_max_abs_difference": 5.551115123125783e-17
+ },
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/posthoc.yaml",
+  "sha256": "fb0ef7f3bcdd79b0e55996b77188519dd40ddc274226eee258a8672fdf7a34b1",
+  "experiment": {
+   "file": "configs/experiment.yaml",
+   "sha256": "f7043089545b5d734c78c4e01fb9f91bb42bc25af9222592cf8ad184320bdc0c"
+  },
+  "budgets": {
+   "file": "configs/budgets.yaml",
+   "sha256": "1bdedcb594b642f1a21468d77600192fc0c0a78cefe04536f95509888300e197"
+  },
+  "main": {
+   "file": "configs/main_experiment.yaml",
+   "sha256": "feb9ba597a462b403b14708ae74040ba376f80592af81ca8748e06937f43d094"
+  },
+  "destination": {
+   "file": "configs/destination.yaml",
+   "sha256": "01e4d42023f9f470fc56628e46f1258784f3c76ca4aca5107d5899eb243e7ec7"
+  }
+ },
+ "final": false,
+ "git_commit": "ad1503e8c37dd71629ea19a712fe8987a70c7abc",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/posthoc.yaml",
+  "configs/xpass_seeds.yaml",
+  "scripts/06d_posthoc.py",
+  "scripts/06d_xpass.py",
+  "src/cylmix/posthoc.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

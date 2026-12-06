@@ -1,0 +1,50 @@
+% Post hoc, not part of H1 (SPEC 7.5). Predicted endpoint value by outcome of the pass.
+% Predicted endpoint value of a pass: sum over the zones of P(z | s) xT(z), compared with xT of the realized end zone (SPEC 7.2). A failed pass is valued at the zone where it ended, while the xT surface gives a failed move 0.
+% Split val: 45400 sampled passes of 227 matches, 35119 completed and 10281 failed (column completed of the pass table).
+% share: the part of the sum of the squared errors that falls on the completed or the failed passes (the two add up to 1).
+% Delta MSE: model minus reference, lower is better (a negative difference favours the model). Intervals: 95% match bootstrap on the passes of the subset, B = 5000, seed keys [71] (the keys of 6A).
+\begin{tabular}{llrrrrr}
+\toprule
+Forecaster & $q$ & RMSE all & RMSE completed & RMSE failed & share completed & share failed \\
+\midrule
+uniform & -- & $0.0331$ & $0.0191$ & $0.0599$ & $0.257$ & $0.743$ \\
+marginal & -- & $0.0331$ & $0.0190$ & $0.0599$ & $0.256$ & $0.744$ \\
+transition & -- & $0.0265$ & $0.0155$ & $0.0477$ & $0.266$ & $0.734$ \\
+IND-4 & 47 & $0.0280$ & $0.0148$ & $0.0522$ & $0.215$ & $0.785$ \\
+IND-6 & 71 & $0.0281$ & $0.0147$ & $0.0524$ & $0.211$ & $0.789$ \\
+IND-8 & 95 & $0.0279$ & $0.0145$ & $0.0522$ & $0.210$ & $0.790$ \\
+IND-12 & 143 & $0.0277$ & $0.0144$ & $0.0517$ & $0.210$ & $0.790$ \\
+IND-16 & 191 & $0.0269$ & $0.0147$ & $0.0495$ & $0.233$ & $0.767$ \\
+IND-24 & 287 & $0.0270$ & $0.0147$ & $0.0497$ & $0.229$ & $0.771$ \\
+IND-32 & 383 & $0.0268$ & $0.0148$ & $0.0492$ & $0.237$ & $0.763$ \\
+IND-48 & 575 & $0.0266$ & $0.0154$ & $0.0480$ & $0.260$ & $0.740$ \\
+CYL-4 & 71 & $0.0281$ & $0.0146$ & $0.0526$ & $0.207$ & $0.793$ \\
+CYL-8 & 143 & $0.0278$ & $0.0145$ & $0.0519$ & $0.211$ & $0.789$ \\
+CYL-16 & 287 & $0.0265$ & $0.0156$ & $0.0477$ & $0.268$ & $0.732$ \\
+CYL-32 & 575 & $0.0265$ & $0.0154$ & $0.0479$ & $0.260$ & $0.740$ \\
+HIERF-4 & 71 & $0.0281$ & $0.0146$ & $0.0525$ & $0.209$ & $0.791$ \\
+HIERF-8 & 143 & $0.0277$ & $0.0145$ & $0.0517$ & $0.211$ & $0.789$ \\
+HIERF-16 & 287 & $0.0271$ & $0.0144$ & $0.0504$ & $0.219$ & $0.781$ \\
+HIERF-32 & 575 & $0.0267$ & $0.0150$ & $0.0488$ & $0.243$ & $0.757$ \\
+HIERI-4 & 71 & $0.0282$ & $0.0146$ & $0.0527$ & $0.209$ & $0.791$ \\
+HIERI-8 & 143 & $0.0278$ & $0.0145$ & $0.0518$ & $0.211$ & $0.789$ \\
+HIERI-16 & 287 & $0.0269$ & $0.0147$ & $0.0497$ & $0.231$ & $0.769$ \\
+HIERI-32 & 575 & $0.0269$ & $0.0147$ & $0.0495$ & $0.230$ & $0.770$ \\
+GMM4-5 & 74 & $0.0278$ & $0.0146$ & $0.0519$ & $0.212$ & $0.788$ \\
+GMM4-10 & 149 & $0.0273$ & $0.0151$ & $0.0500$ & $0.238$ & $0.762$ \\
+GMM4-19 & 284 & $0.0267$ & $0.0157$ & $0.0480$ & $0.267$ & $0.733$ \\
+GMM4-38 & 569 & $0.0264$ & $0.0156$ & $0.0475$ & $0.270$ & $0.730$ \\
+\bottomrule
+\end{tabular}
+
+\begin{tabular}{lllrrr}
+\toprule
+Budget & Model & Reference & $\Delta$MSE all & $\Delta$MSE completed & $\Delta$MSE failed \\
+\midrule
+B1 & CYL-4 & IND-6 & $3.2\times10^{-6}$ [$-7.2\times10^{-8}$, $6.5\times10^{-6}$] & $-2.9\times10^{-6}$ [$-5.3\times10^{-6}$, $-6.3\times10^{-7}$] & $2.4\times10^{-5}$ [$1.2\times10^{-5}$, $3.7\times10^{-5}$] \\
+B2 & CYL-8 & IND-12 & $5.8\times10^{-6}$ [$3.5\times10^{-6}$, $8.1\times10^{-6}$] & $2.1\times10^{-6}$ [$7.6\times10^{-7}$, $3.4\times10^{-6}$] & $1.9\times10^{-5}$ [$9.0\times10^{-6}$, $2.8\times10^{-5}$] \\
+B3 & CYL-16 & IND-24 & $-2.3\times10^{-5}$ [$-3.3\times10^{-5}$, $-1.4\times10^{-5}$] & $2.8\times10^{-5}$ [$2.2\times10^{-5}$, $3.4\times10^{-5}$] & $-2.0\times10^{-4}$ [$-2.4\times10^{-4}$, $-1.6\times10^{-4}$] \\
+B4 & CYL-32 & IND-48 & $-3.3\times10^{-6}$ [$-9.4\times10^{-6}$, $3.2\times10^{-6}$] & $-1.0\times10^{-6}$ [$-5.7\times10^{-6}$, $3.7\times10^{-6}$] & $-1.1\times10^{-5}$ [$-3.3\times10^{-5}$, $1.2\times10^{-5}$] \\
+B4 & CYL-32 & transition & $3.7\times10^{-7}$ [$-4.6\times10^{-6}$, $5.5\times10^{-6}$] & $-4.8\times10^{-6}$ [$-8.9\times10^{-6}$, $-8.8\times10^{-7}$] & $1.8\times10^{-5}$ [$1.4\times10^{-6}$, $3.5\times10^{-5}$] \\
+\bottomrule
+\end{tabular}

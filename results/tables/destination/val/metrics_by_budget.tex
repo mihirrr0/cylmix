@@ -1,10 +1,11 @@
 % Zone forecasts, 192 zones (SPEC 7.1, 7.2). Split val: 45400 sampled passes of 227 matches (200 per match, all if fewer).
-% Lower is better: log-loss, Brier, ECE, top-label ECE, xT RMSE. Higher is better: top-1, top-5.
+% Lower is better: log-loss, Brier, ECE, top-label ECE, endpoint value RMSE. Higher is better: top-1, top-5.
+% Predicted endpoint value of a pass: sum over the zones of P(z | s) xT(z), compared with xT of the realized end zone (SPEC 7.2).
 % below floor: realized zones with a probability below 1e-12 before the zero rule.
 % 1 - P(F) and mean 1 - G(s): leak metrics of the score summary, all passes of the split.
 \begin{tabular}{llrrrrrrrrrrr}
 \toprule
-Budget & Model & $q$ & log-loss & Brier & ECE & top-label ECE & top-1 & top-5 & xT RMSE & below floor & $1 - P(\mathbb{F})$ & mean $1 - G(s)$ \\
+Budget & Model & $q$ & log-loss & Brier & ECE & top-label ECE & top-1 & top-5 & endpoint value RMSE & below floor & $1 - P(\mathbb{F})$ & mean $1 - G(s)$ \\
 \midrule
  & uniform & -- & $5.2575$ & $0.9948$ & $7.6\times10^{-7}$ & $4.9\times10^{-3}$ & $0.0052$ & $0.0260$ & $0.0331$ & 0 & -- & -- \\
  & marginal & -- & $5.1064$ & $0.9934$ & $8.7\times10^{-5}$ & $1.9\times10^{-3}$ & $0.0108$ & $0.0506$ & $0.0331$ & 0 & -- & -- \\

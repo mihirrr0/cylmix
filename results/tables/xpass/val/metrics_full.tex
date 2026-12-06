@@ -3,31 +3,33 @@
 % Lower is better: log-loss, Brier, ECE (15 equal-mass bins). Higher is better: AUC.
 % prior: the constant forecast P = training completion rate (the floor). logistic, boosting: reference classifiers; they are tuned on the validation passes, so their validation metrics are optimistic.
 % q: free parameters of one class density; the classifier has 2 q + 1. clipped: passes whose probability was outside [1e-12, 1 - 1e-12].
-\begin{tabular}{llrrrrrrr}
+% Size (SPEC 7.5): mixtures 2 q + 1 (two class densities and the prior); logistic regression: coefficients + intercept; boosting: 2 x split nodes + leaves + 1, counted from the saved model; constant forecast: 1.
+% The size column and the start-only input are post hoc, not part of H1 (SPEC 7.5).
+\begin{tabular}{llrrrrrrrr}
 \toprule
-Budget & Forecaster & $K$ & $q$ & log-loss & Brier & AUC & ECE & clipped \\
+Budget & Forecaster & $K$ & $q$ & Size & log-loss & Brier & AUC & ECE & clipped \\
 \midrule
- & prior & -- & -- & $0.5341$ & $0.1748$ & $0.5000$ & $9.9\times10^{-3}$ & 0 \\
- & logistic & -- & -- & $0.4268$ & $0.1364$ & $0.8077$ & $2.9\times10^{-2}$ & 0 \\
- & boosting & -- & -- & $0.3504$ & $0.1097$ & $0.8750$ & $3.7\times10^{-3}$ & 0 \\
+ & prior & -- & -- & 1 & $0.5341$ & $0.1748$ & $0.5000$ & $9.9\times10^{-3}$ & 0 \\
+ & logistic & -- & -- & 16 & $0.4268$ & $0.1364$ & $0.8077$ & $2.9\times10^{-2}$ & 0 \\
+ & boosting & -- & -- & 105{,}834 & $0.3504$ & $0.1097$ & $0.8750$ & $3.7\times10^{-3}$ & 0 \\
 \midrule
-B1 & IND-6 & 6 & 71 & $0.4102$ & $0.1269$ & $0.8366$ & $2.8\times10^{-2}$ & 0 \\
-B1 & CYL-4 & 4 & 71 & $0.3918$ & $0.1222$ & $0.8455$ & $2.2\times10^{-2}$ & 0 \\
-B1 & HIERF-4 & 4 & 71 & $0.4012$ & $0.1259$ & $0.8355$ & $2.1\times10^{-2}$ & 0 \\
-B1 & GMM4-5 & 5 & 74 & $0.4105$ & $0.1305$ & $0.8283$ & $2.7\times10^{-2}$ & 0 \\
+B1 & IND-6 & 6 & 71 & 143 & $0.4102$ & $0.1269$ & $0.8366$ & $2.8\times10^{-2}$ & 0 \\
+B1 & CYL-4 & 4 & 71 & 143 & $0.3918$ & $0.1222$ & $0.8455$ & $2.2\times10^{-2}$ & 0 \\
+B1 & HIERF-4 & 4 & 71 & 143 & $0.4012$ & $0.1259$ & $0.8355$ & $2.1\times10^{-2}$ & 0 \\
+B1 & GMM4-5 & 5 & 74 & 149 & $0.4105$ & $0.1305$ & $0.8283$ & $2.7\times10^{-2}$ & 0 \\
 \midrule
-B2 & IND-12 & 12 & 143 & $0.3883$ & $0.1216$ & $0.8495$ & $2.6\times10^{-2}$ & 0 \\
-B2 & CYL-8 & 8 & 143 & $0.3901$ & $0.1218$ & $0.8531$ & $2.8\times10^{-2}$ & 0 \\
-B2 & HIERF-8 & 8 & 143 & $0.3905$ & $0.1218$ & $0.8471$ & $2.5\times10^{-2}$ & 0 \\
-B2 & GMM4-10 & 10 & 149 & $0.3886$ & $0.1225$ & $0.8498$ & $2.1\times10^{-2}$ & 0 \\
+B2 & IND-12 & 12 & 143 & 287 & $0.3883$ & $0.1216$ & $0.8495$ & $2.6\times10^{-2}$ & 0 \\
+B2 & CYL-8 & 8 & 143 & 287 & $0.3901$ & $0.1218$ & $0.8531$ & $2.8\times10^{-2}$ & 0 \\
+B2 & HIERF-8 & 8 & 143 & 287 & $0.3905$ & $0.1218$ & $0.8471$ & $2.5\times10^{-2}$ & 0 \\
+B2 & GMM4-10 & 10 & 149 & 299 & $0.3886$ & $0.1225$ & $0.8498$ & $2.1\times10^{-2}$ & 0 \\
 \midrule
-B3 & IND-24 & 24 & 287 & $0.3801$ & $0.1189$ & $0.8571$ & $2.1\times10^{-2}$ & 0 \\
-B3 & CYL-16 & 16 & 287 & $0.3763$ & $0.1176$ & $0.8606$ & $1.9\times10^{-2}$ & 0 \\
-B3 & HIERF-16 & 16 & 287 & $0.3845$ & $0.1204$ & $0.8549$ & $2.5\times10^{-2}$ & 0 \\
-B3 & GMM4-19 & 19 & 284 & $0.3661$ & $0.1153$ & $0.8648$ & $1.4\times10^{-2}$ & 0 \\
+B3 & IND-24 & 24 & 287 & 575 & $0.3801$ & $0.1189$ & $0.8571$ & $2.1\times10^{-2}$ & 0 \\
+B3 & CYL-16 & 16 & 287 & 575 & $0.3763$ & $0.1176$ & $0.8606$ & $1.9\times10^{-2}$ & 0 \\
+B3 & HIERF-16 & 16 & 287 & 575 & $0.3845$ & $0.1204$ & $0.8549$ & $2.5\times10^{-2}$ & 0 \\
+B3 & GMM4-19 & 19 & 284 & 569 & $0.3661$ & $0.1153$ & $0.8648$ & $1.4\times10^{-2}$ & 0 \\
 \midrule
-B4 & IND-48 & 48 & 575 & $0.3689$ & $0.1160$ & $0.8636$ & $1.4\times10^{-2}$ & 0 \\
-B4 & CYL-32 & 32 & 575 & $0.3599$ & $0.1132$ & $0.8698$ & $1.1\times10^{-2}$ & 0 \\
-B4 & HIERF-32 & 32 & 575 & $0.3711$ & $0.1166$ & $0.8615$ & $1.5\times10^{-2}$ & 0 \\
+B4 & IND-48 & 48 & 575 & 1{,}151 & $0.3689$ & $0.1160$ & $0.8636$ & $1.4\times10^{-2}$ & 0 \\
+B4 & CYL-32 & 32 & 575 & 1{,}151 & $0.3599$ & $0.1132$ & $0.8698$ & $1.1\times10^{-2}$ & 0 \\
+B4 & HIERF-32 & 32 & 575 & 1{,}151 & $0.3711$ & $0.1166$ & $0.8615$ & $1.5\times10^{-2}$ & 0 \\
 \bottomrule
 \end{tabular}

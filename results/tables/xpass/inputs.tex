@@ -1,0 +1,12 @@
+% Inputs of the completion forecast (post hoc, not part of H1, SPEC 7.5).
+% theta: direction of the pass, ell: log length; both come from the recorded end point of the pass.
+% The population filter r >= 1 m (SPEC section 2) uses the recorded end point for every input: the passes that are scored are the same for the three inputs.
+\begin{tabular}{llll}
+\toprule
+Input & Quantities & Known before the pass & From the recorded end point \\
+\midrule
+start only & s\_x, s\_y & yes & no \\
+start + direction & s\_x, s\_y, theta & no & yes \\
+full & s\_x, s\_y, ell, theta & no & yes \\
+\bottomrule
+\end{tabular}

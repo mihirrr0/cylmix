@@ -29,12 +29,24 @@ Label shuffle (SPEC 7.3, "NC2"): a metric is computed for each of n permutations
 training labels. ``t_summary`` gives the mean, the standard deviation
 ``s = sqrt(sum_r (v_r - mean)^2 / (n - 1))`` and the t interval of the mean,
 ``mean +- t_{(1 + level) / 2, n - 1} * s / sqrt(n)`` (2.228 for n = 11 and level 0.95).
+
+Players (SPEC 7.5, "completion above model expectation"): the score of a player is
+``100 * mean(y - p)`` over the passes of the player. A subset mean on the drawn matches of
+resample b is ``R_b = sum_m c_bm T_m / sum_m c_bm n_m``, with ``T_m`` the sum of the
+values and ``n_m`` the number of passes of the subset in match m (``ratio_replicates``);
+this is the statistic of ``cylmix.stats.paired_bootstrap`` on the rows of the subset,
+with the draws of the whole split. Position groups of a pass from its ``position``:
+"Goalkeeper" is GK, a name with "Back" is DEF, a name with "Midfield" is MID, every other
+name is FWD; a pass without a position has no group. Split-half: the matches of a player
+sorted by (date, match id) and alternated into two halves; the Spearman-Brown value of a
+correlation r is ``2 r / (1 + r)``.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+import pandas as pd
 from scipy import sparse
 from scipy import stats as scipy_stats
 
@@ -350,3 +362,126 @@ def t_summary(
         contains_centre=bool(lower <= centre <= upper),
     )
     return out
+
+
+# ----- players (SPEC 7.5) --------------------------------------------------------------
+
+GOALKEEPER, DEFENDER, MIDFIELDER, FORWARD = "GK", "DEF", "MID", "FWD"
+# Order of the groups; it breaks a tie of the most frequent group of a player.
+POSITION_GROUPS: tuple[str, ...] = (GOALKEEPER, DEFENDER, MIDFIELDER, FORWARD)
+# The group of a pass without a position.
+UNMAPPED = ""
+
+
+def position_groups(position: Sequence[object] | pd.Series) -> np.ndarray:
+    """The group of each pass from its ``position`` (SPEC 7.5), shape (N,), dtype object.
+
+    "Goalkeeper" is GK; a name with "Back" (also "Wing Back") is DEF; a name with
+    "Midfield" is MID; every other name is FWD. A missing position gives ``UNMAPPED``.
+    """
+    names = pd.Series(position, dtype=object).reset_index(drop=True)
+    out = np.full(len(names), UNMAPPED, dtype=object)
+    known = names.notna().to_numpy()
+    text = names[known].astype(str)
+    out[known] = np.where(
+        text == "Goalkeeper",
+        GOALKEEPER,
+        np.where(
+            text.str.contains("Back", regex=False),
+            DEFENDER,
+            np.where(text.str.contains("Midfield", regex=False), MIDFIELDER, FORWARD),
+        ),
+    )
+    return out
+
+
+def player_groups(player_id: np.ndarray, group: np.ndarray) -> pd.Series:
+    """The most frequent group of the passes of each player (ties: the order GK, DEF, MID,
+    FWD); passes without a group are not counted. Index: player id."""
+    frame = pd.DataFrame({"player_id": np.asarray(player_id), "group": np.asarray(group)})
+    frame = frame[frame["group"] != UNMAPPED]
+    counts = (
+        frame.groupby(["player_id", "group"])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(columns=list(POSITION_GROUPS), fill_value=0)
+    )
+    # idxmax keeps the first column of the largest count: the order of POSITION_GROUPS.
+    return counts.idxmax(axis=1).rename("group")
+
+
+def match_sums(
+    values: np.ndarray, rows: np.ndarray, match_of_row: np.ndarray, n_matches: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Per-match sum of ``values`` and number of passes over the rows of the mask ``rows``."""
+    rows = np.asarray(rows, dtype=bool)
+    matches = np.asarray(match_of_row)[rows]
+    sums = np.bincount(matches, weights=np.asarray(values, dtype=float)[rows], minlength=n_matches)
+    counts = np.bincount(matches, minlength=n_matches).astype(float)
+    return sums, counts
+
+
+def ratio_replicates(sums: np.ndarray, counts: np.ndarray, draw_counts: np.ndarray) -> np.ndarray:
+    """``R_b = sum_m c_bm T_m / sum_m c_bm n_m`` for each resample, shape (B,).
+
+    ``sums`` and ``counts`` have one column per match (M,) or a row per subset (P, M);
+    the result is then (B, P). A resample without a pass of the subset gives NaN.
+    """
+    numerator = draw_counts @ np.asarray(sums, dtype=float).T
+    denominator = draw_counts @ np.asarray(counts, dtype=float).T
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(
+            denominator > 0.0, numerator / np.where(denominator > 0, denominator, 1), np.nan
+        )
+
+
+def split_halves(player_id: np.ndarray, match_id: np.ndarray, match_date: np.ndarray) -> np.ndarray:
+    """Half (0 or 1) of each pass: the matches of its player sorted by (date, match id),
+    the first, third, ... match in half 0 and the second, fourth, ... in half 1."""
+    frame = pd.DataFrame(
+        {
+            "player_id": np.asarray(player_id),
+            "match_id": np.asarray(match_id),
+            "match_date": np.asarray(match_date).astype(str),
+        }
+    )
+    matches = frame.drop_duplicates(["player_id", "match_id"]).sort_values(
+        ["player_id", "match_date", "match_id"], kind="stable"
+    )
+    if matches.duplicated(["player_id", "match_id"]).any():
+        raise ValueError("a match has more than one date")
+    matches["half"] = matches.groupby("player_id").cumcount() % 2
+    merged = frame.merge(matches[["player_id", "match_id", "half"]], how="left", validate="m:1")
+    return merged["half"].to_numpy(dtype=np.int8)
+
+
+def spearman_brown(r: float) -> float:
+    """Reliability of the whole from the correlation r of two halves: 2 r / (1 + r)."""
+    return float(2.0 * r / (1.0 + r))
+
+
+def half_correlations(first: np.ndarray, second: np.ndarray) -> dict[str, float | int]:
+    """Pearson and Spearman correlation of the two half scores and Spearman-Brown of each."""
+    first, second = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
+    pearson = float(scipy_stats.pearsonr(first, second).statistic)
+    spearman = float(scipy_stats.spearmanr(first, second).statistic)
+    return {
+        "n_players": int(first.size),
+        "pearson": pearson,
+        "spearman": spearman,
+        "spearman_brown_pearson": spearman_brown(pearson),
+        "spearman_brown_spearman": spearman_brown(spearman),
+    }
+
+
+def descending_ranks(scores: np.ndarray) -> np.ndarray:
+    """Rank of each column in each row, 1 = highest score, shape of ``scores`` (B, P).
+
+    NaN (a player without a pass in the resample) is ranked after every number; a tie
+    keeps the column order.
+    """
+    keyed = np.where(np.isnan(scores), np.inf, -np.asarray(scores, dtype=float))
+    order = np.argsort(keyed, axis=1, kind="stable")
+    ranks = np.empty_like(order)
+    np.put_along_axis(ranks, order, np.arange(1, scores.shape[1] + 1)[None, :], axis=1)
+    return ranks

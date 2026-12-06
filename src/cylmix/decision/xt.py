@@ -1,4 +1,4 @@
-"""How much threat does a pass create? The grid xT surface of SPEC section 7.2.
+"""Grid xT surface of SPEC section 7.2: the zone values behind the predicted endpoint value.
 
 The value xT(z) of a zone is the probability that the team scores from a ball in z when
 it either shoots or moves the ball (pass or carry) and then goes on from the new zone:

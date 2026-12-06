@@ -1,0 +1,4 @@
+input,input_label,quantities,known_before_the_pass,derived_from_recorded_end_point,columns_read,population_filter
+start,start only,"s_x, s_y",yes,no,"s_x, s_y","r >= 1 m, from the recorded end point"
+prepass,start + direction,"s_x, s_y, theta",no,yes (theta = direction from the start to the end),"s_x, s_y, theta","r >= 1 m, from the recorded end point"
+full,full,"s_x, s_y, ell, theta",no,yes (ell = log length and theta = direction from the start to the end),"s_x, s_y, ell, theta","r >= 1 m, from the recorded end point"

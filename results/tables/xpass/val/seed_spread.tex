@@ -1,0 +1,24 @@
+% Seed spread of the completion forecast, CYL minus IND log-loss (post hoc, not part of H1, SPEC 7.5). Split val.
+% Fit uncertainty: 3 CYL fits x 3 IND fits (the main fit r = 0 and the seed replicates r = [1, 2]), 9 gaps; stable across seeds when all 9 have the same sign (rule fixed before any result).
+% Match uncertainty, beside it and never combined with it: 95% match-bootstrap interval of the main pair, B = 5000, seed keys [81].
+\begin{tabular}{llrrrrr}
+\toprule
+Budget & Input & 9 gaps (min to max) & Range & $<0$ & Stable & Main pair, match interval \\
+\midrule
+B1 & full & $-0.0184$ to $-0.0120$ & $0.0065$ & 9/9 & yes & $-0.0184$ [$-0.0200$, $-0.0167$] \\
+B1 & start + direction & $-0.0149$ to $-0.0092$ & $0.0056$ & 9/9 & yes & $-0.0148$ [$-0.0160$, $-0.0137$] \\
+B1 & start only & $-0.0086$ to $-0.0054$ & $0.0032$ & 9/9 & yes & $-0.0086$ [$-0.0095$, $-0.0077$] \\
+\midrule
+B2 & full & $0.0006$ to $0.0025$ & $0.0019$ & 0/9 & yes & $0.0018$ [$0.0005$, $0.0031$] \\
+B2 & start + direction & $0.0015$ to $0.0029$ & $0.0014$ & 0/9 & yes & $0.0029$ [$0.0020$, $0.0038$] \\
+B2 & start only & $0.0034$ to $0.0039$ & $0.0005$ & 0/9 & yes & $0.0034$ [$0.0030$, $0.0039$] \\
+\midrule
+B3 & full & $-0.0090$ to $-0.0034$ & $0.0057$ & 9/9 & yes & $-0.0038$ [$-0.0048$, $-0.0029$] \\
+B3 & start + direction & $-0.0030$ to $-0.0003$ & $0.0027$ & 9/9 & yes & $-0.0003$ [$-0.0009$, $0.0003$] \\
+B3 & start only & $-0.0005$ to $0.0006$ & $0.0011$ & 5/9 & no & $0.0004$ [$0.0001$, $0.0006$] \\
+\midrule
+B4 & full & $-0.0090$ to $-0.0065$ & $0.0025$ & 9/9 & yes & $-0.0090$ [$-0.0099$, $-0.0080$] \\
+B4 & start + direction & $-0.0032$ to $-0.0019$ & $0.0013$ & 9/9 & yes & $-0.0030$ [$-0.0036$, $-0.0024$] \\
+B4 & start only & $-0.0005$ to $0.0000$ & $0.0005$ & 9/9 & yes & $-0.0005$ [$-0.0007$, $-0.0003$] \\
+\bottomrule
+\end{tabular}

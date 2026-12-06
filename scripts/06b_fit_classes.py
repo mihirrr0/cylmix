@@ -6,6 +6,8 @@
     uv run python scripts/06b_fit_classes.py fit --only CYL-4
     uv run python scripts/06b_fit_classes.py fit --skip-family GMM4
     uv run python scripts/06b_fit_classes.py fit --only nc2-replicates
+    uv run python scripts/06b_fit_classes.py plan --seeds configs/xpass_seeds.yaml
+    uv run python scripts/06b_fit_classes.py fit --seeds configs/xpass_seeds.yaml
 
 ``prepare``  the training passes split into the completed and the failed class, the same
              split after each permutation of the labels (control NC2, replicates
@@ -28,6 +30,12 @@ Names for ``--only``: a fit (``CYL-4__failed``, ``nc2/CYL-8__failed``,
 fits of its replicate 3 (``nc2/r3``) or the fits of all replicates r >= 1
 (``nc2-replicates``). The fits of these replicates are the last ones of the queue.
 
+With ``--seeds`` the stages ``plan`` and ``fit`` work on the seed replicates of SPEC
+section 7.5 instead: the main IND and CYL class fits fitted again with new seeds on the
+same class files, in ``results/models/xpass/seeds/r<r>/``, one line per finished fit in
+``data/logs/xpass/seeds/fits.log``. They need the main fits. Their names for ``--only``:
+``seeds/r1/CYL-4__failed``, ``seeds/r1/CYL-4``, ``seeds/r1`` or ``seeds``.
+
 Only the training split is read. The settings are in ``configs/xpass.yaml``.
 """
 
@@ -41,6 +49,7 @@ from cylmix.decision.xpass_data import data_groups, manifest_entries, read_manif
 from cylmix.decision.xpass_fits import (
     CONVERGED,
     Job,
+    SeedControls,
     StageError,
     XPassControls,
     plan,
@@ -68,6 +77,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", type=Path, default=ROOT, help="git repository of the code")
     parser.add_argument("--only", nargs="+", metavar="NAME", help="fits to plan or to run")
     parser.add_argument(
+        "--seeds",
+        type=Path,
+        metavar="CONFIG",
+        help="plan or fit the seed replicates of this config (configs/xpass_seeds.yaml)",
+    )
+    parser.add_argument(
         "--skip-family", nargs="+", default=[], metavar="FAMILY", help="families to leave out"
     )
     parser.add_argument("--force", action="store_true", help="prepare: write the files again")
@@ -80,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
         help="fit: run again the fits that ended as max-iterations or numerical-failure",
     )
     args = parser.parse_args(argv)
+    if args.seeds is not None and args.stage == "prepare":
+        parser.error("the seed replicates read the class files of the main fits: no --seeds here")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     signal.signal(signal.SIGTERM, _terminate)
 
@@ -87,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
         controls=XPassControls.from_yaml(args.config),
         root=args.root.resolve(),
         repo=args.repo.resolve(),
+        seeds=None if args.seeds is None else SeedControls.from_yaml(args.seeds),
     )
     try:
         fits = select_fits(job.fits(), args.only, args.skip_family)

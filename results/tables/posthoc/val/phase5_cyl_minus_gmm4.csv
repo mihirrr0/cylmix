@@ -1,0 +1,9 @@
+label,passes,split,competition_id,competition,budget,model,q,reference,q_reference,metric,mean_difference,lower,upper,n_rows,n_matches,seed_keys,n_resamples
+"post hoc, not part of H1",val,val,,all competitions,B1,CYL-4,71,GMM4-5,74,F_B,-0.013649166768131722,-0.016676985751154495,-0.010554523284577677,195853,227,[51],5000
+"post hoc, not part of H1",val,val,,all competitions,B1,CYL-4,71,GMM4-5,74,J_B,-0.03477056560491867,-0.03830710038609134,-0.03118939220262515,195853,227,[51],5000
+"post hoc, not part of H1",val,val,,all competitions,B2,CYL-8,143,GMM4-10,149,F_B,-0.033804563898777985,-0.0370085841692604,-0.030639091454625574,195853,227,[51],5000
+"post hoc, not part of H1",val,val,,all competitions,B2,CYL-8,143,GMM4-10,149,J_B,-0.04600122760758759,-0.04945737103560795,-0.042510270030913025,195853,227,[51],5000
+"post hoc, not part of H1",val,val,,all competitions,B3,CYL-16,287,GMM4-19,284,F_B,-0.009206764913966596,-0.011452883888921317,-0.006919486042723294,195853,227,[51],5000
+"post hoc, not part of H1",val,val,,all competitions,B3,CYL-16,287,GMM4-19,284,J_B,-0.012500794206134288,-0.01490574562963451,-0.01005826817827085,195853,227,[51],5000
+"post hoc, not part of H1",val,val,,all competitions,B4,CYL-32,575,GMM4-38,569,F_B,0.001641742781125067,-0.00032197997818083306,0.0035074307840361253,195853,227,[51],5000
+"post hoc, not part of H1",val,val,,all competitions,B4,CYL-32,575,GMM4-38,569,J_B,-0.0021919413653751552,-0.004238015148432068,-0.0002369427693191402,195853,227,[51],5000

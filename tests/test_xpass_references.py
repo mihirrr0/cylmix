@@ -50,12 +50,13 @@ def inputs(frame, input):
 # ----- columns -------------------------------------------------------------------------
 
 
-def test_columns_of_the_two_inputs():
+def test_columns_of_the_three_inputs():
     assert references.PASS_COLUMNS == {
         "full": ("s_x", "s_y", "ell", "theta"),
         "prepass": ("s_x", "s_y", "theta"),
+        "start": ("s_x", "s_y"),
     }
-    assert references.RAW_INPUTS == {"full": FULL, "prepass": PREPASS}
+    assert references.RAW_INPUTS == {"full": FULL, "prepass": PREPASS, "start": ("s_x", "s_y")}
 
 
 def test_raw_inputs_of_the_full_and_the_pre_pass_input(data):
@@ -93,7 +94,11 @@ def test_the_full_input_refuses_every_column_that_is_no_model_column(data, colum
 
 def test_design_matrix_has_the_raw_inputs_and_every_pairwise_product(data):
     train, _ = data
-    for input, raw_names, n_columns in (("full", FULL, 15), ("prepass", PREPASS, 10)):
+    for input, raw_names, n_columns in (
+        ("full", FULL, 15),
+        ("prepass", PREPASS, 10),
+        ("start", ("s_x", "s_y"), 3),
+    ):
         raw = references.raw_inputs(inputs(train, input), input)
         design = references.design_matrix(raw)
         products = [f"{a}*{b}" for a, b in combinations(raw_names, 2)]
@@ -101,10 +106,12 @@ def test_design_matrix_has_the_raw_inputs_and_every_pairwise_product(data):
         assert list(design.columns) == references.design_columns(raw_names)
         for a, b in combinations(raw_names, 2):
             assert np.array_equal(design[f"{a}*{b}"], raw[a] * raw[b])
-        # No square of a raw input and no column of the length in the pre-pass design.
+        # No square of a raw input and no column of the length in the start + direction design.
         assert not any(name == f"{a}*{a}" for name in design.columns for a in raw_names)
-        if input == "prepass":
+        if input in ("prepass", "start"):
             assert not any("ell" in name for name in design.columns)
+        if input == "start":
+            assert list(design.columns) == ["s_x", "s_y", "s_x*s_y"]
 
 
 def test_standardizer_uses_the_training_mean_and_sd(data):
@@ -133,7 +140,7 @@ def test_standardizer_uses_the_training_mean_and_sd(data):
 def logistic(data):
     train, val = data
     out = {}
-    for input in ("full", "prepass"):
+    for input in ("full", "prepass", "start"):
         out[input] = references.fit_logistic(
             references.raw_inputs(inputs(train, input), input),
             train["completed"].to_numpy(),
@@ -145,8 +152,12 @@ def logistic(data):
     return out
 
 
-def test_logistic_has_15_and_10_standardized_columns(logistic):
-    for input, raw_names, n_columns in (("full", FULL, 15), ("prepass", PREPASS, 10)):
+def test_logistic_has_15_10_and_3_standardized_columns(logistic):
+    for input, raw_names, n_columns in (
+        ("full", FULL, 15),
+        ("prepass", PREPASS, 10),
+        ("start", ("s_x", "s_y"), 3),
+    ):
         reference, record = logistic[input]
         assert record["n_features"] == n_columns and len(record["features"]) == n_columns
         assert record["raw_inputs"] == list(raw_names)
@@ -170,7 +181,7 @@ def test_logistic_grid_is_chosen_by_the_validation_log_loss(logistic, data):
     clipped, _ = xpass_metrics.clip_probability(probability)
     loss = xpass_metrics.log_loss(clipped, val["completed"].to_numpy())
     assert loss == pytest.approx(record["chosen"]["validation_log_loss"], rel=1e-12)
-    # The length helps on these passes: the full input beats the pre-pass input.
+    # The length helps on these passes: the full input beats the start + direction input.
     assert loss < logistic["prepass"][1]["chosen"]["validation_log_loss"]
 
 

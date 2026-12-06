@@ -14,9 +14,11 @@ For the transition matrix and the models of two families at one budget:
 - ``manager``: for three start points, the share of the real end points by zone (passes
   of the split that start within a radius of the point) next to the forecast maps. The
   maps of the models are computed at the exact point.
-- ``xt_by_start_zone``: mean forecast against mean realized xT(end zone) of the sampled
-  passes of each start zone, with the root mean square gap between the two means over
-  the start zones, weighted by the passes of each zone and without weights.
+- ``xt_by_start_zone``: mean predicted endpoint value ``sum_z P(z | s) xT(z)`` against
+  mean realized xT(end zone) of the sampled passes of each start zone, with the root mean
+  square gap between the two means over the start zones, weighted by the passes of each
+  zone and without weights. (The file keeps its name; the words a reader sees follow
+  SPEC 7.5.)
 
 Each figure is written as PDF and PNG with a CSV file of the plotted numbers, in the
 style of ``cylmix.main_figures``.
@@ -400,17 +402,31 @@ def xt_numbers(
     end_zones: np.ndarray,
     xt: np.ndarray,
 ) -> pd.DataFrame:
-    """Per forecaster and start zone: passes, mean xT forecast, mean realized xT(end zone).
+    """Per forecaster and start zone: passes, mean predicted endpoint value, mean realized
+    xT(end zone), from the floored zone forecasts (N, 192) (``endpoint_numbers``)."""
+    endpoint = {name: zone_metrics.xt_forecast(p, xt) for name, p in forecasts.items()}
+    return endpoint_numbers(endpoint, start_zones, end_zones, xt)
 
-    The two last columns repeat, in every row of a forecaster, the root mean square gap
-    between the two means over its start zones: weighted by the passes of each zone, and
-    with the same weight for every zone (``xt_gaps``).
+
+def endpoint_numbers(
+    endpoint: Mapping[str, np.ndarray],
+    start_zones: np.ndarray,
+    end_zones: np.ndarray,
+    xt: np.ndarray,
+) -> pd.DataFrame:
+    """Per forecaster and start zone: passes, mean predicted endpoint value, mean realized
+    xT(end zone).
+
+    ``endpoint[name]`` is the predicted endpoint value ``sum_z P(z | s) xT(z)`` of each
+    pass (N,). The two last columns repeat, in every row of a forecaster, the root mean
+    square gap between the two means over its start zones: weighted by the passes of each
+    zone, and with the same weight for every zone (``xt_gaps``).
     """
     counts = np.bincount(start_zones, minlength=N_ZONES)
     realized = np.bincount(start_zones, zone_metrics.xt_realized(end_zones, xt), N_ZONES)
     parts = []
-    for name, p in forecasts.items():
-        forecast = np.bincount(start_zones, zone_metrics.xt_forecast(p, xt), N_ZONES)
+    for name, values in endpoint.items():
+        forecast = np.bincount(start_zones, values, N_ZONES)
         used = counts > 0
         table = pd.DataFrame(
             {
@@ -426,6 +442,20 @@ def xt_numbers(
         table[XT_GAP_COLUMNS[1]] = float(np.sqrt(gap.mean()))
         parts.append(table)
     return pd.concat(parts, ignore_index=True)[XT_COLUMNS]
+
+
+def xt_title(what: str) -> str:
+    """Title of the figure of the predicted endpoint value by start zone."""
+    return (
+        f"Predicted endpoint value against realized xT of the end zone, by start zone ({what})\n"
+        "Predicted endpoint value = sum over the zones of P(z | s) xT(z). Marker area = passes.\n"
+        "RMS gap: root mean square over the start zones of mean predicted minus mean realized."
+    )
+
+
+def figure_what(budget: str, split: str, n_sampled: int) -> str:
+    """The part of a title that names the budget, the split and the sampled passes."""
+    return f"budget {budget}, split {split}, {n_sampled} sampled passes"
 
 
 def xt_gaps(numbers: pd.DataFrame) -> dict[str, dict[str, float]]:
@@ -485,7 +515,7 @@ def xt_figure(numbers: pd.DataFrame, stem: Path, title: str) -> list[Path]:
         axis.set_aspect("equal")
         _style_axis(axis)
         axis.grid(axis="x", color=GRID, linewidth=0.6)
-        axis.set_xlabel("Mean forecast xT of the end zone", fontsize=8, color=INK)
+        axis.set_xlabel("Mean predicted endpoint value", fontsize=8, color=INK)
     axes[0, 0].set_ylabel("Mean realized xT of the end zone", fontsize=8, color=INK)
     figure.suptitle(title, fontsize=9.5, color=INK, x=0.01, ha="left")
     return _save(figure, stem, numbers)
@@ -518,7 +548,7 @@ def stage_figures(job: Job, split: str) -> list[Path]:
     forecasts = {
         name: zone_metrics.floor_probabilities(p, controls.floor) for name, p in raw.items()
     }
-    what = f"budget {controls.figure_budget}, split {split}, {len(sample)} sampled passes"
+    what = figure_what(controls.figure_budget, split, len(sample))
 
     files = reliability_figure(
         reliability_numbers(
@@ -535,8 +565,7 @@ def stage_figures(job: Job, split: str) -> list[Path]:
     files += xt_figure(
         xt_table,
         out / "xt_by_start_zone",
-        f"xT forecast against realized xT by start zone, marker area = passes ({what})\n"
-        "RMS gap: root mean square over the start zones of mean forecast minus mean realized.",
+        xt_title(what),
     )
 
     passes = read_split(job, split, ["s_x", "s_y", "e_x", "e_y"], out, locked)

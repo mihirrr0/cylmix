@@ -10,13 +10,23 @@ and the forecast is
 
     P(complete | x) = pi_1 p_1(x) / (pi_1 p_1(x) + pi_0 p_0(x)) = 1 / (1 + exp(-d(x))).
 
-Two inputs:
+Three inputs (the internal key first, then the name a reader sees):
 
-- "full": x = (s, ell, theta), with the fitted densities p_c(s, ell, theta);
-- "prepass": x = (s, theta), with p_c(s, theta) = integral of p_c(s, ell, theta) d ell
-  over all ell, from the same two fits. The recorded length of a failed pass is cut by
-  the interception, so this input leaves the length out. ``log_odds_prepass`` has no
-  argument for ell, r or the end point: no step of it can read them.
+- ``full``, "full": x = (s, ell, theta), with the fitted densities p_c(s, ell, theta);
+- ``prepass``, "start + direction": x = (s, theta), with
+  p_c(s, theta) = integral of p_c(s, ell, theta) d ell over all ell, from the same two
+  fits. The recorded length of a failed pass is cut by the interception, so this input
+  leaves the length out. ``log_odds_prepass`` has no argument for ell, r or the end
+  point: no step of it can read them.
+- ``start``, "start only" (SPEC 7.5, amendment 12): x = s, with
+  p_c(s) = integral of p_c(s, ell, theta) d ell d theta, from the same two fits.
+  IND and HIERF: the Gaussian start block of each component; GMM4: the marginal
+  Gaussian of (s_x, s_y) of each component; CYL:
+  sum_j pi_j integral N(s; alpha_j[1:2] + B_j[1:2] u(theta), S_j[1:2, 1:2])
+  vM(theta; mu_j, kappa_j) d theta on the 720 angle nodes of SPEC section 6.
+  ``log_odds_start`` has no argument for theta, ell, r or the end point.
+
+The two inputs of Phase 6B are ``INPUT_KINDS``; ``ALL_INPUTS`` adds the start-only input.
 
 All densities are the fitted ones in the common measure, with no pitch conditioning.
 Before any metric the probability is clipped to [1e-12, 1 - 1e-12], and the number of
@@ -33,15 +43,29 @@ import numpy as np
 from scipy.special import expit
 
 from cylmix.models import model_from_json
+from cylmix.scoring import DEFAULT_THETA_NODES, log_prob_s
 
-InputKind = Literal["full", "prepass"]
-INPUT_KINDS: tuple[str, ...] = get_args(InputKind)
+InputKind = Literal["full", "prepass", "start"]
+ALL_INPUTS: tuple[str, ...] = get_args(InputKind)
+# The inputs of Phase 6B (SPEC 7.3); the label shuffle and its table keep these two.
+INPUT_KINDS: tuple[str, ...] = ("full", "prepass")
+START = "start"
+# The names a reader sees (SPEC 7.5, "Words"); the keys stay in files and code.
+INPUT_LABELS: dict[str, str] = {
+    "full": "full",
+    "prepass": "start + direction",
+    "start": "start only",
+}
+# Angle nodes of p(s) of CYL: the shifted periodic rule of SPEC section 6 (amendment 2).
+START_THETA_NODES = DEFAULT_THETA_NODES
 # Clip of SPEC 7.3: the log-loss of a probability of exactly 0 or 1 is infinite.
 P_FLOOR = 1.0e-12
 P_CEILING = 1.0 - 1.0e-12
 # Class names in the model file names ``<NAME>__<class>.json``.
 COMPLETED, FAILED = "completed", "failed"
 _DIM_S, _DIM_Z = 2, 3
+# Starts per block of the angle sum of CYL (memory only, no effect on the values).
+_START_CHUNK_ROWS = 256
 
 
 @dataclass(frozen=True)
@@ -142,7 +166,7 @@ def log_odds_prepass(
 ) -> np.ndarray:
     """d(x) = log pi_1 + log p_1(s, theta) - log pi_0 - log p_0(s, theta), shape (N,).
 
-    The pre-pass input of SPEC 7.3: ``s`` (N, 2) and ``theta`` (N,) only.
+    The start + direction input of SPEC 7.3: ``s`` (N, 2) and ``theta`` (N,) only.
     p_c(s, theta) = integral of p_c(s, ell, theta) d ell over all ell is the closed form
     ``log_prob_s_theta`` of each class model. An array with a length column is refused.
     """
@@ -154,26 +178,72 @@ def log_odds_prepass(
     )
 
 
+def log_prob_start(
+    model: Any, s: np.ndarray, n_nodes: int = START_THETA_NODES, n_jobs: int = 1
+) -> np.ndarray:
+    """log p(s), shape (N,), the start density of one class fit (SPEC 7.5, "start only").
+
+    IND, HIERF: log sum_j pi_j N(s; m_j[1:2], S_j[1:2, 1:2]); GMM4: the same with the
+    (s_x, s_y) block of each component; CYL: log sum_j pi_j sum_k (2 pi / n)
+    N(s; alpha_j[1:2] + B_j[1:2] u(theta_k), S_j[1:2, 1:2]) vM(theta_k; mu_j, kappa_j) on
+    the nodes theta_k = -pi + (k + 1/2) 2 pi / n (``cylmix.scoring.log_prob_s``, the
+    location part A of SPEC section 6). Only ``s`` enters.
+    """
+    s = np.asarray(s, dtype=float)
+    if s.ndim != 2 or s.shape[1] != _DIM_S:
+        raise ValueError(f"expected s (N, {_DIM_S}), got {s.shape}")
+    return log_prob_s(model, s, n_nodes=n_nodes, chunk_rows=_START_CHUNK_ROWS, n_jobs=n_jobs)
+
+
+def log_odds_start(
+    model_completed: Any,
+    model_failed: Any,
+    prior_completed: float,
+    s: np.ndarray,
+    *,
+    n_jobs: int = 1,
+) -> np.ndarray:
+    """d(x) = log pi_1 + log p_1(s) - log pi_0 - log p_0(s), shape (N,).
+
+    The start-only input of SPEC 7.5: ``s`` (N, 2) only. The function has no argument
+    for theta, ell, r or the end point; an array with more than two columns is refused.
+    """
+    return _odds(
+        log_prob_start(model_completed, s, n_jobs=n_jobs),
+        log_prob_start(model_failed, s, n_jobs=n_jobs),
+        prior_completed,
+    )
+
+
 def log_odds(
     model_completed: Any,
     model_failed: Any,
     prior_completed: float,
     x: np.ndarray,
-    theta: np.ndarray,
+    theta: np.ndarray | None = None,
     *,
     input: InputKind,
+    n_jobs: int = 1,
 ) -> np.ndarray:
-    """Log-odds d(x) of SPEC 7.3 for one of the two inputs, shape (N,).
+    """Log-odds d(x) of SPEC 7.3 and 7.5 for one of the three inputs, shape (N,).
 
-    ``input="full"`` needs ``x`` = z (N, 3) and ``input="prepass"`` needs ``x`` = s (N, 2).
-    Nothing is cut from ``x`` here: a z given to the pre-pass input raises ``ValueError``,
-    so the caller must drop the length before the call.
+    ``input="full"`` needs ``x`` = z (N, 3) and theta, ``input="prepass"`` needs
+    ``x`` = s (N, 2) and theta, and ``input="start"`` needs ``x`` = s (N, 2) and no theta.
+    Nothing is cut from ``x`` here: a z given to the start + direction input raises
+    ``ValueError``, so the caller must drop the length before the call. ``n_jobs`` is
+    used by the angle sum of the start-only input only.
     """
+    if input == START:
+        if theta is not None:
+            raise ValueError("the start-only input takes no direction (theta must be None)")
+        return log_odds_start(model_completed, model_failed, prior_completed, x, n_jobs=n_jobs)
+    if input not in INPUT_KINDS:
+        raise ValueError(f"unknown input {input!r}, expected one of {ALL_INPUTS}")
+    if theta is None:
+        raise ValueError(f"the {input} input needs theta")
     if input == "full":
         return log_odds_full(model_completed, model_failed, prior_completed, x, theta)
-    if input == "prepass":
-        return log_odds_prepass(model_completed, model_failed, prior_completed, x, theta)
-    raise ValueError(f"unknown input {input!r}, expected one of {INPUT_KINDS}")
+    return log_odds_prepass(model_completed, model_failed, prior_completed, x, theta)
 
 
 def probability_from_log_odds(log_odds: np.ndarray) -> XPassForecast:
@@ -199,15 +269,18 @@ def completion_probability(
     model_failed: Any,
     prior_completed: float,
     x: np.ndarray,
-    theta: np.ndarray,
+    theta: np.ndarray | None = None,
     *,
     input: InputKind,
+    n_jobs: int = 1,
 ) -> XPassForecast:
     """P(complete | x) = pi_1 p_1(x) / (pi_1 p_1(x) + pi_0 p_0(x)) by its log-odds (SPEC 7.3).
 
-    ``x`` is z (N, 3) for ``input="full"`` and s (N, 2) for ``input="prepass"``, as in
-    ``log_odds``.
+    ``x`` is z (N, 3) for ``input="full"`` and s (N, 2) for ``input="prepass"`` and
+    ``input="start"`` (the last one without theta), as in ``log_odds``.
     """
     return probability_from_log_odds(
-        log_odds(model_completed, model_failed, prior_completed, x, theta, input=input)
+        log_odds(
+            model_completed, model_failed, prior_completed, x, theta, input=input, n_jobs=n_jobs
+        )
     )

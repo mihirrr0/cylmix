@@ -1,0 +1,55 @@
+{
+ "forecaster": "boosting",
+ "kind": "reference",
+ "input": "start",
+ "split": "val",
+ "family": null,
+ "n_components": null,
+ "budget": null,
+ "q_budget": null,
+ "q": null,
+ "n_matches": 227,
+ "n": 195853,
+ "n_completed": 151643,
+ "completion_rate": 0.7742694776184179,
+ "mean_probability": 0.7772466543918893,
+ "log_loss": 0.5094634933047164,
+ "brier": 0.16506923015678204,
+ "auc": 0.6317077749975525,
+ "ece": 0.0041185267484502895,
+ "ece_bins": 15,
+ "n_clipped": 0,
+ "n_nonfinite": 0,
+ "min_probability": 0.256283055420655,
+ "max_probability": 0.9033464962333005,
+ "prior_completed": 0.7785455886484968,
+ "fit_notes": [],
+ "input_files": [
+  "data/xpass/references/boosting__start.joblib"
+ ],
+ "input_sha256": [
+  "a5b264be1d6dca98fc1ba3f54d18c293fe86d93c3cdc30963261ad00c0e05b49"
+ ],
+ "event_ids_sha256": "7081b7c006764c3413d23fa45ded989509c0e348f4e397bdab91e97b95a1626c",
+ "prediction_file": "data/xpass/predictions/val/boosting__start.npz",
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "smoke": false,
+ "git_commit": "ad1503e8c37dd71629ea19a712fe8987a70c7abc",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/posthoc.yaml",
+  "configs/xpass_seeds.yaml",
+  "scripts/06d_posthoc.py",
+  "scripts/06d_xpass.py",
+  "src/cylmix/posthoc.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

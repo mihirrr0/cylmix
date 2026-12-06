@@ -1,16 +1,23 @@
-"""Figures of the completion forecasts (SPEC section 7.3).
+"""Figures of the completion forecasts (SPEC sections 7.3 and 7.5).
 
 For the models of two families at one budget:
 
 - ``reliability``: forecast probability against the share of completed passes in the 15
-  equal-mass bins of the ECE (stable sort by P, ``numpy.array_split``), one panel per
-  input, with one reference classifier next to the two models. From the saved forecasts
-  of a split.
+  equal-mass bins of the ECE (stable sort by P, ``numpy.array_split``), one panel for
+  each input of Phase 6B (full; start + direction), with one reference classifier next
+  to the two models. From the saved forecasts of a split.
 - ``completion_surface``: P(complete | s, ell, theta) of one fixed pass (a length and a
   direction of the config; direction 0 points at the opponent goal, +x) on a grid of
   start points, full input, for the two models side by side and their difference. A
   start whose end point ``s + r u(theta)`` is off the pitch is masked. The surface
   needs the class fits and the prior only, no pass of any split.
+
+Phase 6D (SPEC 7.5, post hoc, not part of H1):
+
+- ``logloss_by_size``: log-loss against the size of the classifier on a log scale, one
+  panel per input (start only; start + direction; full): a line per family through its
+  budgets at 2 q + 1, the two references as points at their size and the constant
+  forecast as a dashed line. From the metric tables of a split.
 
 Each figure is written as PDF and PNG with a CSV file of the plotted numbers, in the
 style of ``cylmix.main_figures``.
@@ -59,7 +66,15 @@ from cylmix.pitch import PITCH_LENGTH, PITCH_WIDTH, on_pitch  # noqa: E402
 
 INPUT_TITLES: dict[str, str] = {
     "full": "Full input (start, length, direction)",
-    "prepass": "Pre-pass input (start, direction)",
+    "prepass": "Start + direction input",
+    "start": "Start-only input",
+}
+# Panels of the figure of log-loss against size, from the least to the most input.
+SIZE_PANELS: tuple[str, ...] = ("start", "prepass", "full")
+SIZE_TITLES: dict[str, str] = {
+    "start": "Start only",
+    "prepass": "Start + direction",
+    "full": "Full (start, length, direction)",
 }
 # The reference classifier has the colour and the marker that no family uses.
 REFERENCE_STYLE: tuple[str, str] = TRANSITION_STYLE
@@ -309,3 +324,116 @@ def stage_figures(job: Job, split: str) -> list[Path]:
     open_split(job, split)
     scored = load_scored(job, split)
     return [*reliability_stage(job, split, scored), *surface_stage(job)]
+
+
+# ----- log-loss against size (Phase 6D) ------------------------------------------------
+
+
+def size_numbers(job: Job, split: str) -> pd.DataFrame:
+    """The plotted numbers: one row per forecaster and input of the metric tables."""
+    folder = job.path("tables") / split
+    frames = []
+    for input in SIZE_PANELS:
+        file = folder / f"metrics_{input}.csv"
+        if not file.exists():
+            raise StageError(f"no table {file}: write the metric tables first")
+        table = pd.read_csv(file)
+        if table["size"].isna().any():
+            raise StageError(f"{file} has a forecaster without a size")
+        frames.append(
+            table[["input", "kind", "family", "budget", "forecaster", "size", "log_loss"]]
+        )
+    return pd.concat(frames, ignore_index=True)
+
+
+def logloss_by_size_figure(job: Job, numbers: pd.DataFrame, stem: Path, title: str) -> list[Path]:
+    """Three panels: log-loss against size (log scale), families, references, constant."""
+    figure, axes = plt.subplots(
+        1, len(SIZE_PANELS), figsize=(7.1, 3.2), layout="constrained", squeeze=False
+    )
+    handles: dict[str, Any] = {}
+    for axis, input in zip(axes[0], SIZE_PANELS, strict=True):
+        rows = numbers[numbers["input"] == input]
+        mixtures = rows[rows["kind"] == "mixture"]
+        for family, line in mixtures.groupby("family", sort=False):
+            colour, marker = FAMILY_STYLE.get(family, FALLBACK_STYLE)
+            line = line.sort_values("size")
+            (handles[family],) = axis.plot(
+                line["size"],
+                line["log_loss"],
+                color=colour,
+                marker=marker,
+                linewidth=1.2,
+                markersize=4.0,
+                markeredgecolor=SURFACE,
+                markeredgewidth=0.6,
+                label=family,
+                zorder=3,
+            )
+        for name, marker in (("logistic", "P"), ("boosting", "X")):
+            point = rows[rows["forecaster"] == name]
+            if len(point):
+                (handles[name],) = axis.plot(
+                    point["size"],
+                    point["log_loss"],
+                    linestyle="none",
+                    marker=marker,
+                    markersize=6.0,
+                    color=REFERENCE_STYLE[0] if name == "boosting" else INK,
+                    markeredgecolor=SURFACE,
+                    markeredgewidth=0.6,
+                    label=name,
+                    zorder=4,
+                )
+        floor = rows[rows["kind"] == "floor"]
+        if len(floor):
+            handles["constant P = pi_1"] = axis.axhline(
+                float(floor["log_loss"].iloc[0]),
+                color=MUTED,
+                linewidth=0.9,
+                linestyle="--",
+                label="constant P = pi_1",
+                zorder=1,
+            )
+        axis.set_xscale("log")
+        axis.set_title(SIZE_TITLES[input], fontsize=8.5, color=INK, loc="left")
+        axis.set_xlabel("Size (numbers stored, log scale)", fontsize=8, color=INK)
+        _style_axis(axis)
+    axes[0][0].set_ylabel("Log-loss (lower is better)", fontsize=8, color=INK)
+    figure.legend(
+        handles=list(handles.values()),
+        loc="outside lower center",
+        ncols=min(len(handles), 7),
+        frameon=False,
+        fontsize=7.5,
+    )
+    figure.suptitle(title, fontsize=9, color=INK, x=0.01, ha="left")
+    return _save(figure, stem, numbers)
+
+
+def logloss_by_size_stage(job: Job, split: str) -> list[Path]:
+    """Write ``logloss_by_size`` of ``split`` (PDF, PNG and the plotted numbers)."""
+    numbers = size_numbers(job, split)
+    out = job.path("figures") / split
+    n = int(pd.read_csv(job.path("tables") / split / "metrics_full.csv")["n"].iloc[0])
+    title = (
+        f"{SMOKE_TITLE if job.smoke else ''}Log-loss against size of the completion "
+        f"forecasts (split {split}, {n:,} passes; post hoc, not part of H1)\n"
+        "Mixtures at 2 q + 1; logistic: coefficients + intercept; boosting: 2 x splits + "
+        "leaves + 1."
+    )
+    files = logloss_by_size_figure(job, numbers, out / "logloss_by_size", title)
+    write_json(
+        out / "logloss_by_size.json",
+        {
+            "split": split,
+            "label": "post hoc, not part of H1",
+            "inputs": list(SIZE_PANELS),
+            "source": [
+                job.shown(job.path("tables") / split / f"metrics_{i}.csv") for i in SIZE_PANELS
+            ],
+            "figures": [job.shown(file) for file in files],
+            **job.provenance(),
+        },
+    )
+    return [*files, out / "logloss_by_size.json"]

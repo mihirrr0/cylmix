@@ -1,0 +1,39 @@
+{
+ "split": "val",
+ "label": "post hoc, not part of H1",
+ "inputs": [
+  "start",
+  "prepass",
+  "full"
+ ],
+ "source": [
+  "results/tables/xpass/val/metrics_start.csv",
+  "results/tables/xpass/val/metrics_prepass.csv",
+  "results/tables/xpass/val/metrics_full.csv"
+ ],
+ "figures": [
+  "results/figures/xpass/val/logloss_by_size.pdf",
+  "results/figures/xpass/val/logloss_by_size.png",
+  "results/figures/xpass/val/logloss_by_size.csv"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "smoke": false,
+ "git_commit": "ad1503e8c37dd71629ea19a712fe8987a70c7abc",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/posthoc.yaml",
+  "configs/xpass_seeds.yaml",
+  "scripts/06d_posthoc.py",
+  "scripts/06d_xpass.py",
+  "src/cylmix/posthoc.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

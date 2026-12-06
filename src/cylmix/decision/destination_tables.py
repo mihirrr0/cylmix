@@ -10,13 +10,19 @@ Built from the per-pass values and the summaries of the stage ``metrics``:
 A paired difference is the mean over the sampled passes of "model minus reference" of a
 per-pass value, with the match bootstrap of SPEC section 6 (``cylmix.stats``). All
 comparisons of one split use the same seed keys, so they share the resampled matches.
-Log-loss, Brier and squared xT error are losses (lower is better, a negative difference
-favours the model); top-1 and top-5 are hit rates (higher is better). Each row of a
-paired table names its reference and the direction of its metric.
+Log-loss, Brier and the squared error of the predicted endpoint value are losses (lower is
+better, a negative difference favours the model); top-1 and top-5 are hit rates (higher
+is better). Each row of a paired table names its reference and the direction of its
+metric.
+
+Words (SPEC 7.5): the forecast ``sum_z P(z | s) xT(z)`` is the "predicted endpoint value".
+The keys of the files keep their names (``xt_rmse``, ``xt_squared_error``); only the
+words of the LaTeX tables say it.
 """
 
 import logging
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -101,13 +107,24 @@ TEX_NAMES: dict[str, str] = {
     "top_label_ece": "top-label ECE",
     "top1": "top-1",
     "top5": "top-5",
-    "xt_rmse": "xT RMSE",
-    "xt_squared_error": "sq. xT error",
+    "xt_rmse": "endpoint value RMSE",
+    "xt_squared_error": "sq. endpoint value error",
     "leak_total": "$1 - P(\\mathbb{F})$",
     "leak_given_start": "mean $1 - G(s)$",
 }
 # Columns whose values are too small for a fixed number of decimals.
 SMALL: frozenset[str] = frozenset({"ece", "top_label_ece", "xt_squared_error"})
+# What the reader is told about the forecast sum_z P(z | s) xT(z) (SPEC 7.2, 7.5).
+ENDPOINT_NOTE = (
+    "Predicted endpoint value of a pass: sum over the zones of P(z | s) xT(z), compared "
+    "with xT of the realized end zone (SPEC 7.2)."
+)
+TABLE_STEMS: tuple[str, ...] = (
+    "metrics_by_budget",
+    "metrics_all",
+    "paired_vs_reference",
+    "paired_vs_transition",
+)
 
 
 def favours(metric: str, lower: float, upper: float) -> str:
@@ -201,16 +218,17 @@ def paired_table(
     seed_keys: Sequence[int],
     n_resamples: int,
     level: float,
+    metrics: Sequence[str] = VALUE_COLUMNS,
 ) -> pd.DataFrame:
     """Paired differences with match-bootstrap intervals, one row per pair and metric.
 
     ``pairs``: (budget or "", model, reference). The difference is "model minus
-    reference" of each column of ``VALUE_COLUMNS``.
+    reference" of each column of ``metrics`` (default: all of ``VALUE_COLUMNS``).
     """
     rows = []
     for budget, model, reference in pairs:
         ours, theirs = values[model], values[reference]
-        for metric in VALUE_COLUMNS:
+        for metric in metrics:
             interval = paired_bootstrap(
                 ours[metric].to_numpy(),
                 theirs[metric].to_numpy(),
@@ -297,14 +315,31 @@ def paired_latex(table: pd.DataFrame, decimals: int, notes: Sequence[str]) -> st
 # ----- the stage -----------------------------------------------------------------------
 
 
-def stage_tables(job: Job, split: str, names: Sequence[str] | None = None) -> list[Path]:
-    """Write the tables of ``split`` (CSV and LaTeX) and a record of the run."""
-    open_split(job, split)
+@dataclass
+class TableBuild:
+    """The tables of one split before any file is written.
+
+    ``record`` holds the settings of the run; the file list and the provenance are
+    added when the files are written.
+    """
+
+    split: str
+    tables: dict[str, pd.DataFrame]
+    latex: dict[str, str]
+    record: dict[str, Any]
+
+
+def build_tables(
+    job: Job, split: str, values: Mapping[str, pd.DataFrame], specs: Sequence[ModelSpec]
+) -> TableBuild:
+    """The four tables of ``split`` (CSV frames and LaTeX) from the per-pass values.
+
+    ``values`` holds the baselines and the models of ``specs`` (``load_values``). Reads
+    the summaries of the stage ``metrics`` and the score summaries; reads no pass table.
+    """
     if split not in job.controls.seed_keys:
         raise StageError(f"the split {split} has no bootstrap seed key in the config")
-    specs = job.models(names)
     available = {spec.name for spec in specs}
-    values = load_values(job, split, [*BASELINES, *(spec.name for spec in specs)])
     first = next(iter(values.values()))
     n, n_matches = len(first), int(first["match_id"].nunique())
 
@@ -340,8 +375,9 @@ def stage_tables(job: Job, split: str, names: Sequence[str] | None = None) -> li
     )
     level_notes = [
         "Zone forecasts, 192 zones (SPEC 7.1, 7.2). " + passes_note,
-        "Lower is better: log-loss, Brier, ECE, top-label ECE, xT RMSE. "
+        "Lower is better: log-loss, Brier, ECE, top-label ECE, endpoint value RMSE. "
         "Higher is better: top-1, top-5.",
+        ENDPOINT_NOTE,
         f"below floor: realized zones with a probability below {job.controls.floor:g} "
         "before the zero rule.",
         "1 - P(F) and mean 1 - G(s): leak metrics of the score summary, all passes of the split.",
@@ -352,9 +388,10 @@ def stage_tables(job: Job, split: str, names: Sequence[str] | None = None) -> li
         "Cells: mean difference [lower, upper], "
         f"{level_text} match-bootstrap interval, B = {bootstrap['n_resamples']}, "
         f"seed keys {list(seed_keys)}.",
-        "Lower is better for log-loss, Brier and squared xT error: a negative difference "
-        "favours the model. Higher is better for top-1 and top-5: a positive difference "
-        "favours the model.",
+        "Lower is better for log-loss, Brier and the squared error of the predicted "
+        "endpoint value: a negative difference favours the model. Higher is better for "
+        "top-1 and top-5: a positive difference favours the model.",
+        ENDPOINT_NOTE,
     ]
     decimals, small = job.controls.mean_decimals, job.controls.difference_decimals
     latex = {
@@ -371,14 +408,6 @@ def stage_tables(job: Job, split: str, names: Sequence[str] | None = None) -> li
             [f"Differences: {VS_TRANSITION}.", *paired_notes],
         ),
     }
-
-    out = job.path("tables") / split
-    out.mkdir(parents=True, exist_ok=True)
-    files = []
-    for stem, table in tables.items():
-        table.to_csv(out / f"{stem}.csv", index=False)
-        (out / f"{stem}.tex").write_text(latex[stem])
-        files += [out / f"{stem}.csv", out / f"{stem}.tex"]
     record = {
         "split": split,
         "n": n,
@@ -388,6 +417,28 @@ def stage_tables(job: Job, split: str, names: Sequence[str] | None = None) -> li
         "bootstrap": {**bootstrap, "seed_keys": list(seed_keys), "stream": "bootstrap"},
         "direction": DIRECTION,
         "difference": "model minus reference",
+    }
+    return TableBuild(split, tables, latex, record)
+
+
+def stage_tables(job: Job, split: str, names: Sequence[str] | None = None) -> list[Path]:
+    """Write the tables of ``split`` (CSV and LaTeX) and a record of the run."""
+    open_split(job, split)
+    if split not in job.controls.seed_keys:
+        raise StageError(f"the split {split} has no bootstrap seed key in the config")
+    specs = job.models(names)
+    values = load_values(job, split, [*BASELINES, *(spec.name for spec in specs)])
+    build = build_tables(job, split, values, specs)
+
+    out = job.path("tables") / split
+    out.mkdir(parents=True, exist_ok=True)
+    files = []
+    for stem in TABLE_STEMS:
+        build.tables[stem].to_csv(out / f"{stem}.csv", index=False)
+        (out / f"{stem}.tex").write_text(build.latex[stem])
+        files += [out / f"{stem}.csv", out / f"{stem}.tex"]
+    record = {
+        **build.record,
         "tables": [job.shown(file) for file in files],
         **job.provenance(),
     }

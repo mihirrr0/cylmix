@@ -1,10 +1,11 @@
 % Differences: model minus the reference family of the same budget (IND).
 % Split val: 45400 sampled passes of 227 matches (200 per match, all if fewer).
 % Cells: mean difference [lower, upper], 95% match-bootstrap interval, B = 5000, seed keys [71].
-% Lower is better for log-loss, Brier and squared xT error: a negative difference favours the model. Higher is better for top-1 and top-5: a positive difference favours the model.
+% Lower is better for log-loss, Brier and the squared error of the predicted endpoint value: a negative difference favours the model. Higher is better for top-1 and top-5: a positive difference favours the model.
+% Predicted endpoint value of a pass: sum over the zones of P(z | s) xT(z), compared with xT of the realized end zone (SPEC 7.2).
 \begin{tabular}{lllrrrrr}
 \toprule
-Budget & Model & Reference & $\Delta$ log-loss & $\Delta$ Brier & $\Delta$ top-1 & $\Delta$ top-5 & $\Delta$ sq. xT error \\
+Budget & Model & Reference & $\Delta$ log-loss & $\Delta$ Brier & $\Delta$ top-1 & $\Delta$ top-5 & $\Delta$ sq. endpoint value error \\
 \midrule
 B1 & CYL-4 & IND-6 & $-0.0187$ [$-0.0234$, $-0.0141$] & $-0.0014$ [$-0.0016$, $-0.0011$] & $-0.0009$ [$-0.0031$, $0.0013$] & $-0.0031$ [$-0.0068$, $0.0005$] & $3.2\times10^{-6}$ [$-7.2\times10^{-8}$, $6.5\times10^{-6}$] \\
 B1 & HIERF-4 & IND-6 & $-0.0089$ [$-0.0118$, $-0.0060$] & $-0.0007$ [$-0.0008$, $-0.0005$] & $0.0000$ [$-0.0019$, $0.0020$] & $0.0031$ [$0.0002$, $0.0061$] & $1.6\times10^{-6}$ [$-1.2\times10^{-8}$, $3.2\times10^{-6}$] \\

@@ -310,7 +310,8 @@ class GMM4:
         The integral runs over all ell, in the common measure (Lebesgue on s times arc
         length on theta). p_j = N4 r^2 and d ell = dr / r, so it is the integral of
         N4((s, s + r u(theta)); m_j, C_j) r dr over r > 0, see ``_ray_log_prob``
-        (SPEC 7.3, the pre-pass density). ``weights`` replaces pi as in ``log_prob``.
+        (SPEC 7.3, the density of the input start + direction). ``weights`` replaces pi
+        as in ``log_prob``.
         """
         return self._mix(self._ray_log_prob(s, theta), weights)
 

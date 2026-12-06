@@ -324,6 +324,130 @@
    "access_log_state": "as in the commit"
   },
   {
+   "reference": "logistic",
+   "input": "start",
+   "grid_settings": {
+    "C": [
+     0.01,
+     0.1,
+     1.0,
+     10.0,
+     100.0
+    ],
+    "max_iter": 2000,
+    "tol": 1e-08
+   },
+   "master_seed": 20261115,
+   "seed_stream": "xpass-references",
+   "random_state": 87609457,
+   "data": {
+    "training_split": "train",
+    "n_training": 911104,
+    "training_event_ids_sha256": "2e60654a5a11a78e2492b6fabf5ec8bde88cb778aa1eb3d1f04073025bf131f3",
+    "training_completion_rate": 0.7785455886484968,
+    "validation_split": "val",
+    "n_validation": 195853,
+    "validation_event_ids_sha256": "7081b7c006764c3413d23fa45ded989509c0e348f4e397bdab91e97b95a1626c"
+   },
+   "smoke": false,
+   "raw_inputs": [
+    "s_x",
+    "s_y"
+   ],
+   "features": [
+    "s_x",
+    "s_y",
+    "s_x*s_y"
+   ],
+   "n_features": 3,
+   "standardization": {
+    "rule": "(column - mean) / sd, mean and sd (divisor N) of the training passes",
+    "mean": [
+     51.300623895112,
+     34.207031904034224,
+     1748.5064686450844
+    ],
+    "sd": [
+     22.68201932784128,
+     19.59697742240211,
+     1393.6417552770242
+    ]
+   },
+   "settings": {
+    "penalty": "L2",
+    "solver": "lbfgs",
+    "max_iter": 2000,
+    "tol": 1e-08
+   },
+   "grid": [
+    {
+     "C": 0.01,
+     "validation_log_loss": 0.5312734272742098,
+     "iterations": 14,
+     "converged": true,
+     "seconds": 0.5600273750023916
+    },
+    {
+     "C": 0.1,
+     "validation_log_loss": 0.5312732120540071,
+     "iterations": 14,
+     "converged": true,
+     "seconds": 0.45437620795564726
+    },
+    {
+     "C": 1.0,
+     "validation_log_loss": 0.5312731905144003,
+     "iterations": 14,
+     "converged": true,
+     "seconds": 0.4473877080017701
+    },
+    {
+     "C": 10.0,
+     "validation_log_loss": 0.5312731883602565,
+     "iterations": 14,
+     "converged": true,
+     "seconds": 0.4489135420299135
+    },
+    {
+     "C": 100.0,
+     "validation_log_loss": 0.5312731881448403,
+     "iterations": 14,
+     "converged": true,
+     "seconds": 0.4593255420331843
+    }
+   ],
+   "chosen": {
+    "C": 100.0,
+    "validation_log_loss": 0.5312731881448403,
+    "iterations": 14,
+    "converged": true,
+    "seconds": 0.4593255420331843
+   },
+   "iterations": 14,
+   "estimator_file": "data/xpass/references/logistic__start.joblib",
+   "estimator_sha256": "3825176bf7d6c97142c1689aa00b3e0993e679a2d0e60b6f394aab0a5906270b",
+   "n_threads": 4,
+   "seconds": 2.415834790968802,
+   "config": {
+    "file": "configs/xpass.yaml",
+    "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
+    "experiment": "configs/experiment.yaml",
+    "budgets": "configs/budgets.yaml"
+   },
+   "final": false,
+   "git_commit": "ad1503e8c37dd71629ea19a712fe8987a70c7abc",
+   "git_dirty": true,
+   "git_untracked_code": [
+    "configs/posthoc.yaml",
+    "configs/xpass_seeds.yaml",
+    "scripts/06d_posthoc.py",
+    "scripts/06d_xpass.py",
+    "src/cylmix/posthoc.py"
+   ],
+   "git_dirty_ignores": "results/test_access_log.csv",
+   "access_log_state": "as in the commit"
+  },
+  {
    "reference": "boosting",
    "input": "full",
    "grid_settings": {
@@ -614,31 +738,160 @@
    ],
    "git_dirty_ignores": "results/test_access_log.csv",
    "access_log_state": "as in the commit"
+  },
+  {
+   "reference": "boosting",
+   "input": "start",
+   "grid_settings": {
+    "learning_rate": [
+     0.05,
+     0.1
+    ],
+    "max_leaf_nodes": [
+     15,
+     31,
+     63
+    ],
+    "max_iter": 2000,
+    "n_iter_no_change": 20
+   },
+   "master_seed": 20261115,
+   "seed_stream": "xpass-references",
+   "random_state": 4117181114,
+   "data": {
+    "training_split": "train",
+    "n_training": 911104,
+    "training_event_ids_sha256": "2e60654a5a11a78e2492b6fabf5ec8bde88cb778aa1eb3d1f04073025bf131f3",
+    "training_completion_rate": 0.7785455886484968,
+    "validation_split": "val",
+    "n_validation": 195853,
+    "validation_event_ids_sha256": "7081b7c006764c3413d23fa45ded989509c0e348f4e397bdab91e97b95a1626c"
+   },
+   "smoke": false,
+   "raw_inputs": [
+    "s_x",
+    "s_y"
+   ],
+   "features": [
+    "s_x",
+    "s_y"
+   ],
+   "n_features": 2,
+   "settings": {
+    "loss": "log_loss",
+    "max_iter": 2000,
+    "early_stopping": "log-loss of the validation passes, given as X_val and y_val",
+    "n_iter_no_change": 20,
+    "random_state": 4117181114,
+    "other": "scikit-learn defaults"
+   },
+   "grid": [
+    {
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 15,
+     "validation_log_loss": 0.5095142936444512,
+     "iterations": 192,
+     "stopped_early": true,
+     "lowest_validation_loss_on_the_way": 0.5095098198948921,
+     "seconds": 5.737459124997258
+    },
+    {
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 31,
+     "validation_log_loss": 0.5094770307431324,
+     "iterations": 113,
+     "stopped_early": true,
+     "lowest_validation_loss_on_the_way": 0.5094702636979566,
+     "seconds": 5.125770875019953
+    },
+    {
+     "learning_rate": 0.05,
+     "max_leaf_nodes": 63,
+     "validation_log_loss": 0.50946384134286,
+     "iterations": 120,
+     "stopped_early": true,
+     "lowest_validation_loss_on_the_way": 0.5094344704073914,
+     "seconds": 6.254513832973316
+    },
+    {
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 15,
+     "validation_log_loss": 0.5094799374475433,
+     "iterations": 121,
+     "stopped_early": true,
+     "lowest_validation_loss_on_the_way": 0.5094715434624213,
+     "seconds": 3.3640881659812294
+    },
+    {
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 31,
+     "validation_log_loss": 0.5094634933047164,
+     "iterations": 73,
+     "stopped_early": true,
+     "lowest_validation_loss_on_the_way": 0.5094468033927981,
+     "seconds": 2.840832124988083
+    },
+    {
+     "learning_rate": 0.1,
+     "max_leaf_nodes": 63,
+     "validation_log_loss": 0.5094765114976315,
+     "iterations": 59,
+     "stopped_early": true,
+     "lowest_validation_loss_on_the_way": 0.5094466387451755,
+     "seconds": 2.9786076670279726
+    }
+   ],
+   "chosen": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 31,
+    "validation_log_loss": 0.5094634933047164,
+    "iterations": 73,
+    "stopped_early": true,
+    "lowest_validation_loss_on_the_way": 0.5094468033927981,
+    "seconds": 2.840832124988083
+   },
+   "iterations": 73,
+   "estimator_file": "data/xpass/references/boosting__start.joblib",
+   "estimator_sha256": "a5b264be1d6dca98fc1ba3f54d18c293fe86d93c3cdc30963261ad00c0e05b49",
+   "n_threads": 4,
+   "seconds": 26.335630708024837,
+   "config": {
+    "file": "configs/xpass.yaml",
+    "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
+    "experiment": "configs/experiment.yaml",
+    "budgets": "configs/budgets.yaml"
+   },
+   "final": false,
+   "git_commit": "ad1503e8c37dd71629ea19a712fe8987a70c7abc",
+   "git_dirty": true,
+   "git_untracked_code": [
+    "configs/posthoc.yaml",
+    "configs/xpass_seeds.yaml",
+    "scripts/06d_posthoc.py",
+    "scripts/06d_xpass.py",
+    "src/cylmix/posthoc.py"
+   ],
+   "git_dirty_ignores": "results/test_access_log.csv",
+   "access_log_state": "as in the commit"
   }
  ],
  "master_seed": 20261115,
  "config": {
   "file": "configs/xpass.yaml",
-  "sha256": "1fe539a8aab91d67c718f4e25bff5264e406c519f08975310dcac5a707d59dac",
+  "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
   "experiment": "configs/experiment.yaml",
   "budgets": "configs/budgets.yaml"
  },
  "final": false,
  "smoke": false,
- "git_commit": "96c55869f601f15b43bf699f02bd30df82566679",
+ "git_commit": "ad1503e8c37dd71629ea19a712fe8987a70c7abc",
  "git_dirty": true,
  "git_untracked_code": [
-  "configs/xpass.yaml",
-  "scripts/06b_fit_classes.py",
-  "scripts/06b_xpass.py",
-  "src/cylmix/decision/xpass.py",
-  "src/cylmix/decision/xpass_data.py",
-  "src/cylmix/decision/xpass_eval.py",
-  "src/cylmix/decision/xpass_figures.py",
-  "src/cylmix/decision/xpass_fits.py",
-  "src/cylmix/decision/xpass_metrics.py",
-  "src/cylmix/decision/xpass_references.py",
-  "src/cylmix/decision/xpass_tables.py"
+  "configs/posthoc.yaml",
+  "configs/xpass_seeds.yaml",
+  "scripts/06d_posthoc.py",
+  "scripts/06d_xpass.py",
+  "src/cylmix/posthoc.py"
  ],
  "git_dirty_ignores": "results/test_access_log.csv",
  "access_log_state": "as in the commit"

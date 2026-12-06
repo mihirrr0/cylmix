@@ -15,7 +15,15 @@ model and every baseline:
   ``sum_b (n_b / (192 N)) |mean probability - mean outcome|``;
 - top-label ECE: the largest probability of each pass (lowest zone index on a tie)
   against "the realized zone is that zone", the same bins;
-- xT forecast of a pass: ``sum_z p_z xT(z)``, compared with ``xT(realized zone)``.
+- predicted endpoint value of a pass: ``sum_z p_z xT(z)``, compared with
+  ``xT(realized zone)`` (SPEC 7.2; the words of SPEC 7.5). The functions and the keys of
+  the files keep the names ``xt_forecast`` and ``xt_squared_error``.
+
+Limit of the endpoint value (SPEC 7.5). The realized value of a pass is xT of its end zone
+also when the pass failed: a failed pass is valued at the zone where it ended (where the
+ball was intercepted or left the pitch). The xT surface itself gives a failed move the
+value 0 (``cylmix.decision.xt``). So the predicted endpoint value forecasts where the ball
+goes, valued by the surface; it is not the threat that the pass creates.
 """
 
 from typing import Any
@@ -224,18 +232,25 @@ def _surface(p: np.ndarray, xt: np.ndarray) -> np.ndarray:
 
 
 def xt_forecast(p: np.ndarray, xt: np.ndarray) -> np.ndarray:
-    """``E[xT(end) | s] = sum_z p_z xT(z)`` of each pass (SPEC 7.2)."""
+    """Predicted endpoint value ``E[xT(end) | s] = sum_z p_z xT(z)`` of each pass (SPEC 7.2)."""
     table = _forecast(p)
     return table @ _surface(table, xt)
 
 
 def xt_realized(zones: np.ndarray, xt: np.ndarray) -> np.ndarray:
-    """``xT(realized end zone)`` of each pass."""
+    """``xT(realized end zone)`` of each pass: the realized endpoint value.
+
+    Limit (SPEC 7.5): a failed pass gets the xT of the zone where it ended, while the xT
+    surface gives a failed move the value 0 (``cylmix.decision.xt``). The value is kept as
+    it is; the tables of the predicted endpoint value report completed and failed passes
+    apart.
+    """
     return np.asarray(xt, dtype=float)[np.asarray(zones)]
 
 
 def xt_squared_error(p: np.ndarray, zones: np.ndarray, xt: np.ndarray) -> np.ndarray:
-    """``(E[xT(end) | s] - xT(realized end zone))^2`` of each pass."""
+    """Squared error of the predicted endpoint value of each pass,
+    ``(E[xT(end) | s] - xT(realized end zone))^2``."""
     table = _forecast(p)
     index = _realized(table, zones)
     return np.square(xt_forecast(table, xt) - xt_realized(index, xt))
@@ -243,7 +258,7 @@ def xt_squared_error(p: np.ndarray, zones: np.ndarray, xt: np.ndarray) -> np.nda
 
 def pass_values(p: np.ndarray, zones: np.ndarray, xt: np.ndarray) -> dict[str, np.ndarray]:
     """All per-pass values of a floored forecast: the columns of ``VALUE_COLUMNS`` and
-    ``xt_forecast``."""
+    ``xt_forecast`` (the predicted endpoint value)."""
     values = {
         "log_loss": log_loss_values(p, zones),
         "brier": brier_values(p, zones),
@@ -264,8 +279,9 @@ def summarize(
     """Metric levels and per-pass values of one forecast.
 
     ``p`` is the forecast before the zero rule; the rule is applied here. Returns the
-    summary (means over the passes, the two ECE values, the xT RMSE, the number of
-    realized zones below the floor) and the per-pass values of ``pass_values``.
+    summary (means over the passes, the two ECE values, the RMSE of the predicted endpoint
+    value, the number of realized zones below the floor) and the per-pass values of
+    ``pass_values``.
     """
     table = _forecast(p)
     if table.shape[1] != N_ZONES:

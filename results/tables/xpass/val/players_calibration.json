@@ -1,0 +1,102 @@
+{
+ "label": "post hoc, not part of H1",
+ "split": "val",
+ "input": "full",
+ "score_model": "CYL-16",
+ "calibration_forecasters": [
+  "CYL-16",
+  "IND-24",
+  "boosting"
+ ],
+ "reference": "boosting",
+ "min_passes": 300,
+ "n_listed": 10,
+ "n_passes": 195853,
+ "n_passes_without_player": 0,
+ "pass_group_counts": {
+  "GK": 8759,
+  "DEF": 78612,
+  "MID": 75704,
+  "FWD": 32778,
+  "unmapped": 0
+ },
+ "pass_group_counts_sum": 195853,
+ "n_unmapped": 0,
+ "player_group_counts": {
+  "GK": 0,
+  "DEF": 24,
+  "MID": 42,
+  "FWD": 5
+ },
+ "n_players_eligible": 71,
+ "group_mean_per_100": {
+  "GK": 7.063263856195561,
+  "DEF": 2.3628881222105402,
+  "MID": 0.15180447324077345,
+  "FWD": -3.870317194281431
+ },
+ "completion_rate": 0.7742694776184179,
+ "prior_completed": 0.7785455886484968,
+ "shift": -0.004276111030078855,
+ "shift_rule": "completion rate of the split minus pi_1 of the training passes",
+ "spearman_score_model_vs_reference": 0.9670020120724345,
+ "overlap": {
+  "n": 6,
+  "player_ids": [
+   3054,
+   3295,
+   3478,
+   5213,
+   5503,
+   7024
+  ],
+  "rule": "top 10 by score and top 10 by position-adjusted score"
+ },
+ "old_top_10_table": null,
+ "old_top_10_agrees": null,
+ "bootstrap": {
+  "master_seed": 20261115,
+  "seed_keys": [
+   81
+  ],
+  "n_resamples": 5000,
+  "level": 0.95,
+  "stream": "bootstrap"
+ },
+ "rank_resamples": 1000,
+ "rank_level": 0.9,
+ "event_files_read": [
+  "data/raw/events/266056.json.gz",
+  "data/raw/events/3753973.json.gz",
+  "data/raw/events/3753991.json.gz",
+  "data/raw/events/3754043.json.gz",
+  "data/raw/events/3879765.json.gz",
+  "data/raw/events/3879799.json.gz",
+  "data/raw/events/3901159.json.gz"
+ ],
+ "words": "completion above model expectation per 100 passes = 100 x mean(completed - P(complete)) over the passes of a player",
+ "tables": [
+  "results/tables/xpass/val/players_calibration.csv",
+  "results/tables/xpass/val/players_calibration.tex"
+ ],
+ "master_seed": 20261115,
+ "config": {
+  "file": "configs/xpass.yaml",
+  "sha256": "1ea2c55fc67b38cb7547297c804736d8281478080fe3a135b78a12de801b2331",
+  "experiment": "configs/experiment.yaml",
+  "budgets": "configs/budgets.yaml"
+ },
+ "final": false,
+ "smoke": false,
+ "git_commit": "ad1503e8c37dd71629ea19a712fe8987a70c7abc",
+ "git_dirty": true,
+ "git_untracked_code": [
+  "configs/posthoc.yaml",
+  "configs/xpass_seeds.yaml",
+  "scripts/06d_posthoc.py",
+  "scripts/06d_xpass.py",
+  "src/cylmix/posthoc.py"
+ ],
+ "git_dirty_ignores": "results/test_access_log.csv",
+ "access_log_state": "as in the commit"
+}

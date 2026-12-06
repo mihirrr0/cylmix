@@ -951,7 +951,7 @@ def test_each_path_reads_only_its_columns_and_no_locked_split(workspace, monkeyp
     model_columns = {"s_x", "s_y", "ell", "theta"}
     for _, columns, _ in reads:
         assert set(columns) <= allowed | model_columns
-    # A read without the length is a read of the pre-pass path, and there are some.
+    # A read without the length is a read of the start + direction path, and there are some.
     prepass = [columns for _, columns, _ in reads if "theta" in columns and "ell" not in columns]
     # References (train, val), predict, and the label shuffle one time per replicate.
     assert len(prepass) == 2 + 1 + REPLICATES
@@ -966,7 +966,7 @@ def test_each_path_reads_only_its_columns_and_no_locked_split(workspace, monkeyp
 
 
 def test_prepass_forecast_does_not_change_with_the_length(workspace):
-    """Other lengths and end points in the pass table leave every pre-pass forecast as it was."""
+    """Other lengths and end points leave every start + direction forecast as it was."""
     root, run = workspace["root"], workspace["run"]
     assert run("references") == 0 and run("predict") == 0
     before = {

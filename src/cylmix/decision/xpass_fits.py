@@ -9,6 +9,11 @@ SPEC section 5 with the controls of the numerics config. The stream keys of a fi
 ``(xpass, class name)``, ``(xpass-nc2, class name)`` for the replicate 0 of the label
 shuffle and ``(xpass-nc2, class name, r)`` for the replicate r >= 1.
 
+A second queue holds the seed replicates of SPEC section 7.5 ("Seed replicates of
+xPass"): main fits of the real classes fitted again on the same class files, with the
+stream keys ``(xpass-seed, class name, r)``, in the folders ``seeds/r<r>``. Its config is
+``configs/xpass_seeds.yaml``; a job with this config plans and runs only these fits.
+
 The queue runs one fit at a time, by growing budget, with the fits of the replicate 0 of
 the label shuffle right after the budgets named in the config and the fits of the other
 replicates at the end. It can be started again:
@@ -26,7 +31,10 @@ A fit that does not converge, or that is flagged, is reported with a warning and
 queue goes on. One line per finished fit is appended to ``fits.log``.
 """
 
+import itertools
+import json
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -47,12 +55,14 @@ from cylmix.decision.xpass_data import (
     fit_stream_keys,
     group_replicate,
     manifest_entries,
+    name_key,
     read_manifest,
     replicate_group,
 )
 from cylmix.em import CONVERGED, NUMERICAL_FAILURE
 from cylmix.fitting import check_family, controls_sha256, fit_controls
 from cylmix.provenance import file_sha256
+from cylmix.seeds import SUBSAMPLE_STREAM
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +84,15 @@ PREPARED_REPLICATES = "replicates written"
 PREPARED_NOTHING = "kept"
 # Selector of all fits of the replicates r >= 1 of a control: "<control>-replicates".
 REPLICATES_SUFFIX = "-replicates"
+# Loops of the queue of the seed replicates; the config names their nesting.
+SEED_ORDER_AXES = ("budget", "replicate", "family", "class")
+# Block that the queue adds to the fit report of a seed replicate.
+SEED_RECORD = "seed_replicate"
+SEED_RULE = (
+    "numpy.random.SeedSequence(entropy, spawn_key=(crc32(step), *stream_keys)) for each "
+    "random step of the fit (cylmix.seeds.stream); the stream keys are "
+    "(crc32(stream), crc32(class), replicate)"
+)
 
 
 class StageError(RuntimeError):
@@ -141,12 +160,52 @@ class XPassControls:
 
 
 @dataclass(frozen=True)
+class SeedControls:
+    """The block ``seeds`` of ``configs/xpass_seeds.yaml`` (SPEC 7.5, "Seed replicates")."""
+
+    stream: str
+    replicates: tuple[int, ...]
+    families: tuple[str, ...]
+    budget_names: tuple[str, ...]
+    group: str
+    order: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not self.replicates or any(r < 1 for r in self.replicates):
+            raise ValueError("the seed replicates are r = 1, 2, ... (r = 0 is the main fit)")
+        if len(set(self.replicates)) != len(self.replicates):
+            raise ValueError("a seed replicate is named twice")
+        if sorted(self.order) != sorted(SEED_ORDER_AXES):
+            raise ValueError(f"the order of the seed replicates must name {SEED_ORDER_AXES}")
+        if not self.group or "/" in self.group:
+            raise ValueError("the group of the seed replicates is one folder name")
+
+    @classmethod
+    def from_mapping(cls, config: Mapping[str, Any]) -> "SeedControls":
+        seeds = config["seeds"]
+        return cls(
+            stream=str(seeds["stream"]),
+            replicates=tuple(int(r) for r in seeds["replicates"]),
+            families=tuple(check_family(str(family)) for family in seeds["families"]),
+            budget_names=tuple(str(name) for name in seeds["budgets"]),
+            group=str(seeds["group"]),
+            order=tuple(str(axis) for axis in seeds["order"]),
+        )
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> "SeedControls":
+        return cls.from_mapping(load_config(path))
+
+
+@dataclass(frozen=True)
 class ClassFit:
     """One class fit: the model, the class, the group and the stream keys.
 
     ``group`` is ``""`` for the real classes, the name of the control for the replicate 0
-    of the label shuffle and ``<control>/r<r>`` for the replicate r >= 1. ``budget`` is
-    the budget of the model (``None`` for the label shuffle).
+    of the label shuffle and ``<control>/r<r>`` for the replicate r >= 1, the folder of
+    the outputs. ``budget`` is the budget of the model (``None`` for the label shuffle).
+    ``seed_stream`` is set for a seed replicate (SPEC 7.5): it names the stream of its
+    keys, and the fit reads the class files of the real classes, not those of its group.
     """
 
     family: str
@@ -155,6 +214,7 @@ class ClassFit:
     group: str
     budget: str | None
     stream_keys: tuple[int, ...]
+    seed_stream: str | None = None
 
     @property
     def model(self) -> str:
@@ -170,8 +230,13 @@ class ClassFit:
         return f"{self.group}/{self.name}" if self.group else self.name
 
     @property
+    def data_group(self) -> str:
+        """Group of the class file: the real classes for a seed replicate, else ``group``."""
+        return "" if self.seed_stream else self.group
+
+    @property
     def replicate(self) -> int:
-        """Replicate of the label shuffle (0 also for the real classes)."""
+        """Replicate of the label shuffle or of the seeds (0 also for the real classes)."""
         return group_replicate(self.group) if self.group else 0
 
     @property
@@ -179,12 +244,15 @@ class ClassFit:
         """Names that select this fit: the fit, its model (both classes) or its group.
 
         A fit of a replicate r >= 1 of the control ``nc2`` also has the name
-        ``nc2-replicates``, the name of all fits of these replicates.
+        ``nc2-replicates``, the name of all fits of these replicates. A seed replicate
+        also has the name of the folder of all seed replicates (``seeds``).
         """
         prefix = f"{self.group}/" if self.group else ""
         names = (self.label, f"{prefix}{self.model}")
         if not self.group:
             return names
+        if self.seed_stream:
+            return (*names, self.group, self.group.partition("/")[0])
         if not self.replicate:
             return (*names, self.group)
         return (*names, self.group, self.group.partition("/")[0] + REPLICATES_SUFFIX)
@@ -228,6 +296,62 @@ def planned_fits(controls: XPassControls, budgets: Mapping[str, Any]) -> list[Cl
     return (fits if early else fits + nc2) + later
 
 
+def seed_fits(
+    controls: XPassControls, seeds: SeedControls, budgets: Mapping[str, Any]
+) -> list[ClassFit]:
+    """The seed replicates in queue order (SPEC 7.5, "Seed replicates of xPass").
+
+    The fit of family, budget, class and replicate r has the K of the budget, the class
+    file of the main fit and the stream keys ``(seeds.stream, class name, r)``. The loops
+    are nested as ``seeds.order`` names them; budgets by growing size ``q``, replicates and
+    families in config order, classes completed then failed. Only models with main fits
+    in ``controls`` are accepted, and the stream and the folder must be new.
+    """
+    if seeds.stream in (controls.fit_stream, controls.nc2_stream):
+        raise ValueError(f"the seed stream {seeds.stream!r} is already in use")
+    if seeds.group == controls.nc2_group:
+        raise ValueError(f"the folder {seeds.group!r} is the one of the label shuffle")
+    unknown = [family for family in seeds.families if family not in controls.families]
+    unknown += [name for name in seeds.budget_names if name not in controls.budget_names]
+    if unknown:
+        raise ValueError(f"the main fits have no {unknown}")
+    table = budgets["budgets"]
+    axes: dict[str, Sequence[Any]] = {
+        "budget": sorted(seeds.budget_names, key=lambda name: int(table[name]["q"])),
+        "replicate": seeds.replicates,
+        "family": seeds.families,
+        "class": list(CLASS_LABELS),
+    }
+    fits = []
+    for values in itertools.product(*(axes[axis] for axis in seeds.order)):
+        at = dict(zip(seeds.order, values, strict=True))
+        budget, replicate, family, name = (at[axis] for axis in SEED_ORDER_AXES)
+        fits.append(
+            ClassFit(
+                family,
+                int(table[budget]["K"][family]),
+                name,
+                replicate_group(seeds.group, replicate),
+                budget,
+                fit_stream_keys(seeds.stream, name, replicate),
+                seeds.stream,
+            )
+        )
+    return fits
+
+
+def main_fit(controls: XPassControls, fit: ClassFit) -> ClassFit:
+    """The main fit of the real class that a seed replicate repeats (SPEC 7.3, 7.5)."""
+    return ClassFit(
+        fit.family,
+        fit.K,
+        fit.class_name,
+        "",
+        fit.budget,
+        fit_stream_keys(controls.fit_stream, fit.class_name),
+    )
+
+
 def select_fits(
     fits: Sequence[ClassFit],
     only: Sequence[str] | None = None,
@@ -238,8 +362,9 @@ def select_fits(
     A name of ``only`` is a fit (``CYL-4__failed``, ``nc2/CYL-8__failed``,
     ``nc2/r3/CYL-8__failed``), a model with both classes (``CYL-4``, ``nc2/CYL-8``,
     ``nc2/r3/CYL-8``), a whole group (``nc2`` = the replicate 0 of the label shuffle,
-    ``nc2/r3`` = its replicate 3) or all replicates r >= 1 (``nc2-replicates``). A name
-    that selects nothing raises ``ValueError``. The queue order is kept.
+    ``nc2/r3`` = its replicate 3) or all replicates r >= 1 (``nc2-replicates``). Seed
+    replicates: ``seeds/r1/CYL-4__failed``, ``seeds/r1/CYL-4``, ``seeds/r1`` or ``seeds``.
+    A name that selects nothing raises ``ValueError``. The queue order is kept.
     """
     for family in skip_families:
         check_family(family)
@@ -257,12 +382,16 @@ def select_fits(
 
 @dataclass(frozen=True)
 class Job:
-    """One run of the class data or of the queue: config, folders and the interpreter."""
+    """One run of the class data or of the queue: config, folders and the interpreter.
+
+    With ``seeds`` the queue is that of the seed replicates (SPEC 7.5), not the main one.
+    """
 
     controls: XPassControls
     root: Path
     repo: Path
     python: str = sys.executable
+    seeds: SeedControls | None = None
 
     def path(self, relative: str | Path) -> Path:
         return self.root / relative
@@ -300,10 +429,15 @@ class Job:
         }
 
     def fits(self) -> list[ClassFit]:
+        if self.seeds is not None:
+            return seed_fits(self.controls, self.seeds, self.budgets)
         return planned_fits(self.controls, self.budgets)
 
+    def main_fit(self, fit: ClassFit) -> ClassFit:
+        return main_fit(self.controls, fit)
+
     def data_file(self, fit: ClassFit) -> Path:
-        return class_file(self.data_paths.folder(fit.group), fit.class_name)
+        return class_file(self.data_paths.folder(fit.data_group), fit.class_name)
 
     def models_dir(self, group: str = "") -> Path:
         return self.path(self.controls.models) / group
@@ -319,9 +453,17 @@ class Job:
 
     @property
     def fit_log(self) -> Path:
-        return self.path(self.controls.logs) / FIT_LOG
+        group = self.seeds.group if self.seeds is not None else ""
+        return self.path(self.controls.logs) / group / FIT_LOG
 
     def reference_report(self, fit: ClassFit) -> Path:
+        """Report whose time scales to the time of ``fit``.
+
+        A seed replicate has the rows and the controls of its main fit, so the time of the
+        main fit is the closest estimate.
+        """
+        if fit.seed_stream:
+            return self.report_file(self.main_fit(fit))
         return self.path(self.controls.time_reference) / f"{fit.model}.fit.json"
 
 
@@ -344,13 +486,20 @@ def stage_prepare(job: Job, force: bool = False) -> str:
     return PREPARED_REPLICATES if add_replicates(data, **inputs) else PREPARED_NOTHING
 
 
+def seed_check(job: Job, fits: Sequence[ClassFit], manifest: Mapping[str, Any]) -> None:
+    """``StageError`` with the reasons of ``seed_problems``, if there are any."""
+    problems = seed_problems(job, fits, manifest)
+    if problems:
+        raise StageError("seed replicates: " + "; ".join(problems))
+
+
 def checked_manifest(job: Job, fits: Sequence[ClassFit] | None = None) -> dict[str, Any]:
     """The manifest of class files that are current, or ``StageError`` with the reasons.
 
     ``fits`` limits the check to the class files of these fits (default: all files), so
     a queue of other fits does not need the files of the replicates of the label shuffle.
     """
-    groups = None if fits is None else list(dict.fromkeys(fit.group for fit in fits))
+    groups = None if fits is None else list(dict.fromkeys(fit.data_group for fit in fits))
     problems = class_data_problems(job.data_paths, **job.seed_inputs, groups=groups)
     if problems:
         raise StageError("class data: " + "; ".join(problems) + " (run the stage 'prepare')")
@@ -361,7 +510,82 @@ def checked_manifest(job: Job, fits: Sequence[ClassFit] | None = None) -> dict[s
 
 def data_entry(manifest: Mapping[str, Any], fit: ClassFit) -> dict[str, Any]:
     """Manifest entry of the class file of ``fit`` (hash, row count)."""
-    return manifest_entries(manifest, fit.group)[fit.class_name]
+    return manifest_entries(manifest, fit.data_group)[fit.class_name]
+
+
+# ----- seed replicates -----------------------------------------------------------------
+
+
+def seed_problems(job: Job, fits: Sequence[ClassFit], manifest: Mapping[str, Any]) -> list[str]:
+    """Reasons why the seed replicates of ``fits`` are not replicates of their main fits.
+
+    SPEC 7.5: a replicate is the main fit with other seeds, so the main fit must exist and
+    must have been made from the class file that the replicate reads (the hash of the
+    manifest). Fits that are not seed replicates are not checked.
+    """
+    problems = []
+    for main in dict.fromkeys(job.main_fit(fit) for fit in fits if fit.seed_stream):
+        report = read_report(job, main)
+        if report is None:
+            problems.append(f"no fit report of the main fit {main.label}")
+        elif report.get("data", {}).get("sha256") != data_entry(manifest, main)["sha256"]:
+            problems.append(f"the main fit {main.label} was made from another class file")
+    return problems
+
+
+def stream_spawn_key(step: str, stream_keys: Sequence[int]) -> tuple[int, ...]:
+    """Spawn key of ``cylmix.seeds.stream(master_seed, step, *stream_keys)``."""
+    return (name_key(step), *(int(key) for key in stream_keys))
+
+
+def seed_record(job: Job, fit: ClassFit, manifest: Mapping[str, Any]) -> dict[str, Any]:
+    """The block ``seed_replicate`` of the fit report of a seed replicate (SPEC 7.5).
+
+    Names the stream, the class and the replicate behind the integer stream keys, the
+    entropy of the seed sequences (the master seed) and the main fit with its class file.
+    """
+    main = job.main_fit(fit)
+    report = read_report(job, main) or {}
+    data_sha256 = data_entry(manifest, fit)["sha256"]
+    main_sha256 = report.get("data", {}).get("sha256")
+    return {
+        "stream": fit.seed_stream,
+        "class": fit.class_name,
+        "replicate": fit.replicate,
+        "stream_keys": list(fit.stream_keys),
+        "entropy": job.master_seed,
+        "subsample_spawn_key": list(stream_spawn_key(SUBSAMPLE_STREAM, fit.stream_keys)),
+        "rule": SEED_RULE,
+        "data_file": str(job.data_file(fit).relative_to(job.root)),
+        "data_sha256": data_sha256,
+        "main_fit": {
+            "report": str(job.report_file(main).relative_to(job.root)),
+            "stream": job.controls.fit_stream,
+            "stream_keys": list(main.stream_keys),
+            "data_sha256": main_sha256,
+        },
+        "same_data_as_main_fit": data_sha256 == main_sha256,
+    }
+
+
+def write_seed_record(job: Job, fit: ClassFit, manifest: Mapping[str, Any]) -> None:
+    """Add the block ``seed_replicate`` to the fit report, if it is not there yet.
+
+    The fit process writes the common report; the queue adds what only it knows. The file
+    is replaced in one step, so a stop leaves the old report or the new one.
+    """
+    report = read_report(job, fit)
+    if report is None:
+        return
+    record = seed_record(job, fit, manifest)
+    if report.get(SEED_RECORD) == record:
+        return
+    file = job.report_file(fit)
+    partial = file.with_name(file.name + ".partial")
+    partial.write_text(
+        json.dumps({**report, SEED_RECORD: record}, indent=1, allow_nan=False) + "\n"
+    )
+    os.replace(partial, file)
 
 
 # ----- state of a fit ------------------------------------------------------------------
@@ -438,8 +662,12 @@ class PlanRow:
 
 
 def plan(job: Job, fits: Sequence[ClassFit]) -> list[PlanRow]:
-    """State and time estimate of each fit of ``fits`` (their class files must be current)."""
+    """State and time estimate of each fit of ``fits`` (their class files must be current).
+
+    Seed replicates also need their main fits (``seed_problems``).
+    """
     manifest = checked_manifest(job, fits)
+    seed_check(job, fits, manifest)
     rows = []
     for fit in fits:
         n_rows = int(data_entry(manifest, fit)["n_passes"])
@@ -603,9 +831,11 @@ def run_fits(
 
     The rules of the module text decide what runs. A fit that fails, does not converge
     or is flagged gets a warning, and the queue goes on with the next fit. ``execute``
-    replaces the process of one fit (for tests); it returns the exit code.
+    replaces the process of one fit (for tests); it returns the exit code. Seed
+    replicates need their main fits, and their reports get the block ``seed_replicate``.
     """
     manifest = checked_manifest(job, fits)
+    seed_check(job, fits, manifest)
     if execute is None:
 
         def execute(fit: ClassFit) -> int:
@@ -629,6 +859,11 @@ def run_fits(
             returncode = execute(fit)
             minutes = (time.perf_counter() - started) / 60.0
             outcome = _outcome(job, fit, manifest, RAN, minutes=minutes, returncode=returncode)
+        if fit.seed_stream and outcome.state not in (MISSING, STALE, ERROR):
+            # Also for a fit that ran before: a stop right after its process leaves a
+            # report without the block.
+            write_seed_record(job, fit, manifest)
+        if outcome.action == RAN:
             job.fit_log.parent.mkdir(parents=True, exist_ok=True)
             with job.fit_log.open("a") as log:
                 log.write(log_line(outcome) + "\n")

@@ -1,7 +1,7 @@
-"""Completion forecasts of the class fits and of the references on a split (SPEC section 7.3).
+"""Completion forecasts of the class fits and of the references on a split (SPEC 7.3, 7.5).
 
-The stages of ``scripts/06b_xpass.py``; each one reads the saved outputs of the stage
-before it, and no class model is fitted here.
+The stages of ``scripts/06b_xpass.py`` and of ``scripts/06d_xpass.py``; each one reads the
+saved outputs of the stage before it, and no class model is fitted here.
 
 ``references``  the logistic regression and the boosting of both inputs, fitted on the
                 training passes and tuned on the validation passes, saved to disk
@@ -15,7 +15,10 @@ before it, and no class model is fitted here.
 
 Forecasters: the mixtures of the families and budgets of the config (two class fits
 each), ``logistic``, ``boosting`` and ``prior`` (the constant forecast P = pi_1, the
-floor). Inputs: ``full`` = (s, ell, theta) and ``prepass`` = (s, theta).
+floor). Inputs: ``full`` = (s, ell, theta), ``prepass`` = (s, theta), shown as "start +
+direction", and (Phase 6D, SPEC 7.5) ``start`` = s, shown as "start only". The stages of
+Phase 6B use the first two; ``stage_6d_val`` and ``stage_6d_final`` add the third, the
+seed replicates of the class fits (scored, never fitted here) and the post hoc tables.
 
 Format of the per-pass files, under ``data/xpass/predictions/<split>/`` (never committed):
 
@@ -40,9 +43,15 @@ belong to the rows of ``nc2/passes.parquet``).
 Leakage rules. The prior, the class fits and the references come from the training
 passes. The validation passes are used for the grid and the early stopping of the
 references only. Each input reads only its own columns of the pass table
-(``PASS_COLUMNS``): the pre-pass path never loads ``ell`` or a column of the end point,
-and no column other than ``s_x, s_y, ell, theta`` reaches a forecaster. Rows of the
-locked split are read by the stage ``final`` only.
+(``PASS_COLUMNS``): the start + direction path never loads ``ell`` or a column of the end
+point, the start-only path loads ``s_x, s_y`` only, and no column other than
+``s_x, s_y, ell, theta`` reaches a forecaster. Rows of the locked split are read by the
+final stages only.
+
+The seed replicates r = 1, 2 of the class fits of IND and CYL (SPEC 7.5) are in
+``results/models/xpass/<group>/r<r>/`` with the file names of the main fits; their
+forecasts go to ``data/xpass/predictions/<split>/<group>/r<r>/`` and belong to the rows
+of ``<split>/passes.parquet``.
 
 Lock of the test split (SPEC section 2), with the functions of
 ``cylmix.decision.destination``: the stage ``final`` needs code that is exactly the last
@@ -88,11 +97,20 @@ from cylmix.decision.destination import (
     read_split,
     write_json,
 )
-from cylmix.decision.xpass import INPUT_KINDS, completion_probability, load_class_models
+from cylmix.decision.xpass import (
+    ALL_INPUTS,
+    INPUT_KINDS,
+    START,
+    class_model_paths,
+    completion_probability,
+    load_class_models,
+)
 from cylmix.decision.xpass_data import (
     CLASS_LABELS,
     REPLICATE_PREFIX,
     event_ids_sha256,
+    fit_stream_keys,
+    manifest_entries,
     read_manifest,
     replicate_group,
 )
@@ -176,6 +194,7 @@ class EvalControls:
     smoke_train_rows: int
     smoke_rows: int
     smoke_stream: str
+    phase6d: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if len(set(self.seed_keys.values())) != len(self.seed_keys):
@@ -218,6 +237,7 @@ class EvalControls:
             smoke_train_rows=int(smoke["train_rows"]),
             smoke_rows=int(smoke["rows"]),
             smoke_stream=str(smoke["stream"]),
+            phase6d=dict(block.get("phase6d") or {}),
         )
 
     @classmethod
@@ -477,10 +497,12 @@ def read_inputs(
     return frame.drop(columns=[EVENT_ID])
 
 
-def mixture_arrays(inputs: pd.DataFrame, input: str) -> tuple[np.ndarray, np.ndarray]:
-    """``(z, theta)`` for the full input and ``(s, theta)`` for the pre-pass input."""
+def mixture_arrays(inputs: pd.DataFrame, input: str) -> tuple[np.ndarray, np.ndarray | None]:
+    """``(z, theta)`` for the full input, ``(s, theta)`` for the start + direction input
+    and ``(s, None)`` for the start-only input, whose table has no ``theta`` column."""
     columns = [name for name in PASS_COLUMNS[input] if name != "theta"]
-    return inputs[columns].to_numpy(dtype=float), inputs["theta"].to_numpy(dtype=float)
+    theta = inputs["theta"].to_numpy(dtype=float) if "theta" in PASS_COLUMNS[input] else None
+    return inputs[columns].to_numpy(dtype=float), theta
 
 
 # ----- class fits and references on disk -----------------------------------------------
@@ -528,6 +550,89 @@ def fit_problems(job: Job, forecaster: Forecaster, group: str = "") -> tuple[lis
     return blocking, notes
 
 
+# ----- seed replicates of the class fits (SPEC 7.5) ------------------------------------
+
+
+def seed_settings(job: Job) -> dict[str, Any]:
+    """The block ``phase6d.seeds`` of the config."""
+    settings = job.controls.phase6d.get("seeds")
+    if not settings:
+        raise StageError("the config has no block evaluation.phase6d.seeds")
+    return settings
+
+
+def seed_replicates(job: Job) -> list[int]:
+    """The seed replicates r >= 1 of the config; r = 0 is the main fit."""
+    replicates = [int(r) for r in seed_settings(job)["replicates"]]
+    if any(r < 1 for r in replicates) or len(set(replicates)) != len(replicates):
+        raise StageError(f"the seed replicates must be distinct and >= 1, got {replicates}")
+    return replicates
+
+
+def seed_models_dir(job: Job, replicate: int) -> Path:
+    """Folder of the class fits of the seed replicate r: ``<models>/<group>/r<r>``."""
+    return job.models_dir() / str(seed_settings(job)["group"]) / f"{REPLICATE_PREFIX}{replicate}"
+
+
+def seed_forecasters(job: Job) -> list[Forecaster]:
+    """The mixtures that have seed replicates: the families and budgets of the config."""
+    settings = seed_settings(job)
+    families, budgets = set(settings["families"]), set(settings["budgets"])
+    return [m for m in job.mixtures() if m.family in families and m.budget in budgets]
+
+
+def seed_group(split: str, replicate: int, job: Job) -> str:
+    """Folder of the forecasts of a seed replicate below the predictions folder."""
+    return f"{split}/{seed_settings(job)['group']}/{REPLICATE_PREFIX}{replicate}"
+
+
+def seed_fit_problems(
+    job: Job, forecaster: Forecaster, replicate: int
+) -> tuple[list[str], list[str]]:
+    """Why the class fits of a seed replicate cannot be used, and what to know when they can.
+
+    A fit is used when its model file and its report exist, the report has a usable
+    status, the hash of the model file, the master seed, the stream keys
+    ``(stream, class name, r)`` of SPEC 7.5 and the hash of the class file of the main
+    fits (the same training passes). Second list: a fit that stopped at the iteration
+    limit or is flagged; it is used and the note goes into every record.
+    """
+    settings = seed_settings(job)
+    manifest = read_manifest(job.path("manifest"))
+    if manifest is None:
+        return [f"no manifest of the class data at {job.path('manifest')}"], []
+    classes = manifest_entries(manifest)
+    folder = seed_models_dir(job, replicate)
+    blocking, notes = [], []
+    for class_name, model_file in zip(
+        CLASS_LABELS, class_model_paths(forecaster.name, folder), strict=True
+    ):
+        label = f"{forecaster.name}__{class_name} (seed replicate {replicate})"
+        report_file = model_file.with_suffix(".fit.json")
+        report = read_manifest(report_file)
+        if report is None or not model_file.exists():
+            blocking.append(f"{label}: no fit")
+            continue
+        state = str(report.get("status"))
+        same = (
+            report.get("master_seed") == job.master_seed
+            and list(report.get("stream_keys", []))
+            == list(fit_stream_keys(str(settings["stream"]), class_name, replicate))
+            and report.get("data", {}).get("sha256") == classes[class_name]["sha256"]
+            and report.get("model_sha256") == file_sha256(model_file)
+        )
+        if not same:
+            blocking.append(f"{label}: stale (other seed, stream keys, class file or model)")
+        elif state not in USABLE_FITS:
+            blocking.append(f"{label}: {state}")
+        else:
+            if state != CONVERGED:
+                notes.append(f"{label}: {state}")
+            if report.get("flagged"):
+                notes.append(f"{label}: flagged")
+    return blocking, notes
+
+
 def read_references_record(job: Job) -> dict[str, Any]:
     if not job.references_record.exists():
         raise StageError(f"no {job.references_record}: run the stage 'references' first")
@@ -559,8 +664,15 @@ def reference_problems(job: Job, name: str, input: str) -> list[str]:
     return []
 
 
-def missing_inputs(job: Job, forecaster: Forecaster, input: str, group: str = "") -> list[str]:
-    """Reasons why ``forecaster`` cannot be computed for ``input``; empty if it can."""
+def missing_inputs(
+    job: Job, forecaster: Forecaster, input: str, group: str = "", replicate: int | None = None
+) -> list[str]:
+    """Reasons why ``forecaster`` cannot be computed for ``input``; empty if it can.
+
+    ``replicate`` names a seed replicate r >= 1 of the class fits (SPEC 7.5).
+    """
+    if forecaster.kind == MIXTURE and replicate is not None:
+        return seed_fit_problems(job, forecaster, replicate)[0]
     if forecaster.kind == MIXTURE:
         return fit_problems(job, forecaster, group)[0]
     if forecaster.kind == REFERENCE:
@@ -633,12 +745,15 @@ def fit_reference(
     )
 
 
-def stage_references(job: Job, names: Sequence[str] | None = None) -> dict[str, str]:
-    """Fit and save the references of both inputs; write ``references.json``.
+def stage_references(
+    job: Job, names: Sequence[str] | None = None, inputs: Sequence[str] = INPUT_KINDS
+) -> dict[str, str]:
+    """Fit and save the references of ``inputs``; write ``references.json``.
 
     Training passes for the fits, validation passes for the grid and the early stopping.
     A reference whose file exists and was made with the present settings and passes is
-    skipped. The locked splits are never opened here.
+    skipped. ``references.json`` lists every saved reference of every input. The locked
+    splits are never opened here.
     """
     if job.final:
         raise StageError("the references are fitted before the final scoring, not in it")
@@ -646,7 +761,7 @@ def stage_references(job: Job, names: Sequence[str] | None = None) -> dict[str, 
     validation_split = job.controls.validation_split
     prior = training_prior(job)
     states: dict[str, str] = {}
-    for input in INPUT_KINDS:
+    for input in inputs:
         columns = [EVENT_ID, LABEL, *PASS_COLUMNS[input]]
         training = validation = None
         for name in wanted:
@@ -702,7 +817,7 @@ def stage_references(job: Job, names: Sequence[str] | None = None) -> dict[str, 
     entries = [
         read_json(job.reference_record_file(name, input))
         for name in REFERENCES
-        for input in INPUT_KINDS
+        for input in ALL_INPUTS
         if job.reference_record_file(name, input).exists()
     ]
     write_json(
@@ -750,16 +865,31 @@ def read_prediction(job: Job, group: str, name: str, input: str, ids: pd.DataFra
 
 
 def mixture_forecast(
-    job: Job, name: str, group: str, prior: float, inputs: pd.DataFrame, input: str
+    job: Job,
+    name: str,
+    group: str,
+    prior: float,
+    inputs: pd.DataFrame,
+    input: str,
+    folder: Path | None = None,
 ) -> tuple[np.ndarray, np.ndarray, int, int]:
-    """Clipped and unclipped P(complete) of a pair of class fits, in chunks of rows."""
-    models = load_class_models(name, job.models_dir(group))
+    """Clipped and unclipped P(complete) of a pair of class fits, in chunks of rows.
+
+    The class fits are read from ``folder`` (default: the folder of ``group``).
+    """
+    models = load_class_models(name, job.models_dir(group) if folder is None else folder)
     x, theta = mixture_arrays(inputs, input)
     probability, log_odds, n_clipped, n_nonfinite = [], [], 0, 0
     for a in range(0, x.shape[0], job.controls.chunk_rows):
         rows = slice(a, a + job.controls.chunk_rows)
         part = completion_probability(
-            models.completed, models.failed, prior, x[rows], theta[rows], input=input
+            models.completed,
+            models.failed,
+            prior,
+            x[rows],
+            None if theta is None else theta[rows],
+            input=input,
+            n_jobs=job.jobs,
         )
         probability.append(part.probability)
         log_odds.append(part.log_odds)
@@ -770,11 +900,18 @@ def mixture_forecast(
 
 
 def forecast(
-    job: Job, forecaster: Forecaster, group: str, prior: float, inputs: pd.DataFrame, input: str
+    job: Job,
+    forecaster: Forecaster,
+    group: str,
+    prior: float,
+    inputs: pd.DataFrame,
+    input: str,
+    replicate: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray, int, int]:
     """``(probability, unclipped, n_clipped, n_nonfinite)`` of one forecaster and input."""
     if forecaster.kind == MIXTURE:
-        return mixture_forecast(job, forecaster.name, group, prior, inputs, input)
+        folder = None if replicate is None else seed_models_dir(job, replicate)
+        return mixture_forecast(job, forecaster.name, group, prior, inputs, input, folder)
     if forecaster.kind == REFERENCE:
         entry = reference_entry(job, forecaster.name, input)
         reference = load_reference(
@@ -787,8 +924,12 @@ def forecast(
     return probability, unclipped, n_clipped, int((~np.isfinite(unclipped)).sum())
 
 
-def input_files(job: Job, forecaster: Forecaster, input: str, group: str) -> list[Path]:
+def input_files(
+    job: Job, forecaster: Forecaster, input: str, group: str, replicate: int | None = None
+) -> list[Path]:
     """The files that decide the forecast: class models, saved reference or manifest."""
+    if forecaster.kind == MIXTURE and replicate is not None:
+        return list(class_model_paths(forecaster.name, seed_models_dir(job, replicate)))
     if forecaster.kind == MIXTURE:
         return [job.fit_job.model_file(fit) for fit in class_fits(job, forecaster, group)]
     if forecaster.kind == REFERENCE:
@@ -847,12 +988,15 @@ def predict_group(
     locked: bool,
     model_group: str = "",
     ids_group: str | None = None,
+    inputs: Sequence[str] = INPUT_KINDS,
+    replicate: int | None = None,
 ) -> dict[str, str]:
     """Forecasts of ``forecasters`` on the passes of ``split``, saved in the folder ``group``.
 
     ``model_group`` is the group of the class fits (``""`` or a replicate of the label
-    shuffle). ``ids_group`` is the folder of the pass list (default: ``group``), so the
-    replicates of the label shuffle share one list. On an open split a forecast whose
+    shuffle), and ``replicate`` a seed replicate r >= 1 of SPEC 7.5 (its class fits are
+    in ``seed_models_dir``). ``ids_group`` is the folder of the pass list (default:
+    ``group``), so the replicates share one list. On an open split a forecast whose
     files exist and were made from the present inputs is skipped, and one made from
     other inputs is computed again. On a locked split a forecast whose file exists or
     whose output is in the access log is refused.
@@ -862,7 +1006,7 @@ def predict_group(
     ids_sha256 = event_ids_sha256(ids[EVENT_ID])
     folder = job.predictions_dir(group)
     states: dict[str, str] = {}
-    for input in INPUT_KINDS:
+    for input in inputs:
         todo: list[tuple[Forecaster, dict[str, Any]]] = []
         for forecaster in forecasters:
             label = f"{forecaster.name} ({input})"
@@ -874,12 +1018,12 @@ def predict_group(
                 logger.warning("%s on %s: refused, it exists or is in the access log", label, split)
                 states[label] = REFUSED
                 continue
-            reasons = missing_inputs(job, forecaster, input, model_group)
+            reasons = missing_inputs(job, forecaster, input, model_group, replicate)
             if reasons:
                 states[label] = missing_state(job, forecaster)
                 logger.warning("%s: %s (%s)", label, states[label], "; ".join(reasons))
                 continue
-            files = input_files(job, forecaster, input, model_group)
+            files = input_files(job, forecaster, input, model_group, replicate)
             expected = {
                 "event_ids_sha256": ids_sha256,
                 "prior_completed": prior,
@@ -892,23 +1036,25 @@ def predict_group(
             todo.append((forecaster, expected))
         if not todo:
             continue
-        inputs = read_inputs(job, split, input, ids, folder, locked)
+        pass_inputs = read_inputs(job, split, input, ids, folder, locked)
         for forecaster, expected in todo:
             label = f"{forecaster.name} ({input})"
             array_file, record_file = prediction_files(job, group, forecaster.name, input)
-            files = input_files(job, forecaster, input, model_group)
+            files = input_files(job, forecaster, input, model_group, replicate)
             if locked:
                 # The access is logged before any forecast of the locked split is computed.
                 log_access(job, split, len(ids), array_file, files)
             begin = time.perf_counter()
             probability, unclipped, n_clipped, n_nonfinite = forecast(
-                job, forecaster, model_group, prior, inputs, input
+                job, forecaster, model_group, prior, pass_inputs, input, replicate
             )
             seconds = time.perf_counter() - begin
             finite = np.isfinite(probability)
-            notes = (
-                fit_problems(job, forecaster, model_group)[1] if forecaster.kind == MIXTURE else []
-            )
+            notes = []
+            if forecaster.kind == MIXTURE and replicate is not None:
+                notes = seed_fit_problems(job, forecaster, replicate)[1]
+            elif forecaster.kind == MIXTURE:
+                notes = fit_problems(job, forecaster, model_group)[1]
             record = {
                 "forecaster": forecaster.name,
                 "kind": forecaster.kind,
@@ -916,6 +1062,7 @@ def predict_group(
                 "columns_read": list(PASS_COLUMNS[input]) if forecaster.kind != FLOOR else [],
                 "split": split,
                 "group": group,
+                **({} if replicate is None else {"seed_replicate": replicate}),
                 "n": int(len(ids)),
                 **expected,
                 "n_clipped": int(n_clipped),
@@ -979,20 +1126,26 @@ class Scored:
 
 
 def load_scored(
-    job: Job, split: str, names: Sequence[str] | None = None, write: bool = False
+    job: Job,
+    split: str,
+    names: Sequence[str] | None = None,
+    write: bool | Sequence[str] = False,
+    inputs: Sequence[str] = INPUT_KINDS,
 ) -> Scored:
     """Read the saved forecasts of ``split`` and compute the metrics of each one.
 
     With ``write`` the summary of each forecaster and input is written to
-    ``results/xpass/<split>/<name>__<input>.json``.
+    ``results/xpass/<split>/<name>__<input>.json``; a list of inputs writes those inputs
+    only (the summaries of the other inputs keep the record of the run that made them).
     """
+    write_inputs = set(inputs) if write is True else set(write or ())
     ids = read_ids(job, split)
     y = labels(ids)
     probability: dict[tuple[str, str], np.ndarray] = {}
     summaries: dict[tuple[str, str], dict[str, Any]] = {}
     states: dict[str, str] = {}
     for forecaster in job.forecasters(names):
-        for input in INPUT_KINDS:
+        for input in inputs:
             label = f"{forecaster.name} ({input})"
             array_file, record_file = prediction_files(job, split, forecaster.name, input)
             if not (array_file.exists() and record_file.exists()):
@@ -1032,7 +1185,7 @@ def load_scored(
                 "prediction_file": job.shown(array_file),
                 **job.provenance(),
             }
-            if write:
+            if input in write_inputs:
                 write_json(job.summary_file(forecaster.name, input, split), summary)
             probability[(forecaster.name, input)] = saved.probability
             summaries[(forecaster.name, input)] = summary
@@ -1397,3 +1550,240 @@ def problems(states: Mapping[str, str]) -> list[str]:
     """The tasks of a stage that did not end well, as text lines."""
     bad = (MISSING, FAILED, NOT_DONE)
     return [f"{name}: {state}" for name, state in states.items() if state in bad]
+
+
+# ----- Phase 6D (SPEC 7.5): start-only input, sizes, seed spread, players --------------
+
+# A seed replicate whose class fits are not there yet, on the validation split: it is
+# reported and its budget is left out of the table of the seed spread.
+SEED_PENDING = "seed fit not there yet (reported)"
+
+
+def phase6d_record_file(job: Job, split: str) -> Path:
+    """Done record of the final stage of Phase 6D (the one of Phase 6B is ``final.json``)."""
+    return job.path("results") / split / str(job.controls.phase6d["final_record"])
+
+
+def seed_readiness(job: Job) -> dict[int, dict[str, list[str]]]:
+    """For each seed replicate and mixture with replicates: the reasons it cannot be used."""
+    return {
+        r: {m.name: seed_fit_problems(job, m, r)[0] for m in seed_forecasters(job)}
+        for r in seed_replicates(job)
+    }
+
+
+def predict_seeds(
+    job: Job, split: str, locked: bool, inputs: Sequence[str] = ALL_INPUTS
+) -> tuple[dict[str, str], dict[int, list[str]]]:
+    """Forecasts of the seed replicates with class fits; the names of those without.
+
+    The forecasts belong to the pass list of ``split`` and go to the folder
+    ``<split>/<group>/r<r>``. A replicate without its class fits is not computed.
+    """
+    states: dict[str, str] = {}
+    absent: dict[int, list[str]] = {}
+    for replicate, reasons in seed_readiness(job).items():
+        ready = [m for m in seed_forecasters(job) if not reasons[m.name]]
+        absent[replicate] = [name for name, why in reasons.items() if why]
+        for name in absent[replicate]:
+            logger.warning("seed replicate %d of %s: %s", replicate, name, "; ".join(reasons[name]))
+            states[f"{name} (seed replicate {replicate})"] = SEED_PENDING
+        if not ready:
+            continue
+        group = seed_group(split, replicate, job)
+        done = predict_group(
+            job, split, group, ready, locked, ids_group=split, inputs=inputs, replicate=replicate
+        )
+        states.update({f"{label} (seed replicate {replicate})": s for label, s in done.items()})
+    return states, absent
+
+
+def read_seed_forecasts(
+    job: Job, split: str, ids: pd.DataFrame, inputs: Sequence[str] = ALL_INPUTS
+) -> dict[tuple[str, str, int], np.ndarray]:
+    """The saved forecasts of the seed replicates, key (name, input, r); absent ones left out."""
+    out: dict[tuple[str, str, int], np.ndarray] = {}
+    for replicate in seed_replicates(job):
+        group = seed_group(split, replicate, job)
+        for forecaster in seed_forecasters(job):
+            for input in inputs:
+                array_file, record_file = prediction_files(job, group, forecaster.name, input)
+                if array_file.exists() and record_file.exists():
+                    saved = read_prediction(job, group, forecaster.name, input, ids)
+                    out[(forecaster.name, input, replicate)] = saved.probability
+    return out
+
+
+def log_forecast_reads(job: Job, split: str, ids: pd.DataFrame, output: Path, what: str) -> None:
+    """One row of the access log for a read of saved forecasts of the locked split."""
+    log_access(job, split, len(ids), output, [], what)
+
+
+def _phase6d_outputs(
+    job: Job, split: str, scored: Scored, seed_probability: Mapping[tuple[str, str, int], Any]
+) -> list[Path]:
+    # Imported here: the stages before this one need neither tables nor figures.
+    from cylmix.decision import xpass_figures, xpass_tables
+
+    files = xpass_tables.write_tables(job, split, scored, inputs=ALL_INPUTS, check_unchanged=True)
+    files += xpass_tables.write_inputs_table(job)
+    files += xpass_tables.write_posthoc_table(job, split, scored)
+    files += xpass_tables.write_seed_spread(
+        job, split, scored, seed_probability, required=job.final
+    )
+    files += xpass_tables.write_players(job, split, scored)
+    files += xpass_figures.logloss_by_size_stage(job, split)
+    files += xpass_figures.reliability_stage(job, split, scored)
+    return files
+
+
+def stage_6d_val(job: Job) -> dict[str, str]:
+    """Phase 6D on the validation split (SPEC 7.5); nothing of the locked split is read.
+
+    1. The references of the start-only input (fitted on the training passes, tuned on
+       the validation passes); the saved references of the other inputs are skipped.
+    2. Forecasts of every forecaster for the three inputs; saved ones are skipped, so
+       the forecasts of Phase 6B are used as they are.
+    3. Forecasts of the seed replicates whose class fits are there; a replicate that is
+       not there is reported and its budget is left out of the seed table.
+    4. The tables of Phase 6B again, with the size column and the start-only rows; the
+       numbers of the earlier tables are checked to be the same (``unchanged``). The
+       table of the inputs, the post hoc table CYL - GMM4, the seed spread, the player
+       tables, the figure of log-loss against size and the reliability diagram.
+    5. The table of the label shuffle again, with the size column.
+    """
+    if job.final:
+        raise StageError("the stage 'val' does not read the locked split")
+    split = job.controls.validation_split
+    open_split(job, split)
+    states = {f"reference {k}": v for k, v in stage_references(job, inputs=ALL_INPUTS).items()}
+    forecasts = predict_group(job, split, split, job.forecasters(), False, inputs=ALL_INPUTS)
+    states.update({f"forecast of {k}": v for k, v in forecasts.items()})
+    seed_states, _ = predict_seeds(job, split, locked=False)
+    states.update({f"forecast of {k}": v for k, v in seed_states.items()})
+    if problems(states):
+        return states
+    ids = read_ids(job, split)
+    scored = load_scored(job, split, write=[START], inputs=ALL_INPUTS)
+    states.update(scored.states)
+    files = _phase6d_outputs(job, split, scored, read_seed_forecasts(job, split, ids))
+    from cylmix.decision.xpass_tables import write_nc2_table
+
+    if (job.path("results") / "nc2.json").exists():
+        files += write_nc2_table(job, read_json(job.path("results") / "nc2.json"))
+    states.update({job.shown(file): "written" for file in files})
+    return states
+
+
+def stage_6d_final(
+    job: Job, *, script: Path | None = None, code_repo: Path | None = None
+) -> dict[str, str]:
+    """Phase 6D on the locked split, one time (SPEC 7.5, "Test step").
+
+    Before the split is read: ``job.repo`` is the repository of the running code, the
+    code is its last commit (``open_split``), the final scoring of Phase 6B is done (its
+    forecasts of the full and the start + direction inputs are used as they are), this
+    stage was not run before, the saved references of the start-only input exist, and
+    every seed replicate has its class fits (a missing one is an error here).
+
+    Then: the start-only forecasts of every forecaster and the forecasts of the seed
+    replicates (each one a row of the access log before it is computed); one row of the
+    access log for the read of the saved forecasts of the split by the tables; the
+    tables, figures and player tables of ``stage_6d_val`` (the reads of the pass table
+    and of the event files by the player tables are rows of the access log); the
+    LaTeX table of the players of Phase 6B with the words of SPEC 7.5; the captions and
+    labels of the saved JSON records with the words of SPEC 7.5 (words only, checked
+    before the split is read; old and new text in the record); and the record
+    ``final_6d.json``. Nothing is fitted or tuned.
+    """
+    split = job.controls.final_split
+    started = datetime.now(UTC).isoformat(timespec="seconds")
+    if job.smoke:
+        raise StageError("the final scoring is not a smoke run")
+    if not job.final:
+        raise StageError("the final scoring needs a job with final = True")
+    check_running_code(job, script, code_repo)
+    open_split(job, split)
+    done_file = phase6d_record_file(job, split)
+    if done_file.exists():
+        raise StageError(
+            f"refused: the final scoring of Phase 6D on {split} was done ({done_file})"
+        )
+    if not (job.path("results") / split / FINAL_RECORD).exists():
+        raise StageError(f"the final scoring of Phase 6B on {split} must come first")
+    absent = [
+        f"{forecaster.name} ({START}): {'; '.join(reasons)}"
+        for forecaster in job.forecasters()
+        if (reasons := missing_inputs(job, forecaster, START))
+        and forecaster.name not in job.allowed_missing
+    ]
+    absent += [
+        f"{forecaster.name} ({input}): no saved forecast of Phase 6B"
+        for forecaster in job.forecasters()
+        for input in INPUT_KINDS
+        if forecaster.name not in job.allowed_missing
+        and not prediction_files(job, split, forecaster.name, input)[0].exists()
+    ]
+    absent += [
+        f"{name} (seed replicate {r}): {'; '.join(why)}"
+        for r, reasons in seed_readiness(job).items()
+        for name, why in reasons.items()
+        if why
+    ]
+    if absent:
+        raise StageError("the final scoring of Phase 6D needs every input: " + " | ".join(absent))
+    from cylmix.decision.xpass_tables import (
+        reworded_records,
+        rewrite_face_validity_latex,
+        rewrite_records,
+    )
+
+    # The saved records with old reader words are checked before the split is read, so
+    # that a record whose words cannot change alone stops the stage here.
+    record_folders = [job.path(key) for key in ("results", "tables", "figures")]
+    reworded_records(record_folders)
+    commit = git_state(job.repo)["git_commit"]
+    forecasts = predict_group(job, split, split, job.forecasters(), True, inputs=(START,))
+    states = {f"forecast of {label}": state for label, state in forecasts.items()}
+    seed_states, _ = predict_seeds(job, split, locked=True)
+    states.update({f"forecast of {label}": state for label, state in seed_states.items()})
+    bad = problems(states)
+    if bad:
+        raise StageError("the final scoring is not complete: " + " | ".join(bad))
+    ids = read_ids(job, split)
+    log_forecast_reads(
+        job,
+        split,
+        ids,
+        job.path("tables") / split,
+        "saved forecasts of the split, read by the tables and figures of Phase 6D",
+    )
+    scored = load_scored(job, split, write=[START], inputs=ALL_INPUTS)
+    states.update(scored.states)
+    bad = problems(scored.states)
+    if bad:
+        raise StageError("the final scoring is not complete: " + " | ".join(bad))
+    files = _phase6d_outputs(job, split, scored, read_seed_forecasts(job, split, ids))
+    files += rewrite_face_validity_latex(job, split)
+    plans = reworded_records(record_folders)
+    reworded = rewrite_records(job, plans)
+    files += [plan.file for plan in plans]
+    states.update({job.shown(file): "written" for file in files})
+    write_json(
+        done_file,
+        {
+            "split": split,
+            "n": int(len(ids)),
+            "states": states,
+            "started_utc": started,
+            "finished_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+            "git_commit": commit,
+            "reworded": reworded,
+            "reworded_rule": "SPEC 7.5 words in the captions and labels of the saved "
+            "records; every other field byte for byte as before",
+            "rule": "SPEC 7.5: one final test step of Phase 6D, after a commit, with the "
+            "lock and the access log of the earlier phases",
+            **job.provenance(),
+        },
+    )
+    return states

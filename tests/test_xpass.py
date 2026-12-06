@@ -221,7 +221,7 @@ def test_named_functions_agree_with_the_switch_and_bad_arguments_raise():
     )
     assert xpass.log_prior_odds(PRIOR) == pytest.approx(np.log(PRIOR / (1.0 - PRIOR)), abs=1e-15)
     with pytest.raises(ValueError, match="unknown input"):
-        xpass.log_odds(completed, failed, PRIOR, z, theta, input="start")
+        xpass.log_odds(completed, failed, PRIOR, z, theta, input="other")
     with pytest.raises(ValueError, match="expected z"):
         xpass.log_odds(completed, failed, PRIOR, s, theta, input="full")
     with pytest.raises(ValueError, match="theta"):
@@ -296,7 +296,7 @@ def test_separated_classes_are_clipped_and_counted():
     assert np.isnan(lost.probability[0]) and lost.n_nonfinite == 1 and lost.n_clipped == 0
 
 
-# ----- the pre-pass input ------------------------------------------------------------------
+# ----- the start + direction input ---------------------------------------------------------
 
 
 def test_prepass_function_has_no_argument_for_the_length():
