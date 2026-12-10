@@ -137,6 +137,8 @@ Records with a date, a run time or a commit will differ.
 
 ## Data
 
+<img src="paper/logos/statsbomb_logo.png" alt="StatsBomb logo" width="240">
+
 Data source: **StatsBomb**. This project uses
 [StatsBomb Open Data](https://github.com/statsbomb/open-data): the 2015/16 season of the
 Premier League, La Liga, Serie A and Ligue 1 for fitting and testing, and the Bundesliga

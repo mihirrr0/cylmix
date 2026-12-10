@@ -1,5 +1,7 @@
 # Data card
 
+<img src="../paper/logos/statsbomb_logo.png" alt="StatsBomb logo" width="240">
+
 Data source: **StatsBomb** ([StatsBomb Open Data](https://github.com/statsbomb/open-data)).
 
 ## Licence
