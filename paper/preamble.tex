@@ -87,8 +87,5 @@
   \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{%
     \IfFileExists{paper/tables/#1.tex}{\input{paper/tables/#1.tex}}{\missingbox{#1}}}}
 
-% Decisions that belong to the owner.
-\newcommand{\ownerdecision}[1]{\par\noindent\fbox{\parbox{0.9\linewidth}{\small\textbf{Owner decision:} #1}}\par}
-
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
