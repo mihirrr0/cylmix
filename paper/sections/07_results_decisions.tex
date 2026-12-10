@@ -1,0 +1,101 @@
+\section{Results: decision tasks}\label{sec:decisions}
+
+\Cref{tab:tasks} lists the five tasks. All tasks use the frozen models of \cref{sec:models}; only completion adds fits. The analysis plan fixed no decision rule for these tasks, so we give no single verdict on whether the forecast gain carries over to decisions. None of the tasks was scored on the external competitions.
+
+\Cref{fig:glance} shows the pattern. The gain of \CYL over \IND reaches the zone log-loss at all budgets but the hit rate only at B3 on test (B2 to B4 on validation), and in player retrieval \CYL is worse than \IND at three of four budgets on test and at two on validation.
+
+\begin{table}[tbp]
+\centering
+\caption{The five decision tasks. Each task turns the forecast into an analyst's answer and compares the mixtures with the tool an analyst already uses. ``Plan'' says whether the analysis was fixed before the test results were known (pre-specified) or added after them (post hoc); \cref{app:plan} lists every change. The last column says whether the input of the forecast is known before the pass is played.}
+\label{tab:tasks}
+\begin{threeparttable}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Task & Analyst's question & Metric & Standard tool & Plan & Input known before the pass \\
+\midrule
+Zone where the pass ends & Where will a pass from this spot end? & Zone log-loss; also Brier score, top-$1$ hit rate, top-label calibration error & Zone transition matrix & Pre-specified; \CYL $-$ \GMMfour post hoc & Yes (start) \\
+\addlinespace
+Predicted endpoint value & What is the end point of a pass from this spot worth in expected threat (xT)? & Squared error of the predicted endpoint value & The same xT surface, fed by the zone transition matrix & Pre-specified; differences in percent and the split by outcome post hoc & Yes (start) \\
+\addlinespace
+Pass completion & Will the pass be completed? & Completion log-loss; also area under the ROC curve & Logistic regression; gradient boosting & Full input and start + direction pre-specified; start only, classifier sizes, seed refits and \CYL $-$ \GMMfour post hoc & Start only: yes. Start + direction, full: no \\
+\addlinespace
+Team scouting & Can a team's passing be learned from its last few matches? & Zone log-loss with team weights from $\nad$ matches & The team's own zone transition matrix & Pre-specified\tnote{a} & Yes (start, earlier matches) \\
+\addlinespace
+Player retrieval & Can a player be recognized from their passes? & Top-$1$ rate: share of players whose nearest training style vector is their own & Start-zone heat map & Pre-specified\tnote{b} & Not a forecast \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item[a] \GMMfour was added to the team forecast after the test results of the forecast and of the zone metrics were known.
+\item[b] The comparisons at an equal number of components were added after the validation results and before any test result of the retrieval.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\figfile{fig_glance}
+\caption{The decision tasks at a glance: \CYL against \IND (squares) and, post hoc, against \GMMfour (diamonds) on test, by budget; every panel is turned so that up favors \CYL. The gain of \CYL over \IND shows in $\FB$ and in the zone log-loss, also with team data, which help both families by a similar small amount, so the lead stays and, in point estimates, does not grow (no interval was computed for its change); in the top-$1$ hit rate it shows only at B3 (B2 to B4 on validation). It does not show in the predicted endpoint value, where \IND is slightly ahead at B1 and B2 (on validation only at B2, and \CYL at B3); it is mixed in completion with the start only (post hoc; \CYL ahead at B1 and B4, \IND at B2, and on validation also at B3); and it is reversed in player retrieval at B2 to B4 (on validation at B2 and B3). Panels: (a) $\FB$; (b) zone log-loss; (c) zone top-$1$ hit rate; (d) predicted endpoint value, change in squared error as a percent of the error of \IND (post hoc); (e) completion log-loss with the start only (post hoc); (f) and (g) zone log-loss of the team forecast without team data ($\nad=0$) and with \num{20} matches; (h) player retrieval top-$1$ rate. Log-losses are in nats per pass. In (b), (d), (e), (f) and (g), where lower is better, the plotted value is minus the difference; \cref{tab:app_summary} keeps the raw signs. Bars are \num{95}\% paired percentile bootstrap intervals over matches inside each competition (\num{5000} resamples); in (h) they resample the \num{722} players. $\FB$ and completion use all test passes (\num{201434}); the zone metrics, the predicted endpoint value and the team forecast use the sampled test passes (\num{45800}, \num{200} per match). Marked ``not computed'': \CYL $-$ \GMMfour for the predicted endpoint value and the team forecast, and completion at B4 (no \GMMfour classifier); marked ``not run'': the team forecast at B1 and B2, because it was planned at B3 and B4 only. Models: CYL-4, CYL-8, CYL-16, CYL-32 and IND-6, IND-12, IND-24, IND-48 at $q=\num{71}$, \num{143}, \num{287}, \num{575}; GMM4-5, GMM4-10, GMM4-19, GMM4-38 at $q=\num{74}$, \num{149}, \num{284}, \num{569}. Data: StatsBomb.}
+\label{fig:glance}
+\end{figure}
+
+\subsection{The zone where the pass ends}\label{sec:decisions_zone}
+
+\CYL has a lower zone log-loss than \IND at all four budgets on both splits: on test, \CYL $-$ \IND ranges from \num{-0.0323} to \num{-0.0088} nats per pass, and the Brier score agrees (\cref{tab:app_zone_vs_ind}). The hit rate of the most likely zone favors \CYL only at B3 on test (\ci{+0.0024}{0.00022}{0.0047}) and at B2 to B4 on validation. All forecasters rarely name the zone where the pass ends: at B4, in \num{4.9}\% to \num{5.8}\% of the passes. In calibration alone (\cref{fig:calibration}, \cref{sec:forecast_gmm4}), \CYL has a lower top-label error than \IND at every budget, but the zone transition matrix has a lower error than every mixture (\num{0.0028} on test; levels without intervals).
+
+Only the largest mixtures, CYL-32 and GMM4-38, are level with the zone transition matrix, which holds about \num{64} times as many numbers (\num{192}~$\times$~\num{191}~$=$~\num{36672} free cells against \num{575} parameters; \cref{tab:tools}). This counts stored numbers, not effective complexity: one smoothing constant, chosen on validation, governs all cells. CYL-32 $-$ matrix is \ci{-0.0044}{-0.0084}{-0.00056} nats per pass on test and \ci{-0.0012}{-0.0051}{0.0027} on validation. IND-48, at the same budget, is behind the matrix by \num{0.0163} on test and \num{0.0205} on validation, as is every smaller mixture. With so thin an edge and a lower calibration error for the matrix, we do not read this as a mixture that replaces it.
+
+In a post hoc comparison, \GMMfour has a lower zone log-loss than \CYL at B2 and B3 on both splits, while \CYL has a higher top-$1$ rate at every budget, by \num{0.0024} to \num{0.0046} on test (\cref{tab:app_zone_cyl_gmm4}). \HIERF and \HIERI have a lower zone log-loss than \IND only at B1.
+
+In \cref{fig:maps}, from the left-flank point (\num{60}, \num{64})~m, \num{4}~m from the left touchline, the matrix puts its largest probability on the zone ahead of the start along the touchline, while IND-24 and CYL-16 put theirs on the zone just behind and inside it; all three keep most of the probability in the two rows of zones next to the touchline.
+
+\begin{figure}[tbp]
+\centering
+\figfile{fig_maps}
+\caption{What an analyst sees: zone forecasts from three start points. From the left flank the zone transition matrix puts its largest probability ahead of the start along the touchline, IND-24 and CYL-16 just behind and inside it. Rows: own-half center (\num{30}, \num{34})~m, left flank (\num{60}, \num{64})~m, and edge of the box (\num{86}, \num{34})~m (white dot). Columns: zone transition matrix, IND-24, CYL-16 and GMM4-19 (budget B3; $q=\num{287}$, \num{287} and \num{284}). Each panel shows the forecast probability $P(\mathrm{zone}\mid\mathrm{start})$ of each of the \num{192} zones where the pass may end; one color scale per row, from zero to the row maximum. The team attacks from left to right, and the top of each map is its left touchline. The figure shows forecasts, not observed frequencies, so it does not show which forecast is right: no realized passes are shown, and it carries no score (scores in \cref{tab:app_zone_levels}). Data: StatsBomb.}
+\label{fig:maps}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Mixtures against the tools analysts use: paired differences, model minus tool, in the metric named. Without team data only CYL-32 and GMM4-38 are level with the zone transition matrix (the CYL-32 interval lies below zero on test only); with team data from two or more matches both are ahead of the team's own matrix; gradient boosting is ahead of every mixture classifier; and the B4 mixtures are ahead of the start-zone heat map in retrieval.}
+\label{tab:tools}
+\begin{threeparttable}
+\tabfile{tab_tools}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \num{95}\% paired percentile bootstrap intervals over matches inside each competition, \num{5000} resamples (\num{229} test and \num{227} validation matches); retrieval resamples the players (\num{722} test, \num{721} validation). Zone rows use the sampled passes (\num{45800} test, \num{45400} validation), completion rows all passes (\num{201434} test, \num{195853} validation). Log-loss differences are in nats per pass, retrieval differences in top-$1$ rate.
+\item Rows as in \cref{tab:app_zone_vs_matrix} (zone transition matrix), \cref{tab:app_team_paired} (team's own matrix, from a bootstrap separate from that of the zone forecast, so not mixed with the first block), \cref{tab:app_completion_refs} (gradient boosting, with the sizes of the classifiers) and \cref{tab:app_retrieval_paired} (heat map); the differences to logistic regression are shown only here (its levels are in \cref{tab:app_completion_levels}).
+\item Numbers in each tool as in the block headings. CYL-32 and IND-48 have \num{575} free parameters and GMM4-38 has \num{569}; a completion classifier stores $2q+1$ numbers (\num{1151} for CYL-32 and IND-48).
+\item The \GMMfour rows use GMM4-38, except in the completion blocks, which use the B3 model GMM4-19 ($q=\num{284}$), because no \GMMfour classifier was fitted at B4. The start-only rows and the classifier sizes are post hoc.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Predicted endpoint value}\label{sec:decisions_value}
+
+The predicted endpoint value barely separates \CYL from \IND. It is the expected threat (xT) of the zone where the pass is forecast to end, $\sum_c P(c\mid s)\,\xT_c$ over the zones $c$, on the xT surface of \citet{singh_xt} fitted to our training matches (\cref{fig:app_xt}), scored by its squared error. On test, \IND has a slightly lower error than \CYL at B1 and B2, by \num{0.6}\% and \num{0.7}\%, and the intervals contain zero at B3 and B4; on validation only the lead at B2 holds, and \CYL is ahead at B3 (post hoc percents, \cref{tab:app_endpoint_power}). CYL-32 is level with the zone transition matrix (\ci{-0.3}{-1.1}{0.5}\% on test).
+
+The metric is not a measure of threat created (post hoc, \cref{tab:app_endpoint_outcome}). Failed passes are \num{21.1}\% of the sampled test passes but carry \num{69.5}\% to \num{76.7}\% of the squared error, because a failed pass is valued at the zone where it was stopped, while the surface gives a failed move the value~$0$. The metric thus mostly measures how well a forecaster guesses where failed passes stop.
+
+\subsection{Pass completion}\label{sec:decisions_completion}
+
+Only one of the three inputs, the start alone, is known before the pass (post hoc; \cref{tab:app_inputs}). With the start only, a constant forecast has a log-loss of \num{0.5106} nats per pass, and the best classifier, gradient boosting, lowers it by only \num{0.0242} (\num{4.7}\%) to \num{0.4863}; with the full input boosting reaches \num{0.3326}. The start-only gaps between \CYL and \IND lie between \num{-0.0082} and \num{+0.0041} and change sign with the budget. Even this input is not free of the outcome: the filter $r\geq 1$~m that defines the passes uses the recorded end point.
+
+The other two inputs use the recorded end point, which for a failed pass is where it was stopped. With the full input, \CYL has a lower log-loss than \IND at B1, B3 and B4 and a higher one at B2 (\num{-0.0176}, \num{+0.0033}, \num{-0.0034} and \num{-0.0090} nats per pass on test; the same signs on validation); with start + direction the B3 interval contains zero. In post hoc refits with two new seeds, the sign of the gap holds in \num{11} of \num{12} budget-input cells (\cref{tab:app_seeds}), but the gaps of one cell spread over up to \num{0.0065} (B1, full input), about twice the width of that cell's match interval, \ci{-0.0176}{-0.0192}{-0.0161}; the match intervals do not cover the noise of the fit.
+
+Gradient boosting is the best classifier with every input, with about \num{6} to \num{92} times as many stored numbers as CYL-32 (sizes post hoc; \cref{tab:tools}), and all \num{45} intervals of a mixture minus boosting lie above zero on both splits. Every mixture is ahead of logistic regression with the full input and with the start only. In a post hoc comparison, \GMMfour has a lower log-loss than \CYL, with an interval that excludes zero, in eight of nine budget-input cells on test and seven of nine on validation, where the interval of the full input at B2 contains zero; \CYL is ahead with the full input at B1 (no \GMMfour classifier at B4). Player-level scores from the classifier are in \cref{app:decisions_players} (post hoc): they are noisy, partly a position effect, and not an evaluation of any person.
+
+\subsection{Team scouting}\label{sec:decisions_team}
+
+Weights learned from a team's latest matches, with the components frozen (\cref{sec:protocol_tasks}), lower the zone log-loss of every mixture, but the largest gain is \num{0.0081} nats per pass. On test, one match gains \num{0.0011} to \num{0.0024} and \num{20} matches \num{0.0032} to \num{0.0081} (\cref{fig:app_team_gain}), against a step of \num{0.0359} from CYL-16 (\num{4.0905}) to CYL-32 (\num{4.0546}) without team data.
+
+The lead of \CYL over \IND stays but, in point estimates, does not grow. \CYL $-$ \IND is \num{-0.0323} without team data and \num{-0.0307} with \num{20} matches at B3, and \num{-0.0207} and \num{-0.0194} at B4 (test; validation alike, \cref{tab:app_team_paired}). No interval was computed for the change of the lead.
+
+With two or more matches, CYL-32 and GMM4-38 are ahead of the team's own matrix on both splits, by \num{0.0052} to \num{0.0102} nats per pass at two and \num{20} matches (\cref{tab:tools}), while on test that matrix itself gains only \num{0.0011} from \num{20} matches (\cref{fig:app_team_gain}); with one match the CYL-32 interval contains zero on validation. IND-48, HIERF-32 and all four B3 mixtures stay behind the team's matrix at every $\nad$. \CYL $-$ \GMMfour was not computed for the team forecast.
+
+\subsection{Player retrieval}\label{sec:decisions_retrieval}
+
+\CYL style vectors find a player again less often than \IND. A style vector is a player's mean component membership ($K$ numbers, $3K$ for the hierarchical models); a player is found when the nearest training vector ($L_1$ distance) to the test vector is the player's own, among \num{722} players. The check follows the player identification of SoccerMix \citep{decroos2021soccermix}, but inside one season, so its rates cannot be compared with those of SoccerMix. In the top-$1$ rate, \CYL $-$ \IND lies between \num{-0.0637} and \num{-0.0485} at B2 to B4 on test (at B3, \num{14.1}\% against \num{20.5}\%); the interval contains zero at B1 on both splits and at B4 on validation. At an equal budget \CYL has fewer components and so a shorter vector; at an equal number of components the intervals contain zero up to $K=\num{16}$ on both splits, and at $K=\num{32}$ \CYL is worse on test while the validation interval contains zero.
+
+A start-zone heat map, which uses no model, finds \num{13.4}\% of the players on test. There it is ahead of every B1 model, of CYL-8 and of GMM4-10, and the CYL-16 interval contains zero; on validation CYL-16 is ahead of the heat map, and the intervals of HIERF-4 and GMM4-10 contain zero. The best vectors, \HIERF and \HIERI at B4, have three times as many numbers as \CYL and twice as many as \IND at the same budget; they find \num{26.45}\% of the test players, so \num{73.55}\% are not found.

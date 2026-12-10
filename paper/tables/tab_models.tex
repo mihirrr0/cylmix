@@ -1,0 +1,14 @@
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{2.25in}S[table-format=2]S[table-format=1]S[table-format=2]S[table-format=2]S[table-format=2]S[table-format=2]S[table-format=3]S[table-format=3]S[table-format=3]@{}}
+\toprule
+ &  &  & \multicolumn{4}{c}{$K$ at budget} & \multicolumn{4}{c@{}}{$q$ at budget} \\
+\cmidrule(lr){4-7}
+\cmidrule(l){8-11}
+Family & Density of one component & \multicolumn{1}{c}{$q_1$} & \multicolumn{1}{c}{B1} & \multicolumn{1}{c}{B2} & \multicolumn{1}{c}{B3} & \multicolumn{1}{c}{B4} & \multicolumn{1}{c}{B1} & \multicolumn{1}{c}{B2} & \multicolumn{1}{c}{B3} & \multicolumn{1}{c@{}}{B4} \\
+\midrule
+IND & Gaussian in start and log-length; von Mises direction, independent of both & 11 & 6 & 12 & 24 & 48 & 71 & 143 & 287 & 575 \\
+CYL & as IND, but the mean of start and log-length moves with the direction & 17 & 4 & 8 & 16 & 32 & 71 & 143 & 287 & 575 \\
+HIERF & as IND, with three von Mises direction sub-components; one joint fit & 17 & 4 & 8 & 16 & 32 & 71 & 143 & 287 & 575 \\
+HIERI & density of HIERF, fitted in two stages (start and log-length, then direction) & 17 & 4 & 8 & 16 & 32 & 71 & 143 & 287 & 575 \\
+GMM4 & Gaussian in the coordinates of start and end & 14 & 5 & 10 & 19 & 38 & 74 & 149 & 284 & 569 \\
+\bottomrule
+\end{tabular}

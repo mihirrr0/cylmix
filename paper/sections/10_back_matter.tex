@@ -1,0 +1,40 @@
+\section*{Data and code availability}
+
+The data are StatsBomb Open Data \citep{statsbomb_opendata}, read from one fixed commit of
+its public repository (\cref{app:data}); we may not redistribute them. The code, the
+configurations, the fitted parameters of every model and all result tables and figures are
+in a code repository.
+\ownerdecision{Repository address.}
+
+\section*{Reproducibility statement}
+
+Every random stream is derived from one master seed, and the score files record the seed,
+the configuration and the commit of the code (\cref{app:repro}). A lock file pins every
+dependency, and all computations ran on the CPU of one MacBook Air with an Apple~M4 chip. A
+reader can download the data from the pinned commit, refit every model and rebuild every
+validation table and figure. The test split and the external competitions were scored after
+the models were frozen in a commit, and each scoring step is logged with the commit of the
+code that made it (\cref{app:plan}). These final scorings are not meant to run again, and the
+committed test tables are the record of the test results. An independent second implementation in the
+repository, which does not import the main code, re-scored a sample of validation passes for
+every model of the main comparison, and the test tables of the main comparison were rebuilt
+from the saved per-pass scores with separate code, not recomputed from the passes. The per-pass files hold data that may not be
+redistributed, so no single command rebuilds everything.
+
+\section*{Ethics and data license}
+
+StatsBomb provides the open data under its public data user agreement, which forbids
+distributing the data and exploiting them or any analysis derived from them commercially,
+and requires any published analysis to carry the StatsBomb logo; its repository asks users
+to state StatsBomb as the data source \citep{statsbomb_opendata}. We use the data for
+research only and credit StatsBomb in every table and figure built from them.
+\ownerdecision{StatsBomb logo file.}
+The paper names no player. The player-level results,
+completion above model expectation and the retrieval of players from their passes, are noisy
+checks over all eligible players; the first partly reflects playing position. Neither is an
+evaluation of any person.
+
+\section*{Acknowledgments}
+
+We thank StatsBomb for making its event data openly available \citep{statsbomb_opendata}.
+\ownerdecision{Acknowledgments beyond the data credit.}

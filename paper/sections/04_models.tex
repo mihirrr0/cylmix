@@ -1,0 +1,155 @@
+\section{Models}\label{sec:models}
+
+\subsection{The forecast as a conditional density}\label{sec:models_forecast}
+
+Each model is a density for one pass $x=(z,\theta)$ with the linear part
+$z=(s_x,s_y,\ell)\in\mathbb{R}^{3}$ and the direction $\theta$ on the circle $S^{1}$; the space
+$\mathbb{R}^{3}\times S^{1}$ is a cylinder, hence cylindrical data. All densities are taken
+with respect to $\dd z\dd\theta=\dd s\dd\ell\dd\theta$. The forecast is the conditional
+density of the length and direction of a pass given its start,
+\begin{equation}\label{eq:forecast}
+  p(\ell,\theta\mid s)=\frac{p(s,\ell,\theta)}{p(s)}.
+\end{equation}
+Because $\dd e=r^{2}\dd\ell\dd\theta$, this is the density of the end point given the start,
+multiplied by $r^{2}$; a density $p_4(s,e)$ on start and end coordinates becomes
+$p(z,\theta)=p_4(s,e)\,r^{2}$, so that all families are scored in one measure.
+
+\subsection{Five mixture families}\label{sec:models_families}
+
+Each family is a finite mixture \citep{mclachlan2000finite} with $K$ components, component
+index $j$ and weights $\pi_j>0$, $\sum_j\pi_j=1$. We write $\Normal(\cdot\,;m,S)$ for the
+Gaussian density with mean $m$ and covariance $S$ ($\Normal_4$ when the argument has four
+entries) and
+$\vM(\theta;\mu,\kappa)=\exp\{\kappa\cos(\theta-\mu)\}/\{2\pi \Iz(\kappa)\}$ for the von
+Mises density with mean direction $\mu$ and concentration $\kappa\ge0$, where $\Iz$ and $\Io$
+are the modified Bessel functions of the first kind of orders zero and one
+\citep{mardia1999directional}.
+\Cref{app:models} gives the marginals and conditionals that the scores need.
+
+\paragraph{IND-$K$, the reference of H1.}
+\begin{equation}\label{eq:ind}
+  p(z,\theta)=\sum_{j=1}^{K}\pi_j\,\Normal(z;m_j,S_j)\,\vM(\theta;\mu_j,\kappa_j),
+\end{equation}
+with $m_j\in\mathbb{R}^{3}$ and a full $3\times3$ covariance $S_j$ over $(s_x,s_y,\ell)$.
+IND is not fully independent: inside a component it links the start and the length through
+$S_j$. Only the direction is independent of the start and the length inside a component;
+across components the two are linked through the shared label $j$ alone.
+
+\paragraph{CYL-$K$, the model under test.}
+\begin{equation}\label{eq:cyl}
+  p(z,\theta)=\sum_{j=1}^{K}\pi_j\,\Normal\bigl(z;\alpha_j+B_j\,u(\theta),S_j\bigr)\,
+  \vM(\theta;\mu_j,\kappa_j),\qquad \alpha_j\in\mathbb{R}^{3},\ B_j\in\mathbb{R}^{3\times2}.
+\end{equation}
+The mean of the linear part moves with the direction: the first two rows of the link matrix
+$B_j$ tie the start to the direction, and the third row ties the log-length to it. Each
+component is a multivariate version of the conditional-Gaussian cylindrical density of
+\citet{mardia1978model}. The family and its estimation are those of the master's thesis of
+\citet{garay2026geometry}; we apply them to passes and do not present them as new. IND is CYL
+with $B_j=0$ (then $m_j=\alpha_j$), so the pair isolates the link of the direction to the
+start and the length: IND is the ablation of that link, and at a matched budget it spends the
+parameters of the link on more components (\cref{sec:models_budgets}).
+
+\paragraph{HIERF-$K$ and HIERI-$K$, hierarchical.}
+\begin{equation}\label{eq:hier}
+  p(z,\theta)=\sum_{j=1}^{K}\pi_j\,\Normal(z;m_j,S_j)\sum_{k=1}^{\Lch}\pi_{jk}\,
+  \vM(\theta;\mu_{jk},\kappa_{jk}),\qquad \Lch=3 .
+\end{equation}
+Each parent component $j$ has $\Lch$ direction sub-components with weights $\pi_{jk}$,
+$\sum_k\pi_{jk}=1$, so the direction depends on the position through $\Lch$ local
+directions; with $\Lch=1$ the family is IND. The density is the two-layer hierarchy of
+\citet{garay2026geometry}. The two families share it and differ only in the fit: HIERF by one
+joint EM, HIERI by the two-stage recipe of SoccerMix \citep{decroos2021soccermix}, which fits
+locations first and then directions inside each location component
+(\cref{sec:models_estimation}). HIERI applies this recipe to our representation; it does not
+copy the SoccerMix pipeline, which models no pass length and also groups actions by type,
+removes outliers and selects the number of components.
+
+\paragraph{GMM4-$K$, a Cartesian reference.}
+\begin{equation}\label{eq:gmm4}
+  p(z,\theta)=r^{2}\sum_{j=1}^{K}\pi_j\,\Normal_4\bigl((s,e);\nu_j,\Gamma_j\bigr),
+  \qquad e=s+r\,u(\theta),
+\end{equation}
+with mean $\nu_j\in\mathbb{R}^{4}$ and a full $4\times4$ covariance $\Gamma_j$. GMM4 is a
+Gaussian mixture on the four coordinates of start and end. Inside a component the
+displacement $e-s$ given the start is Gaussian, so the direction given the start follows a
+projected normal law \citep{presnell1998projected}, and GMM4 also links length and direction,
+through this Gaussian on the displacement. It was a planned reference model: it shows whether
+a gain needs the cylindrical parameterization of CYL.
+
+\paragraph{The design map.}
+\Cref{fig:anatomy}(c) places the families on two axes: how the end point is described (by
+length and direction, or by its coordinates) and what depends on the start inside a
+component (the length only: IND; the length and the direction: CYL; the whole end point:
+GMM4). The fourth cell, end coordinates with start and end
+independent inside a component, was not fitted. GMM4 therefore differs from IND in three ways
+at once (coordinates, no von Mises factor, a link of start and end), and the paper does not show
+which of these differences makes GMM4 forecast better where it does (\cref{sec:forecast}).
+
+\subsection{Matched parameter budgets}\label{sec:models_budgets}
+
+With $q_1$ free parameters per component, a model with $K$ components has
+\begin{equation}\label{eq:params}
+  q=(K-1)+K\,q_1
+\end{equation}
+free parameters, where $q_1=\num{11}$ for IND, $q_1=\num{17}$ for CYL, HIERF and HIERI, and
+$q_1=\num{14}$ for GMM4 (\cref{app:models}). The analysis plan fixes four budgets, B1 to B4,
+with $q=\num{71}$, \num{143}, \num{287} and \num{575}, and gives each family the $K$ that
+meets the budget. IND gets $K=\num{6}$ to \num{48} and CYL, HIERF and HIERI $K=\num{4}$ to
+\num{32}, doubling with the budget, all exactly on it. No $K$ puts
+GMM4 exactly on a budget; its $K=\num{5}$, \num{10}, \num{19} and \num{38} give
+$q=\num{74}$, \num{149}, \num{284} and \num{569} (\cref{tab:models}). Because CYL spends
+\num{6} parameters per component on the link, IND gets \num{1.5} times as many components at
+every budget. The matched budget asks whether those parameters buy more as a link or as more
+components. At an equal number of components CYL would have about \num{1.5} times as many
+parameters and could win by size alone, so that comparison is secondary
+(\cref{app:forecast}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{Models and budgets. For each family: its density in words, the number $q_1$ of free
+    parameters per component, and the number of components $K$ and of free parameters $q$ at
+    the budgets B1 to B4. IND, CYL, HIERF and HIERI meet each budget exactly, and IND has
+    \num{1.5} times as many components as CYL at every budget.}
+  \label{tab:models}
+  \tabfile{tab_models}
+  \par\smallskip
+  \begin{minipage}{0.95\linewidth}\footnotesize
+    GMM4 differs from the budget by up to \num{6} parameters ($q=\num{74}$, \num{149},
+    \num{284} and \num{569} against \num{71}, \num{143}, \num{287} and \num{575}). At B3 it has
+    \num{3} parameters fewer than the budget and still forecasts better than CYL in the post
+    hoc paired comparison (\cref{sec:forecast}).
+  \end{minipage}
+\end{table}
+
+\subsection{Estimation}\label{sec:models_estimation}
+
+All families are fitted by maximum likelihood to the training passes with the EM algorithm
+\citep{dempster1977em}; \cref{app:estimation} gives every update. For IND, CYL and HIERF we
+follow the stabilized EM procedure of \citet{garay2026geometry}, whose M-step is explicit
+except for the concentration: a weighted least-squares regression of $z$ on $(1,u(\theta))$
+gives $\alpha_j$, $B_j$ and $S_j$, the mean direction $\mu_j$ is in closed form, and we
+find $\kappa_j$ by Newton steps. Safeguards keep the updates finite
+(\cref{tab:app_safeguards}): floors on the weights and on the eigenvalues of the covariances,
+bounds on $\kappa$, a small ridge in the regression, and re-seeding of a component whose mass
+falls below \num{200} passes. HIERI is fitted in two stages after SoccerMix: a Gaussian mixture on $z$
+first, then the direction sub-components with the stage-one responsibilities held fixed.
+GMM4 is fitted with the standard EM implementation of scikit-learn \citep{pedregosa2011scikit},
+without these safeguards (\cref{app:estimation}).
+
+Every family uses the same search scheme and stop rule. On a random subsample of \num{100000}
+training passes, \num{30} search runs each start from $K$ clusters (the cylindrical $k$-means
+of the thesis, seeded here by $k$-means++, \citealp{arthur2007kmeanspp}, with at most
+\num{10} Lloyd steps, \citealp{lloyd1982least}; for GMM4 the $k$-means++ start of
+scikit-learn) and run EM on the subsample to convergence. The \num{3} runs with the highest
+subsample log-likelihood are continued on all training passes, and the run with the highest
+training log-likelihood is kept. EM stops when the mean log-likelihood $\meanll$ of the passes
+changes by at most $\num[print-unity-mantissa=false]{1e-8}\,(1+\lvert\meanll\rvert)$ in one
+iteration, or after \num{5000} iterations. IND and CYL with the same $K$ start their searches
+from the same partitions. A fit is flagged when it did not converge or when a safeguard was
+active, and flagged fits are reported, never dropped.
+
+All \num{24} main fits converged without a re-seeding of a component. Five hierarchical fits
+are flagged because a direction sub-component reached a bound (HIERF-16, HIERF-32, HIERI-8,
+HIERI-16 and HIERI-32); no IND, CYL or GMM4 fit is flagged (\cref{tab:app_fits}). Each kept
+fit is the best of the \num{3} runs continued from \num{30} starts and need not be the global
+maximum of the likelihood.

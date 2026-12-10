@@ -1,0 +1,137 @@
+\section{Simulation with a known truth and controls}\label{app:simulation}
+
+Before the main experiment we ran the pipeline on synthetic passes with a known truth. The run
+checks that the protocol finds a link when one exists and none when there is none, and it
+measures how much of a gain the pitch boundary alone can create. \citet{garay2026geometry} also
+studies within-component dependence on synthetic data; here the truths are fits to real passes,
+and the check runs the whole scoring protocol, including the conditioning on the pitch.
+
+\subsection{Design}\label{app:simulation_design}
+
+Three generators take fits of IND-8 and CYL-8 to the real training passes as the truth:
+\begin{itemize}
+  \item G-IND samples the IND-8 fit. Inside a component the direction is independent of start
+    and length, which stay linked.
+  \item G-CYL samples the CYL-8 fit. Inside a component the direction is linked to start and
+    length.
+  \item G-BND samples the IND-8 fit and keeps a pass only if it starts and ends on the pitch
+    and is at least \num{1}~m long. The only link of the direction to the other variables then
+    comes from the pitch boundary.
+\end{itemize}
+Each generator gives \num{5} replicates (seeds) of \num{200000} training and \num{50000}
+held-out passes. The passes are grouped in synthetic matches of \num{1000} passes in one
+synthetic competition, so that the match bootstrap of \cref{sec:protocol} runs unchanged. On
+each training set we fit IND-8, IND-12, CYL-8, HIERF-8 and HIERI-8. IND-12, CYL-8 and the two
+hierarchical models have $q=\num{143}$ free parameters, and IND-8 has \num{95}. We compare
+CYL-8 with IND-8 (the same number of components) and with IND-12 (the same budget). The
+generators and the fits use an earlier start and stop rule of the analysis plan
+(\cref{app:plan}), so they are not the fits of the main experiment. On G-IND and G-CYL some
+held-out passes fall outside the pitch; the raw scores use all held-out passes, and the
+conditioned scores and their differences use the held-out passes on the pitch.
+
+\subsection{Results}\label{app:simulation_results}
+
+\Cref{tab:app_simulation} gives the mean, smallest and largest paired difference over the five
+seeds, and \cref{fig:app_simulation} shows each seed with its interval. Without a link (G-IND),
+CYL-8 $-$ IND-8 has no seed interval above zero in $J$, $F$ or $\FB$. Against IND-12, two of five seed
+intervals lie above zero in the raw $F$ and one of five in $\FB$, with seed means of at most
+\num{+0.00039} in $F$; the protocol thus finds no false gain beyond this size, but not always
+an interval that contains zero. With a link (G-CYL), every seed interval lies above zero
+against both baselines. With the boundary only (G-BND), the raw $F$ favors CYL-8 in all five
+seeds against both baselines, while $\FB$ does not: against IND-8 all five intervals lie below
+zero, and against IND-12 four of five do and one contains zero.
+
+No fitted model scored above the true density. The best fitted model minus the truth is
+\num{-0.00030} in $J$ on G-IND and \num{-0.00040} on G-CYL (means over the seeds). On G-BND,
+whose true density is conditioned on the pitch, it is \num{-0.0214} in $\JB$: fitting first and
+conditioning after costs about \num{0.02} nats per pass on truncated data. The main fits are not
+truncated either, and every family gets the same treatment (\cref{app:scores}).
+
+Three caveats limit the reading. First, the \IND baselines of the simulation, fitted with the
+earlier start rule, may sit in worse optima, so the simulated gain of \CYL may be too large;
+this bias favors \CYL, so it cannot explain the absence of a false gain without a link. The size
+of the simulated link is that of the generator, so the simulated gain says nothing about the
+size of the link in real passes. Second,
+after the fitted components of CYL-8 on G-CYL were aligned with the true ones, one entry of the
+link matrix, the one that ties the start coordinate $s_x$ to $\sin\theta$ in one component,
+was estimated too high in all five seeds; we found no cause, so we make no claim that the link
+is estimated without bias. Third, the simulation uses one sample size, one number
+of components ($K=8$) and five seeds, so it says nothing about how much data a fit needs.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Simulation with a known truth: paired differences over five seeds per generator.
+    Without a link \CYL shows no gain beyond \num{0.00039} nats per pass, with a link it gains
+    in every seed, and with the boundary only its raw gain turns into a small negative
+    difference in $\FB$.}
+  \label{tab:app_simulation}
+  \begin{threeparttable}
+    \tabfile{tab_app_simulation}
+    \begin{tablenotes}\footnotesize
+    \item Mean, smallest and largest over the five seeds of the paired difference
+      (model $-$ reference, nats per pass; above zero favors the model), and the number of
+      seed intervals above, containing and below zero. Each seed: \num{200000} training and
+      \num{50000} held-out passes; \num{95}\% paired percentile bootstrap interval over
+      synthetic matches of \num{1000} passes, \num{5000} resamples. Raw scores use all
+      held-out passes; $\FB$ and $\JB$ use those that end on the pitch, per seed \num{43965}
+      to \num{44171} (G-IND), \num{45522} to \num{45582} (G-CYL) and all (G-BND). The rows ``best fitted $-$
+      true'' compare the best fitted model with the density of the generator, in $J$ (G-IND,
+      G-CYL) or $\JB$ (G-BND). Generators and models as in \cref{app:simulation_design}.
+      Synthetic data from fits to StatsBomb passes.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \figfile{fig_app_simulation}
+  \caption{Simulation with a known truth: CYL-8 $-$ IND-8 by generator, one point per seed
+    with its \num{95}\% interval. The protocol finds no gain without a link and a gain in every seed
+    with a link; with the boundary only, the false gain in the joint score $J$ turns into a
+    small negative difference in the conditioned forecast score $\FB$, with every seed interval
+    below zero. (a)~Joint score $J$; (b)~conditioned forecast score $\FB$; nats per pass, above zero favors
+    CYL-8. Insets: the points of G-IND and G-BND on a finer scale. G-IND: samples of a fitted IND-8 (inside a component the direction is independent
+    of start and length, which stay linked). G-CYL: samples of a fitted CYL-8 (the direction
+    is linked to start and length). G-BND: samples of IND-8 kept only on the pitch (a link
+    from the pitch boundary only). Each point: one seed; $J$ uses its \num{50000}
+    held-out passes and $\FB$ those that end on the pitch (G-IND \num{43965} to \num{44171},
+    G-CYL \num{45522} to \num{45582}, G-BND all), in synthetic matches of \num{1000} passes; paired percentile bootstrap over matches, \num{5000}
+    resamples. Synthetic data from fits to StatsBomb passes.}
+  \label{fig:app_simulation}
+\end{figure}
+
+\subsection{Label-shuffle control of the completion forecast}\label{app:simulation_label_shuffle}
+
+When the completion labels of the training passes are shuffled, completion classifiers built
+from class fits of IND-8 and CYL-8 should lose all skill. The first form of this control,
+fixed before it was run, required the AUC of one shuffle against the true validation labels to
+lie in [\num{0.49}, \num{0.51}]. It failed: the largest AUC was \num{0.546}. The AUC has no
+scale, so a log-odds function that differs from zero only by estimation noise can rank passes away
+from chance when that noise happens to follow a strong predictor such as the length. A second
+form, written after this failure as a change to the analysis plan made with the validation
+result known (\cref{app:plan}; no test result exists for this control), uses \num{11} shuffles
+and a $t$ interval of the mean AUC. It passed: the mean AUC is \num{0.497} to \num{0.507}, and
+every interval contains \num{0.5} (\cref{tab:app_label_shuffle}). With the full input, the
+log-loss of CYL-8 fitted on shuffled labels is slightly worse than that of a constant forecast
+(\ci{+0.0087}{0.0041}{0.0134}). The control covers IND-8 and CYL-8, on validation only.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Label-shuffle control of the completion forecast (validation). Classifiers fitted
+    on shuffled completion labels show no skill in the second form of the control: over
+    \num{11} shuffles the interval of the mean AUC contains \num{0.5} for both models and
+    both inputs. The first form failed.}
+  \label{tab:app_label_shuffle}
+  \begin{threeparttable}
+    \tabfile{tab_app_label_shuffle}
+    \begin{tablenotes}\footnotesize
+    \item Class fits of IND-8 and CYL-8 on training passes with shuffled completion labels;
+      inputs: the full pass, and start + direction. First form: AUC of one shuffle against
+      the true validation labels, required to lie in [\num{0.49}, \num{0.51}] (failed).
+      Second form: over \num{11} shuffles, the mean AUC against the true validation labels
+      and the mean log-loss minus that of a constant forecast (above zero: worse than the
+      constant), each with a \num{95}\% $t$ interval over the shuffles. Validation:
+      \num{195853} passes, \num{227} matches. Data: StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}

@@ -1,0 +1,201 @@
+\section{Estimation details}\label{app:estimation}
+
+The fitting procedure of IND and CYL is the stabilized EM-type procedure of
+\citet[Algorithm~4]{garay2026geometry}, and that of HIERF is its hierarchical form, the full
+hierarchical EM of the thesis with its safeguards
+\citep[Algorithm~6 and Section~3.4]{garay2026geometry}; we restate both so that they can be
+re-implemented. $N$ is
+the number of passes in use, $n$ the pass index and $u_n=u(\theta_n)$; a second component
+index in a sum is written $j'$, and $d_z$ is the number of entries of $z$.
+
+\paragraph{E-step.}
+With $p_j(x)$ the density of component $j$, the responsibility of component $j$ for pass $n$
+and the mass of component $j$ are
+\begin{equation}\label{eq:app_estep}
+  \gamma_{nj}=\frac{\pi_j\,p_j(x_n)}{\sum_{j'=1}^{K}\pi_{j'}\,p_{j'}(x_n)},\qquad
+  N_j=\sum_{n=1}^{N}\gamma_{nj}.
+\end{equation}
+The objective is the mean log-likelihood $\meanll=N^{-1}\sum_n\log p(x_n)$.
+
+\paragraph{M-step of IND and CYL.}
+Component $j$ has the weighted means and the centered scatter sums
+\begin{gather*}
+  \bar z_j=\frac{1}{N_j}\sum_n\gamma_{nj}z_n,\qquad
+  \bar u_j=\frac{1}{N_j}\sum_n\gamma_{nj}u_n,\\
+  W^{zz}_j=\sum_n\gamma_{nj}(z_n-\bar z_j)(z_n-\bar z_j)^{\top},\qquad
+  W^{zu}_j=\sum_n\gamma_{nj}(z_n-\bar z_j)(u_n-\bar u_j)^{\top},\\
+  W^{uu}_j=\sum_n\gamma_{nj}(u_n-\bar u_j)(u_n-\bar u_j)^{\top}.
+\end{gather*}
+Then the Gaussian part of CYL is the weighted least-squares regression of $z$ on $(1,u(\theta))$,
+\begin{equation}\label{eq:app_mstep_cyl}
+  \begin{gathered}
+  B_j=W^{zu}_j\bigl(W^{uu}_j+\eta\Ivec_2\bigr)^{-1},\qquad
+  \alpha_j=\bar z_j-B_j\bar u_j,\\
+  S_j=\Floor_{\varepsilon_S}\Bigl[\tfrac{1}{N_j}\bigl(W^{zz}_j-B_j{W^{zu}_j}^{\top}
+  -W^{zu}_jB_j^{\top}+B_jW^{uu}_jB_j^{\top}\bigr)\Bigr],
+  \end{gathered}
+\end{equation}
+where $\eta$ is a small ridge, $\Ivec_2$ the $2\times2$ identity matrix, and the matrix in
+the bracket is the covariance of the residuals $z_n-\alpha_j-B_ju_n$. $\Floor_{\varepsilon_S}$
+makes a matrix symmetric and raises each eigenvalue below $\varepsilon_S$ to $\varepsilon_S$.
+The ridge is added in every update of CYL. For IND, $B_j=0$, $m_j=\bar z_j$ and
+$S_j=\Floor_{\varepsilon_S}[W^{zz}_j/N_j]$.
+
+\paragraph{von Mises update.}
+For IND, CYL and each sub-component of HIER, with the resultant vector
+$\Upsilon_j=\sum_n\gamma_{nj}u_n$ and the mean resultant length
+$\Rbar_j=\min(\lVert\Upsilon_j\rVert/N_j,1)$,
+\begin{equation}\label{eq:app_vm}
+  \mu_j=\operatorname{atan2}(\Upsilon_{j,2},\Upsilon_{j,1}),\qquad
+  \kappa_j=\min\bigl\{\max\bigl\{\vartrho^{-1}(\Rbar_j),\kappa_{\min}\bigr\},\kappa_{\max}\bigr\},\qquad
+  \vartrho(\kappa)=\frac{\Io(\kappa)}{\Iz(\kappa)},
+\end{equation}
+the maximum-likelihood solution of the von Mises density \citep{mardia1999directional}. We
+invert $\vartrho$ by Newton steps with $\vartrho'(\kappa)=1-\vartrho(\kappa)^2-\vartrho(\kappa)/\kappa$,
+started at the approximation of \citet{best1981bias}, with a bracketed search as the fallback.
+A zero resultant keeps the previous $\mu_j$ and takes $\kappa_{\min}$.
+
+\paragraph{Weights.}
+The update is $(N_1/N,\ldots,N_K/N)$. If an entry is below the floor $\varepsilon_\pi$, the
+vector is replaced by its Euclidean projection onto
+$\{\pi:\pi_j\ge\varepsilon_\pi,\ \sum_j\pi_j=1\}$.
+
+\paragraph{HIERF.}
+The parent responsibilities $\gamma_{nj}$ use the full hierarchical density. The sub-component
+and leaf responsibilities and the leaf masses are
+\begin{equation}\label{eq:app_hier}
+  \gamma_{nk\mid j}=\frac{\pi_{jk}\vM(\theta_n;\mu_{jk},\kappa_{jk})}
+  {\sum_{k'}\pi_{jk'}\vM(\theta_n;\mu_{jk'},\kappa_{jk'})},\qquad
+  \gamma_{njk}=\gamma_{nj}\gamma_{nk\mid j},\qquad N_{jk}=\sum_n\gamma_{njk}.
+\end{equation}
+The parents are updated as for IND. The sub-components get
+$\pi_{jk}=N_{jk}/\sum_{k'}N_{jk'}$, with the same weight floor, and $(\mu_{jk},\kappa_{jk})$ from
+\cref{eq:app_vm} with $\sum_n\gamma_{njk}u_n$ and $N_{jk}$.
+
+\paragraph{HIERI.}
+Stage one fits the Gaussian mixture $\sum_j\pi_j\Normal(z;m_j,S_j)$ to $z$ alone by EM with the
+same safeguards. Stage two freezes the stage-one responsibilities
+\begin{equation*}
+  \gamma^{(1)}_{nj}=\frac{\pi_j\Normal(z_n;m_j,S_j)}{\sum_{j'}\pi_{j'}\Normal(z_n;m_{j'},S_{j'})}
+\end{equation*}
+and maximizes, by EM over the sub-component parameters,
+\begin{equation}\label{eq:app_hieri}
+  \sum_{j=1}^{K}\sum_{n=1}^{N}\gamma^{(1)}_{nj}\,
+  \log\sum_{k=1}^{\Lch}\pi_{jk}\vM(\theta_n;\mu_{jk},\kappa_{jk}).
+\end{equation}
+The direction never moves the stage-one components. Stage two uses one stop rule for the
+sub-components of all parents together, while the thesis \citep{garay2026geometry} fits each parent separately; each stage
+has its own iteration limit and its own budget of re-seedings. The reported likelihood is that
+of the joint hierarchical density.
+
+\paragraph{GMM4.}
+GMM4 uses \texttt{GaussianMixture} of scikit-learn \citep{pedregosa2011scikit} on
+$(s_x,s_y,e_x,e_y)$ with full covariances. The library adds \num[print-unity-mantissa=false]{1e-6} to the diagonal of each
+covariance in each update; this is not the eigenvalue floor of the other families. The stop
+rule below is applied exactly, by running the library in rounds with a warm start, and the
+returned parameters are one EM update past the iterate where the rule was met. GMM4 has no
+weight floor, no minimum mass and no re-seeding.
+
+\paragraph{Safeguards and flags.}
+\Cref{tab:app_safeguards} lists the controls. A component of IND or CYL, or a parent of HIER,
+has failed when its statistics are not finite or its mass $N_j$ is below \num{200} passes. It is
+re-seeded at the pass with the lowest mixture log-density (two or more failed components take the
+lowest passes in order) with $\alpha_j=z_n$, $B_j=0$, $\mu_j=\theta_n$, $\kappa_j=\kappa_{\min}$
+and $S_j$ the floored covariance of all $z$; it gets the mass $1/K$ before all masses are
+divided by their sum. The sub-components of a re-seeded parent get equal weights, directions
+$\theta_n+2\pi(k-1)/\Lch$ and the concentration $\vartrho^{-1}\bigl(\sin(\pi/\Lch)/(\pi/\Lch)\bigr)$.
+A sub-component of a healthy parent is re-seeded only when its statistics are not finite or
+its mass is not positive. The test uses the mass $N_j$, which is never larger than the
+effective sample size $N_j^2/\sum_n\gamma_{nj}^2$, so it is stricter than a test on the
+effective size. Each fit records its status (converged, iteration limit or numerical failure),
+its iterations, its re-seedings and the safeguards that were active. A fit is flagged when it
+did not converge or when a safeguard or a re-seeding was active in the final run or in its
+search run. \Cref{tab:app_fits} gives the report of every main fit.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Safeguards of the fits of IND, CYL, HIERF and HIERI.}
+  \label{tab:app_safeguards}
+  \small\sisetup{print-unity-mantissa=false}
+  \begin{tabular}{@{}llp{0.4\linewidth}@{}}
+    \toprule
+    Control & Value & Use \\
+    \midrule
+    Weight floor $\varepsilon_\pi$ & \num{1e-9} & projection of the weights \\
+    Eigenvalue floor $\varepsilon_S$ & \num{1e-6} & $\Floor_{\varepsilon_S}$ of each covariance \\
+    Ridge $\eta$ & \num{1e-6} & regression of CYL \\
+    Range $[\kappa_{\min},\kappa_{\max}]$ & $[\num{1e-6},\num{1e3}]$ & bounds of each concentration \\
+    Minimum mass & \num{200} passes & test for a failed component \\
+    Re-seedings per run & at most \num{100} & then the run ends as a numerical failure \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Stop rule.}
+With $\meanll^{(t)}$ the mean log-likelihood after iteration $t$, EM stops at the first update
+without a re-seeding for which
+\begin{equation}\label{eq:app_stop}
+  \bigl\lvert\meanll^{(t+1)}-\meanll^{(t)}\bigr\rvert\le
+  \num[print-unity-mantissa=false]{1e-8}\,\bigl(1+\lvert\meanll^{(t)}\rvert\bigr),
+\end{equation}
+or after \num{5000} iterations, and returns the iterate with the largest $\meanll$. The rule
+bounds the change per iteration, not the distance to the local maximum. The safeguards
+change the maximum-likelihood updates, so the thesis \citep{garay2026geometry} does not claim that the procedure raises
+the likelihood at every step or reaches an unconstrained maximum of the likelihood. This stop
+rule and the start rule below replaced an earlier rule, given in the paragraph on the
+simulation, after a pilot
+on the training passes, run before any validation or test score of a main model existed,
+showed that the looser tolerance of the earlier rule ended runs on plateaus and that the
+value of its short search runs did not rank the starts.
+
+\paragraph{Start rule.}
+A random subsample of \num{100000} training passes is drawn. In each of \num{30} search runs,
+$K$ seeds are drawn one by one from the subsample by the $k$-means++ rule
+\citep{arthur2007kmeanspp}: the first uniformly, and each further one with probability
+proportional to its distance $\Dcyl$ to the nearest seed already drawn ($\Dcyl$ is a squared
+distance, as the rule requires); at most
+\num{10} Lloyd steps \citep{lloyd1982least} follow; one M-step turns the partition into a first
+model, and EM runs on the subsample to the stop rule. The distance is the cylindrical distance
+of \citet[eq.~3.13]{garay2026geometry},
+\begin{equation}\label{eq:app_dcyl}
+  \Dcyl(x,x')=\frac{(z-z')^{\top}S_{\mathrm{glob}}^{-1}(z-z')}{2\,d_z}
+  +\lambda_{\mathrm{km}}\,\frac{1-u(\theta)^{\top}u(\theta')}
+  {\max\bigl(1-\Rbar_{\mathrm{glob}}^{2},\num[print-unity-mantissa=false]{1e-6}\bigr)},\qquad \lambda_{\mathrm{km}}=\num{1},
+\end{equation}
+with $S_{\mathrm{glob}}$ the covariance of $z$ and $\Rbar_{\mathrm{glob}}$ the mean resultant
+length of $\theta$ on the subsample. For HIER the parents are clustered on $z$ with the first
+term and the sub-components on $\theta$ inside each parent with the second. GMM4 uses the
+$k$-means++ start of scikit-learn \citep{arthur2007kmeanspp} on $(s,e)$ instead, with the squared Euclidean distance. All search runs that did not fail are
+ranked by their subsample log-likelihood; the \num{3} best are continued on all training
+passes, and the run with the highest training log-likelihood is kept. IND and CYL with the same
+$K$ start from the same partitions, and HIERF and HIERI from the same model; EM itself draws no
+random numbers.
+
+\paragraph{Compute rule.}
+If the estimated fitting time of a step was above \num{8} hours, the fits would use a fixed
+sample of \num{500000} training passes drawn by match. No main fit needed it. For the class
+fits of the completion task the estimate was above the limit. In place of the sample, which
+would have saved little time because the search runs on the subsample dominate, all class fits
+used all training rows of their class, and the GMM4 class model at B4 was to be fitted last and
+only if the measured time of the other fits plus its estimate stayed within the limit; it did
+not, so no GMM4 class model was fitted at B4 (\cref{tab:app_changes}).
+
+\paragraph{Simulation.}
+The simulation with a known truth (\cref{app:simulation}) was run before the stop and start
+rules above were set, with an earlier rule: at most \num{1000} iterations, a tolerance of
+\num[print-unity-mantissa=false]{1e-6} in \cref{eq:app_stop}, and \num{10} search runs of
+\num{20} iterations each, of which the best \num{3} were continued.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Fit report of the \num{24} main models: status, iterations and re-seedings of the
+    kept run, the safeguards active in its last update, the flag, the training mean
+    log-likelihood, the range of the training mean log-likelihood over the \num{3} final runs,
+    and the wall time of the whole fit (search and final runs). All fits
+    converged without a re-seeding. HIERF-16, HIERF-32, HIERI-8, HIERI-16 and HIERI-32 are
+    flagged because the concentration of a sub-component reached its upper bound
+    $\kappa_{\max}$ (\cref{tab:app_safeguards}), and for HIERF-16,
+    HIERF-32 and HIERI-32 also because the weight of a sub-component reached its floor.}
+  \label{tab:app_fits}
+  \tabfile{tab_app_fits}
+\end{table}

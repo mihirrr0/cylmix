@@ -1,0 +1,54 @@
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}\hspace{3pt}}l@{\extracolsep{\fill}\hspace{3pt}}S[table-format=-1.5]@{\extracolsep{0pt}\hspace{4pt}}l@{\extracolsep{\fill}\hspace{3pt}}l@{\extracolsep{\fill}\hspace{3pt}}S[table-format=-1.5]@{\extracolsep{0pt}\hspace{4pt}}l@{\extracolsep{\fill}\hspace{3pt}}l@{}}
+\toprule
+ &  & \multicolumn{3}{@{}c@{\hspace{3pt}}}{\CYL $-$ \IND} & \multicolumn{3}{@{}c@{}}{\CYL $-$ \GMMfour, post hoc} \\
+\cmidrule(lr){3-5}
+\cmidrule(l){6-8}
+Metric & \rlap{Budget} & \multicolumn{2}{@{}c@{\hspace{3pt}}}{Difference} & Favors & \multicolumn{2}{@{}c@{\hspace{3pt}}}{Difference} & Favors \\
+\midrule
+$\FB$ & B1 & +0.0191 & [\num{0.0162},\,\num{0.0219}] & CYL & -0.0092 & [\num{-0.0123},\,\num{-0.0062}] & GMM4 \\[-1.7pt]
+ & B2 & +0.0094 & [\num{0.0073},\,\num{0.0116}] & CYL & -0.0313 & [\num{-0.0346},\,\num{-0.0281}] & GMM4 \\[-1.7pt]
+ & B3 & +0.0375 & [\num{0.0352},\,\num{0.0399}] & CYL & -0.0077 & [\num{-0.0099},\,\num{-0.0056}] & GMM4 \\[-1.7pt]
+ & B4 & +0.0260 & [\num{0.0241},\,\num{0.0278}] & CYL & +0.0033 & [\num{0.0016},\,\num{0.0051}] & CYL \\
+\midrule
+Zone & B1 & -0.0202 & [\num{-0.0248},\,\num{-0.0157}] & CYL & +0.0033 & [\num{-0.0011},\,\num{0.0075}] & neither \\[-1.7pt]
+log-loss & B2 & -0.0088 & [\num{-0.0124},\,\num{-0.0052}] & CYL & +0.0187 & [\num{0.0141},\,\num{0.0235}] & GMM4 \\[-1.7pt]
+ & B3 & -0.0323 & [\num{-0.0365},\,\num{-0.0282}] & CYL & +0.0062 & [\num{0.0029},\,\num{0.0095}] & GMM4 \\[-1.7pt]
+ & B4 & -0.0207 & [\num{-0.0240},\,\num{-0.0175}] & CYL & -0.00093 & [\num{-0.0037},\,\num{0.0018}] & neither \\
+\midrule
+Zone top-$1$ & B1 & -0.00090 & [\num{-0.0030},\,\num{0.0013}] & neither & +0.0030 & [\num{0.00087},\,\num{0.0052}] & CYL \\[-1.7pt]
+rate & B2 & +0.0017 & [\num{-0.00031},\,\num{0.0038}] & neither & +0.0046 & [\num{0.0021},\,\num{0.0070}] & CYL \\[-1.7pt]
+ & B3 & +0.0024 & [\num{0.00022},\,\num{0.0047}] & CYL & +0.0024 & [\num{0.00026},\,\num{0.0047}] & CYL \\[-1.7pt]
+ & B4 & -0.0010 & [\num{-0.0030},\,\num{0.0012}] & neither & +0.0035 & [\num{0.0014},\,\num{0.0057}] & CYL \\
+\midrule
+Predicted & B1 & +0.6 & [\num{0.2},\,\num{1.1}] & IND & \multicolumn{3}{@{}c@{}}{not computed} \\[-1.7pt]
+endpoint & B2 & +0.7 & [\num{0.4},\,\num{1.0}] & IND & \multicolumn{3}{@{}c@{}}{not computed} \\[-1.7pt]
+value, squared & B3 & -1.2 & [\num{-2.6},\,\num{0.05}] & neither & \multicolumn{3}{@{}c@{}}{not computed} \\[-1.7pt]
+error (\%) & B4 & +0.1 & [\num{-0.9},\,\num{1.0}] & neither & \multicolumn{3}{@{}c@{}}{not computed} \\
+\midrule
+Completion & B1 & -0.0176 & [\num{-0.0192},\,\num{-0.0161}] & CYL & -0.0169 & [\num{-0.0187},\,\num{-0.0152}] & CYL \\[-1.7pt]
+log-loss, & B2 & +0.0033 & [\num{0.0019},\,\num{0.0048}] & IND & +0.0045 & [\num{0.0026},\,\num{0.0065}] & GMM4 \\[-1.7pt]
+full input & B3 & -0.0034 & [\num{-0.0043},\,\num{-0.0024}] & CYL & +0.0139 & [\num{0.0125},\,\num{0.0154}] & GMM4 \\[-1.7pt]
+ & B4 & -0.0090 & [\num{-0.0099},\,\num{-0.0081}] & CYL & \multicolumn{3}{@{}c@{}}{not computed} \\
+\midrule
+Completion & B1 & -0.0151 & [\num{-0.0163},\,\num{-0.0139}] & CYL & +0.0029 & [\num{0.0020},\,\num{0.0039}] & GMM4 \\[-1.7pt]
+log-loss, & B2 & +0.0042 & [\num{0.0033},\,\num{0.0052}] & IND & +0.0091 & [\num{0.0080},\,\num{0.0101}] & GMM4 \\[-1.7pt]
+start + & B3 & -0.00052 & [\num{-0.0012},\,\num{0.00013}] & neither & +0.0031 & [\num{0.0025},\,\num{0.0038}] & GMM4 \\[-1.7pt]
+direction & B4 & -0.0031 & [\num{-0.0037},\,\num{-0.0024}] & CYL & \multicolumn{3}{@{}c@{}}{not computed} \\
+\midrule
+Completion & B1 & -0.0082 & [\num{-0.0092},\,\num{-0.0072}] & CYL & +0.0013 & [\num{0.00083},\,\num{0.0018}] & GMM4 \\[-1.7pt]
+log-loss, & B2 & +0.0041 & [\num{0.0036},\,\num{0.0046}] & IND & +0.0021 & [\num{0.0014},\,\num{0.0028}] & GMM4 \\[-1.7pt]
+start only & B3 & +0.00011 & [\num{-0.00014},\,\num{0.00035}] & neither & +0.00065 & [\num{0.00041},\,\num{0.00089}] & GMM4 \\[-1.7pt]
+ & B4 & -0.00053 & [\num{-0.00079},\,\num{-0.00027}] & CYL & \multicolumn{3}{@{}c@{}}{not computed} \\
+\midrule
+Team log-loss, & B3 & -0.0323 & [\num{-0.0363},\,\num{-0.0283}] & CYL & \multicolumn{3}{@{}c@{}}{not computed} \\[-1.7pt]
+$\nad=0$ & B4 & -0.0207 & [\num{-0.0240},\,\num{-0.0176}] & CYL & \multicolumn{3}{@{}c@{}}{not computed} \\
+\midrule
+Team log-loss, & B3 & -0.0307 & [\num{-0.0348},\,\num{-0.0266}] & CYL & \multicolumn{3}{@{}c@{}}{not computed} \\[-1.7pt]
+$\nad=20$ & B4 & -0.0194 & [\num{-0.0229},\,\num{-0.0162}] & CYL & \multicolumn{3}{@{}c@{}}{not computed} \\
+\midrule
+Retrieval & B1 & -0.0125 & [\num{-0.0346},\,\num{0.0097}] & neither & +0.0097 & [\num{-0.0097},\,\num{0.0305}] & neither \\[-1.7pt]
+top-$1$ rate & B2 & -0.0485 & [\num{-0.0734},\,\num{-0.0235}] & IND & -0.0235 & [\num{-0.0471},\,\num{0}] & neither \\[-1.7pt]
+ & B3 & -0.0637 & [\num{-0.0914},\,\num{-0.0360}] & IND & -0.0471 & [\num{-0.0762},\,\num{-0.0166}] & GMM4 \\[-1.7pt]
+ & B4 & -0.0623 & [\num{-0.0928},\,\num{-0.0319}] & IND & -0.0457 & [\num{-0.0748},\,\num{-0.0166}] & GMM4 \\
+\bottomrule
+\end{tabular*}

@@ -1,0 +1,116 @@
+\section{Introduction}\label{sec:intro}
+
+An analyst preparing for an opponent wants to know where a pass from a given spot is likely
+to end, and how sure that forecast is. Take a pass in soccer (association football) that
+starts on the left flank at (\num{60}, \num{64})~m, just past the halfway line and \num{4}~m
+from the left touchline (\cref{fig:anatomy}(a)). From there the ball can go forward along
+the touchline, back, or inside toward the center, each over a different distance. A useful
+forecast is therefore a probability distribution over where the pass ends, not one point;
+analysts sum it into zones, value the end point, or judge whether the pass will be completed.
+
+Two features of passes make this forecast hard: the length and direction of a pass depend on
+where it starts, and the pitch bounds where it can end. Passes from the flank and from the
+center differ in typical direction and length, and one that starts \num{4}~m from the
+touchline has little room to its left. We study compact mixture models, with at most
+\num{575} free parameters, because each component can be drawn on the pitch as a start area
+with a typical length and direction (\cref{fig:anatomy}(b)).
+
+\begin{figure}[tbp]
+  \centering
+  \figfile{fig_anatomy}
+  \caption{What is tested and what it costs. (a)~A pass as its start $s$, length
+    $r=\exp(\ell)$ and direction $\theta$: a schematic pass from the left-flank point
+    (\num{60}, \num{64})~m, not a recorded pass. (b)~Start ellipses (one standard deviation)
+    of all components of IND-24 and CYL-16 (budget B3; both have $q=\num{287}$ free
+    parameters). Three components per model are shaded and carry arrows, from three starts
+    each: the two ends and the center of the major axis of its ellipse. An arrow shows the mean
+    direction of a pass from that start and the median length in that direction. \CYL arrows
+    can turn with the start; \IND arrows keep one direction per component. Shaded: the three
+    \CYL components whose mean direction changes most between the two ends of the axis, and
+    for each the \IND component whose start mean is nearest. (c)~Design map: the rows say
+    how the end point is described, the columns what depends on the start inside a
+    component; each fitted cell gives the free parameters per component and the number of
+    components $K$ at B1 and B4. \HIERF and \HIERI are polar and give each component a
+    mixture of three directions. \GMMfour with start and end independent inside a component
+    was not fitted. The team attacks from left to right, and the top of each pitch is its
+    left touchline, $Y=\num{68}$~m. Model parameters fitted to StatsBomb data; no recorded
+    pass is drawn.}
+  \label{fig:anatomy}
+\end{figure}
+
+A mixture handles the first feature by splitting passes into components, and a fixed number
+of parameters can then be spent in three ways: on more components, on a link between
+direction and start and length inside each component, or on a joint Gaussian on start and
+end coordinates. Our pre-specified question is whether the link is worth its parameters
+against more components. We compare the cylindrical mixture \CYL, in which the mean of the
+start and the log-length of a pass moves with its direction inside each component, with
+\IND, the same family with that link set to zero. \IND still links start and length through
+a full covariance; only the direction is independent of them inside a component. At a
+matched budget \IND spends the parameters of the link on \num{1.5} times as many components
+(\cref{fig:anatomy}(c)), so the pair isolates the link against extra components. We also ask
+whether the cylindrical parameterization of the link (von Mises direction, Gaussian
+log-length) does better than a Gaussian mixture on the four coordinates of start and end
+(\GMMfour), a planned reference model; its paired comparison with \CYL, set up after the test results were known, is
+post hoc. The question is how a mixture should spend a fixed budget, not which forecaster is
+best, so every statement about the mixtures as a tool is relative to the tools compared:
+a zone transition matrix (shares of passes from zone to zone), a team's own matrix, logistic
+regression, gradient boosting and a start-zone heat map.
+
+We fitted five mixture families at four matched budgets, B1 to B4, from \num{71} to
+\num{575} free parameters, to the open-play passes of one season of four leagues
+(\cref{sec:data}). Besides \IND, \CYL and \GMMfour, two
+hierarchical families give each component a mixture of three directions, fitted jointly
+(\HIERF) or in two stages (\HIERI). We scored the forecast of the end point given the start
+with a log score conditioned on the pitch, $\FB$, in nats per pass, on a later test split of \num{229} matches and on two external
+competitions, with intervals from a paired bootstrap over matches. We then followed the forecast into five analyst tasks,
+the zone where the pass ends, the predicted endpoint value, pass completion, team scouting
+and player retrieval.
+
+We find three things. First, the link is worth its parameters against more components: at
+all four budgets \CYL has a higher $\FB$ than \IND on test, by \num{+0.0094} to
+\num{+0.0375} nats per pass with all four \num{95}\% intervals above zero, so the decision
+rule fixed in advance returns ``helps''. Validation agrees, but three of eight external
+intervals contain zero, and the B1 gain depends on which of two solutions the \IND fit
+reaches. Second, in a post hoc paired comparison the cylindrical parameterization of the link
+is not needed for this forecast: \GMMfour has a higher $\FB$ than \CYL at B1 to B3 on both splits and at all four
+budgets on both external competitions. In that comparison \CYL is ahead only at B4 on test
+(\ci{+0.0033}{0.0016}{0.0051}), not on validation or in the joint score, a post hoc lead
+about the size of the noise of the fit (the spread between fits from different seeds), which
+the intervals leave out. Top-label zone calibration errors (levels, no intervals) are lower
+for \CYL than \IND at every budget, for \GMMfour than \CYL at the three smaller budgets, and
+lowest for training zone shares that ignore the start. Third, the gain over \IND reaches only
+some analyst tasks: it shows in the zone log-loss at all four budgets on both
+splits but in the hit rate of the most likely zone at one budget on test (three on
+validation); it is small in completion and changes sign at B2; \IND is slightly ahead in the
+predicted endpoint value at B1 and B2 on test (on validation, \IND at B2 and \CYL at B3);
+team data do not widen the lead of \CYL; and in player retrieval \CYL is worse than \IND at
+three of four budgets on test (two on validation). As a tool, without team data only the largest \CYL and \GMMfour are
+level with a zone transition matrix holding about \num{64} times as many numbers, and
+gradient boosting is the best completion classifier with every input (the start-only input
+was added post hoc).
+
+We make three contributions. (i)~A matched-budget comparison of ways to spend parameters in
+mixture forecasts of the end point: dependence inside
+components against more components (pre-specified, with a decision rule fixed in advance),
+and the cylindrical parameterization of that dependence against a Gaussian mixture on
+start and end coordinates (post hoc, paired;
+\cref{sec:models,sec:protocol,sec:forecast}). (ii)~A measured boundary effect for fits that
+ignore the pitch: conditioning
+each forecast on the pitch removes \num{35}\% to \num{67}\% of the raw \CYL $-$ \IND gain on
+real data, and in a simulation with a known truth a boundary alone produces a false raw gain
+that the conditioned score removes, leaving a small loss for \CYL (\num{-0.0027} in $\FB$;
+\cref{sec:forecast_parts,sec:forecast_sim}). (iii)~A
+descriptive chain from density scores to five analyst tasks, each against the tool an
+analyst already uses (\cref{sec:decisions,app:decisions}). The models are borrowed: the \CYL family, the hierarchical families and their estimation by
+EM come from the master's thesis of \citet{garay2026geometry}, which also studies
+within-component dependence on synthetic data, and the two-stage fit of \HIERI follows
+SoccerMix \citep{decroos2021soccermix}.
+
+The closest work is SoccerMix \citep{decroos2021soccermix}, which fits, for each action
+type, a Gaussian mixture to the locations and then, inside each location component, a von
+Mises mixture to the directions, to describe the style of teams and players; it does not
+model the length of a pass. \citet{michels2023nonparametric} estimate a joint density of
+pass length and angle in each of two hidden states for the goalkeeper passes of one
+tournament, with no circular treatment described. The thesis of \citet{garay2026geometry}
+compares its linked family with the independent restriction at equal numbers of components,
+not of parameters, and has no soccer data. \Cref{sec:related} covers further work.

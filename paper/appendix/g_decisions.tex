@@ -1,0 +1,227 @@
+\section{Decision tasks in detail}\label{app:decisions}
+
+This appendix gives the tables and figures behind \cref{sec:decisions}. \Cref{tab:app_summary} collects the decision metrics in one table; the subsections then follow the tasks in the order of \cref{tab:tasks}. Unless a caption says otherwise, intervals are \num{95}\% paired percentile bootstrap intervals over matches inside each competition, with \num{5000} resamples; the test split has \num{229} matches and the validation split \num{227}. The zone metrics, the predicted endpoint value and the team forecast use a fixed sample of up to \num{200} passes per match (\num{45800} test and \num{45400} validation passes), which keeps every match and limits the compute, since one zone forecast needs \num{1440} directions per pass and model (\cref{app:decisions_zone}); completion uses all passes (\num{201434} test and \num{195853} validation passes). Retrieval intervals resample the players. Every difference is the first model minus the second in the metric's own direction: for $\FB$, hit rates and retrieval rates a difference above zero favors the first model, and for log-loss, Brier score and squared error a difference below zero favors it. Tables and figures marked post hoc were added after the planned test results were known (\cref{app:plan}). None of these tasks was scored on the external competitions.
+
+\subsection{Summary across metrics}\label{app:decisions_summary}
+
+\Cref{tab:app_summary} is the numeric version of \cref{fig:glance}, on the test split. It keeps the raw sign of each metric and adds a column that names the side each interval favors. On test the gain of \CYL over \IND holds at every budget in $\FB$ and in the zone log-loss, and at both budgets of the team forecast (B3 and B4). In the top-$1$ hit rate, the predicted endpoint value, completion with each of the three inputs and retrieval, at least one budget has an interval that contains zero or favors \IND. The endpoint rows give the difference in squared error as a percent of the error of the second model. The team rows come from the bootstrap of the team forecast and the zone rows from that of the zone forecast; the two are not mixed in one row. Validation results of the zone, endpoint, completion, team and retrieval rows are in the tables of each task below.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary on the test split: \CYL $-$ \IND and, post hoc, \CYL $-$ \GMMfour by budget. Each row gives a difference with its \num{95}\% interval and the side the interval favors: \CYL, the other model, or neither when the interval contains zero. Above zero favors \CYL for $\FB$ and the top-$1$ rates; below zero for log-loss and squared error.}
+\label{tab:app_summary}
+\begin{threeparttable}
+\tabfile{tab_app_summary}
+\begin{tablenotes}[flushleft]\footnotesize
+\item Post hoc: the \CYL $-$ \GMMfour block, the start-only completion rows and the endpoint rows. Not computed: \CYL $-$ \GMMfour for the predicted endpoint value, the team forecast and completion at B4 (no \GMMfour classifier). Not run: the team forecast at B1 and B2.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{The zone where the pass ends}\label{app:decisions_zone}
+
+The zone forecast of a mixture is its forecast density, conditioned on the pitch (\cref{app:scores}), integrated over each of the \num{192} zones: along each of the \num{1440} directions of $G(s)$, the mass of the lengths is split over the pieces of the ray that lie in each zone. Doubling the nodes per panel, from \num{180} to \num{360}, changes the zone forecasts of \num{500} validation starts by total variation distances whose largest, over all \num{24} models, is \num{0.00021}. The zone transition matrix counts, for each start zone, the training passes that end in each zone, with a smoothing constant chosen on the validation log-loss (\cref{sec:protocol}). \Cref{tab:app_zone_levels} gives the levels, \cref{tab:app_zone_vs_ind} each family minus \IND at an equal budget, \cref{tab:app_zone_vs_matrix} every forecaster minus the zone transition matrix and \cref{tab:app_zone_cyl_gmm4} the post hoc \CYL $-$ \GMMfour rows. \GMMfour has a lower zone log-loss than \IND at every budget on both splits. For their most likely zone at B3 (\cref{fig:calibration}), IND-24 and CYL-16 forecast too high a probability, while the matrix stays close to the observed frequency: in the top bin, IND-24 forecasts \num{0.176} where \num{0.110} is observed and CYL-16 \num{0.132} where \num{0.114} is observed, against \num{0.125} and \num{0.127} for the matrix.
+
+\begin{table}[htbp]
+\centering
+\caption{Zone forecast: levels on the sampled test passes. Only CYL-32 and GMM4-38 reach the log-loss of the zone transition matrix, and the matrix has a lower top-label calibration error than every mixture. Columns: $K$, $q$, log-loss (nats per pass), Brier score, top-$1$ and top-$5$ hit rates and top-label calibration error, for the uniform forecast, the share of each zone in the training passes (marginal), the zone transition matrix and every model. Lower is better for log-loss, Brier score and calibration error, higher for hit rates. \num{45800} test passes of \num{229} matches (\num{200} per match). The calibration errors are levels; no interval was computed for them.}
+\label{tab:app_zone_levels}
+\tabfile{tab_app_zone_levels}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Zone forecast: each family minus \IND at an equal budget, test and validation. \CYL has a lower log-loss and Brier score than \IND at every budget on both splits, while its top-$1$ rate is higher only at B3 on test (and at B2 to B4 on validation). Differences with \num{95}\% paired match-bootstrap intervals (\num{5000} resamples); \num{45800} test passes of \num{229} matches and \num{45400} validation passes of \num{227} matches. Below zero favors the family for log-loss and Brier score; above zero for the top-$1$ rate. Brier score differences are printed in thousandths.}
+\label{tab:app_zone_vs_ind}
+\tabfile{tab_app_zone_vs_ind}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Zone log-loss of every forecaster minus the zone transition matrix, test and validation. Only CYL-32 and GMM4-38 are level with the matrix: the CYL-32 interval lies below zero on test and contains zero on validation, and both GMM4-38 intervals contain zero. Every other mixture, IND-48 and the hierarchical models at B4 included, is behind it on both splits. Below zero favors the forecaster. \num{95}\% paired match-bootstrap intervals (\num{5000} resamples); \num{45800} test and \num{45400} validation passes. The matrix has \num{192}~$\times$~\num{191}~$=$~\num{36672} free cells.}
+\label{tab:app_zone_vs_matrix}
+\tabfile{tab_app_zone_vs_matrix}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Post hoc: \CYL $-$ \GMMfour in the zone forecast, test and validation. \GMMfour has the lower log-loss at B2 and B3 on both splits, the intervals contain zero at B1 and B4, and \CYL has the higher top-$1$ rate at every budget on both splits. Pairs: CYL-4 and GMM4-5, CYL-8 and GMM4-10, CYL-16 and GMM4-19, CYL-32 and GMM4-38 ($q=\num{71}$, \num{143}, \num{287}, \num{575} against \num{74}, \num{149}, \num{284}, \num{569}). Log-loss: below zero favors \CYL; top-$1$: above zero favors \CYL. \num{95}\% paired match-bootstrap intervals (\num{5000} resamples) on \num{45800} test and \num{45400} validation passes.}
+\label{tab:app_zone_cyl_gmm4}
+\tabfile{tab_app_zone_cyl_gmm4}
+\end{table}
+
+\subsection{Predicted endpoint value}\label{app:decisions_value}
+
+The xT surface of \citet{singh_xt} (\cref{fig:app_xt}) is fitted by value iteration to the actions of our training matches. In our version, passes and carries are moves, shots are shots, and a failed move has the value~$0$. The predicted endpoint value of a forecaster at start $s$ is $\Vhat(s)=\sum_c P(c\mid s)\,\xT_c$, a sum over the zones $c$, and its error is the squared difference to the xT of the zone where the pass ends. The comparison by start zone (\cref{fig:app_endpoint_by_zone}) is a check, not a ranking. The size of the paired differences (\cref{tab:app_endpoint_power}) and the split of the error by the outcome of the pass (\cref{tab:app_endpoint_outcome}) are post hoc. The metric is not a measure of threat created: a failed pass is valued at the zone where it was stopped (\cref{sec:decisions_value}). Two variants were not computed: the xT added by a pass, the change from start to end by which \citet{singh_xt} values an action, which would combine the zone forecast with the completion forecast and give a failed pass a value of its own; and a surface built from open play only (ours also uses set pieces; \cref{app:data}).
+
+\begin{figure}[htbp]
+\centering
+\figfile{fig_app_xt}
+\caption{The xT surface on the \num{192} zones of the \num{16}~$\times$~\num{12} grid, in percent. The value rises toward the opponent goal; the largest value, \num{29.5}\%, is in the zone in front of the goal. Value iteration on \num{1836961} actions of the training matches (\num{1032948} passes, \num{777494} carries, \num{26519} shots). Log color scale; the number in each zone is its value in percent. The team attacks to the right, and the top of the map is its left touchline. The surface gives the value of the zone where a pass ends in the predicted endpoint value. Data: StatsBomb.}
+\label{fig:app_xt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\figfile{fig_app_endpoint_by_zone}
+\caption{Mean xT of the zone where the pass ends ($y$ axis) against the mean predicted endpoint value ($x$ axis), one point per start zone (marker area: number of passes), in panels (a) zone transition matrix, (b) IND-24 and (c) CYL-16 (budget B3), on the sampled test passes; log axes. Both axes in percent of a goal. The three forecasters lie along the diagonal. This is a check by zone, not a ranking: the root-mean-square gap over the start zones has no interval, and the order of the three forecasters changes when the start zones are weighted by their number of passes and when they are not. \num{45800} test passes. Data: StatsBomb.}
+\label{fig:app_endpoint_by_zone}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Post hoc: size of the differences in the predicted endpoint value, test and validation. The largest test difference is \num{1.2}\% of the error of the second model (B3, interval contains zero), while a constant forecast has \num{159.9}\% of the error of IND-48. Rows: CYL $-$ IND at each budget and CYL-32 $-$ zone transition matrix. Columns: difference in mean squared error as a percent of the error of the second model, with \num{95}\% paired match-bootstrap interval (\num{5000} resamples), below zero favors the first model; mean squared difference between the two forecasts (percent); error of a constant forecast and of the start-zone bound (the mean realized value of each start zone on the same split, an in-sample bound and not a model), both in percent. \num{45800} test and \num{45400} validation passes.}
+\label{tab:app_endpoint_power}
+\tabfile{tab_app_endpoint_power}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Post hoc: squared error of the predicted endpoint value by the outcome of the pass, sampled test passes. Failed passes are \num{21.1}\% of the passes (\num{9665} of \num{45800}) and carry \num{69.5}\% to \num{76.7}\% of the squared error, depending on the forecaster (CYL-32 \num{70.75}\%, IND-48 \num{70.57}\%, zone transition matrix \num{69.80}\%). Rows: the number of passes (the same for every forecaster), then one row per forecaster. Columns: mean squared error of all, completed and failed passes, and the share of the summed squared error that comes from completed and from failed passes. Shares of a sum have no interval.}
+\label{tab:app_endpoint_outcome}
+\tabfile{tab_app_endpoint_outcome}
+\end{table}
+
+\subsection{Pass completion}\label{app:decisions_completion}
+
+Each family is fitted twice, to the completed and to the failed training passes, with the $K$ of the budget, and Bayes' rule with the training share of completed passes (\num{0.7785}) gives the probability that a pass is completed. \IND, \CYL and \HIERF have classifiers at all four budgets and \GMMfour at B1 to B3; \HIERI has none. The class densities are not conditioned on the pitch; for the full input, conditioning both would shift the log-odds of every pass by the same constant, and for the other two inputs by an amount that varies from pass to pass. The three inputs (\cref{tab:app_inputs}) share these fits; only the start alone is known before the pass, and the start-only input is post hoc. The reference classifiers are logistic regression on the inputs and their pairwise products, and gradient boosting on the inputs; both take the direction as its cosine and sine, and both were tuned on the validation log-loss, so their validation scores are optimistic. \Cref{tab:app_completion_levels} gives the levels, \cref{tab:app_completion_vs_ind} each family minus \IND, \cref{tab:app_completion_refs} each mixture minus gradient boosting and \cref{tab:app_completion_cyl_gmm4} the post hoc \CYL $-$ \GMMfour rows. With the full input \HIERF has a lower log-loss than \IND at B1 only and a higher one at B2 to B4. With start + direction, IND-6 is behind logistic regression and HIERF-4 is level with it; every other mixture is ahead of it with every input. The seed refits (\cref{tab:app_seeds}) cover \IND and \CYL only, so the gaps of \GMMfour and \HIERF have no check across seeds. \Cref{fig:app_completion_surface} shows how far the forecasts of IND-24 and CYL-16 differ at single start points, \cref{fig:app_completion_size} sets the log-loss of each classifier against its size (post hoc), and \cref{fig:app_completion_reliability} shows the reliability of IND-24, CYL-16 and gradient boosting. The label-shuffle control of these classifiers is reported in \cref{app:simulation}.
+
+\begin{table}[htbp]
+\centering
+\caption{Inputs of the completion forecast. Only the start is known before the pass; the direction and the length come from the recorded end point, which for a failed pass is where it was stopped. The filter $r\geq 1$~m that defines the passes uses the recorded end point for every input. The start-only input is post hoc.}
+\label{tab:app_inputs}
+\tabfile{tab_app_inputs}
+\end{table}\FloatBarrier
+
+\begin{table}[htbp]
+\centering
+\caption{Completion forecast: levels on all test passes, by input. Gradient boosting has the lowest log-loss with every input; with the start only every forecaster gains little over the constant forecast (\num{0.5106}). Two panels, log-loss with the area under the ROC curve, and Brier score with the calibration error; in each, the three inputs are columns, and the rows are the constant forecast, logistic regression, gradient boosting and each mixture classifier. Lower is better for log-loss, Brier score and calibration error, higher for the area under the ROC curve. \num{201434} test passes of \num{229} matches. The start-only columns are post hoc; levels have no intervals. The sizes of the classifiers are given in \cref{tab:app_completion_refs}.}
+\label{tab:app_completion_levels}
+\tabfile{tab_app_completion_levels}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Completion log-loss: each family minus \IND at an equal budget, by input, test and validation. \CYL is ahead of \IND at B1 and B4 with every input, \IND is ahead at B2 with every input, and at B3 \CYL is ahead with the full input while the intervals contain zero with start + direction (both splits) and with the start only on test (on validation the start only favors \IND). Below zero favors the family. \num{95}\% paired match-bootstrap intervals (\num{5000} resamples); \num{201434} test and \num{195853} validation passes. The start-only rows are post hoc.}
+\label{tab:app_completion_vs_ind}
+\tabfile{tab_app_completion_vs_ind}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Completion log-loss: each mixture classifier minus gradient boosting, by input (columns), test and validation. All \num{45} differences to gradient boosting are above zero on both splits; the smallest with the full input is that of CYL-32, \ci{+0.0096}{0.0088}{0.0104}. Below zero favors the mixture. \num{95}\% paired match-bootstrap intervals (\num{5000} resamples); \num{201434} test and \num{195853} validation passes. Sizes: mixture classifiers $2q+1$ numbers; logistic regression \num{16}, \num{11} and \num{4}; gradient boosting \num{105834}, \num{45683} and \num{6644} (full input, start + direction, start only). The start-only column and the sizes are post hoc; the differences to logistic regression with the start only are in \cref{tab:tools}.}
+\label{tab:app_completion_refs}
+\tabfile{tab_app_completion_refs}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Post hoc: completion log-loss, \CYL $-$ \GMMfour, by input and budget (B1 to B3), test and validation. Counting the intervals that exclude zero, \GMMfour is ahead in eight of nine cells on test and in seven of nine on validation, where the interval of the full input at B2 contains zero; \CYL is ahead with the full input at B1. No \GMMfour classifier exists at B4. Below zero favors \CYL. \num{95}\% paired match-bootstrap intervals (\num{5000} resamples); \num{201434} test and \num{195853} validation passes.}
+\label{tab:app_completion_cyl_gmm4}
+\tabfile{tab_app_completion_cyl_gmm4}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Post hoc: noise of the fit against noise of the matches in the completion log-loss, test and validation. \IND and \CYL were fitted with two more seeds, which gives nine \CYL $-$ \IND gaps per budget and input. The sign is the same in all nine pairs in \num{11} of \num{12} cells on both splits; the cell B3 with the start only changes sign. At B3 with start + direction all nine gaps favor \CYL, but the match interval of the main pair contains zero. Columns: smallest and largest gap, number of gaps below and above zero, and the main gap with its \num{95}\% match-bootstrap interval. The range over pairs is a spread over fits, not an interval; the nine pairs share fits.}
+\label{tab:app_seeds}
+\tabfile{tab_app_seeds}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\figfile{fig_app_completion_surface}
+\caption{Forecast probability that a pass of \num{15}~m straight toward the opponent goal is completed, by start point on a \num{1}~m grid, from the classifiers of IND-24 and CYL-16 (budget B3, full input), and their difference. At single points the two surfaces differ by \num{-0.17} to \num{+0.22} in probability, while CYL-16 $-$ IND-24 in test log-loss is only \ci{-0.0034}{-0.0043}{-0.0024} nats per pass. Panels: (a) IND-24 and (b) CYL-16 on one color scale, (c) CYL-16 minus IND-24, hatched where CYL-16 is lower, with a line at zero. Blank: the end point would be off the pitch. The team attacks to the right, and the top of each map is its left touchline. The figure shows model output only, with no passes, so it does not show which surface is closer to the truth. Data: StatsBomb.}
+\label{fig:app_completion_surface}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\figfile{fig_app_completion_size}
+\caption{Post hoc: completion log-loss against the size of the classifier (numbers stored, log scale) on all test passes, for three inputs; lower is better. Gradient boosting has the lowest log-loss with every input, with about \num{6} to \num{92} times as many numbers as the largest mixture classifier (\num{1151}), and with the start alone every forecaster stays close to the constant forecast. Panels: (a) the start only, the one input known before the pass; (b) start + direction and (c) the full input, which use the recorded end point. Each panel has its own $y$ scale. Lines: \IND, \CYL, \GMMfour and \HIERF; points: gradient boosting and logistic regression; dotted line: constant forecast. A mixture classifier stores $2q+1$ numbers. No \GMMfour classifier exists at B4, and no \HIERI classifier was fitted. \num{201434} test passes. Data: StatsBomb.}
+\label{fig:app_completion_size}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\figfile{fig_app_completion_reliability}
+\caption{Reliability of the completion forecasts of IND-24, CYL-16 (budget B3) and gradient boosting, on all test passes, with the full input and with start + direction. Boosting stays close to the diagonal, while the mixtures give the hardest passes too low a probability: in the lowest bin of the full input CYL-16 forecasts \num{0.09} and \num{0.22} of the passes are completed. Passes are grouped into \num{15} bins of equal size; on the diagonal the forecast equals the share of completed passes. \num{201434} test passes. Data: StatsBomb.}
+\label{fig:app_completion_reliability}
+\end{figure}
+
+\subsubsection{Completion above model expectation (post hoc)}\label{app:decisions_players}
+
+The completion classifier allows a player-level score: the mean, over a player's passes, of the completion indicator minus the forecast, per \num{100} passes (CYL-16, full input, players with at least \num{300} passes in the split). The model sees only the start, length and direction of a pass; it sees no defenders, no pressure and no intended target. The score is therefore not a measure of the ability of a player, and we name no player. Two checks show why. First, the score depends on position (\cref{tab:app_positions}): per \num{100} test passes it is \num{+6.7} for goalkeepers, \num{+3.2} for defenders, \num{+1.2} for midfielders and \num{-2.8} for forwards, and IND-24 and gradient boosting give the same signs. Part of the overall gap is a shift between the splits: the test completion rate, \num{0.7930}, is above the training share, \num{0.7785}. Second, the score is noisy (\cref{tab:app_split_half}): over the \num{83} players with at least \num{300} test passes, the scores from two halves of each player's matches correlate at \num{0.30} (Spearman-Brown \num{0.46}), and CYL-16 and gradient boosting rank the players almost alike (Spearman \num{0.97}), so the choice of model matters little here.
+
+\begin{table}[htbp]
+\centering
+\caption{Post hoc: completion minus forecast per \num{100} passes, by position group, for CYL-16, IND-24 and gradient boosting (full input), test and validation. The gap is positive for goalkeepers and defenders and negative for forwards for every forecaster on test, so a player-level score partly ranks positions; on validation the CYL-16 gap of the midfielders contains zero. \num{95}\% paired match-bootstrap intervals (\num{5000} resamples); \num{201434} test and \num{195853} validation passes. Position groups come from the position recorded with each pass.}
+\label{tab:app_positions}
+\tabfile{tab_app_positions}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Post hoc: split-half reliability of completion above model expectation, test and validation. The scores are noisy: the two halves correlate at \num{0.30} on test (\num{83} players) and at \num{0.41} (Pearson) and \num{0.47} (Spearman) on validation (\num{71} players). Columns: number of players, Pearson and Spearman correlation of the two half scores, and their Spearman-Brown values; a last row gives the agreement (Spearman) of the CYL-16 and boosting scores. The matches of each player are sorted by date and alternated into two halves. No interval was computed for the correlations.}
+\label{tab:app_split_half}
+\tabfile{tab_app_split_half}
+\end{table}
+
+\subsection{Team scouting}\label{app:decisions_team}
+
+The components stay frozen, and only the $K$ mixing weights are learned for a team: the responsibilities of the team's passes in its $\nad$ most recent training matches (the adaptation matches, hence the subscript), shrunk toward the global weights with a constant $\tau$ chosen on the validation log-loss for each forecaster and $\nad$. The team's own matrix is the zone transition matrix shrunk the same way toward the global matrix. The model at $\nad=0$ was fitted on all training passes, the team's included, so the gain is the gain over a model that already knows the league. The chosen $\tau$ lies on an edge of its grid in \num{20} of \num{45} cells (\cref{tab:app_team_levels}), so a better constant may lie outside the grid. As a planned supplement, $\tau$ was also chosen on a longer grid, from \num{10} to \num{30000}. There the team's own matrix keeps its constants, which now lie inside the grid, and \num{14} mixture cells move from the lower edge of the shorter grid, \num{100}, to that of the longer one, \num{10}; rounded to four decimals, no test level of \cref{tab:app_team_levels} changes, and on validation three levels change by one unit in the fourth decimal. \Cref{fig:app_team_report} shows what a team report looks like; \cref{fig:app_team_gain,fig:app_team_levels} and \cref{tab:app_team_paired} give the results.
+
+\begin{figure}[htbp]
+\centering
+\figfile{fig_app_team_report}
+\caption{Example of a team report from CYL-16 (budget B3): the five components whose weight for one team differs most from the league weight. The figure illustrates the tool; it is not a test result. The team is the one of the \num{80} teams whose weights differ most from the league weights (total variation distance \num{0.122}); its weights are learned from its \num{20} most recent training matches (\num{14722} passes) and shrunk toward the league weights. Ellipse: one-standard-deviation region of the start point. Arrow: mean direction and typical length. Fill and label: team weight minus league weight in percentage points; solid edge: used more by the team, dashed edge: used less. The largest change is in the component of rank~$1$: weight \num{26.6}\% for the team against \num{21.1}\% for the league. The team attacks to the right, and the top of the pitch is its left touchline. Training matches only. Data: StatsBomb.}
+\label{fig:app_team_report}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\figfile{fig_app_team_gain}
+\caption{Gain from team data: zone log-loss with team weights from the $\nad$ latest training matches of the team, minus the same forecaster at $\nad=0$, in panels (a) B3 and (b) B4, on the sampled test passes; below zero is a gain. One match lowers the log-loss of every mixture a little and \num{20} matches lower it by \num{0.0032} to \num{0.0081}. Series: \IND, \CYL, \GMMfour and \HIERF at the budget of the panel, and the team's own matrix (drawn in both panels). Shared $y$ axis. Bars: \num{95}\% paired match-bootstrap intervals (\num{5000} resamples). The $x$ axis lists the values of $\nad$ and is not to scale. \num{45800} test passes of \num{229} matches. Data: StatsBomb.}
+\label{fig:app_team_gain}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\figfile{fig_app_team_levels}
+\caption{Zone log-loss against the number $\nad$ of matches used for the team weights, in panels (a) B3 and (b) B4, on the sampled test passes; lower is better. Series as in \cref{fig:app_team_gain}; at $\nad=0$ the team's own matrix is the zone transition matrix. Every B3 mixture lies above the team's own matrix at every $\nad$. The paired comparisons (\cref{tab:app_team_paired}), not this figure of test levels, show CYL-32 and GMM4-38 ahead of it at $\nad=2$ and $\nad=\num{20}$ on both splits. Bars: \num{95}\% match-bootstrap intervals of each level, which are wide because matches differ; the comparisons use paired differences (\cref{tab:app_team_paired}), whose intervals are much narrower. \num{45800} test passes. Data: StatsBomb.}
+\label{fig:app_team_levels}
+\end{figure}\FloatBarrier
+
+\begin{table}[htbp]
+\centering
+\caption{Team forecast: zone log-loss with team weights from $\nad$ matches (upper panel) and the chosen shrinkage constant $\tau$ (lower panel), test. The levels move little with $\nad$. $\tau$ is the value of $\{\num{100}, \num{300}, \num{1000}, \num{3000}\}$ with the lowest validation log-loss for each forecaster and $\nad$; it lies on an edge of this grid in \num{20} of \num{45} cells, and a choice on a longer grid changes none of the levels printed here (\cref{app:decisions_team}). \num{45800} test passes of \num{229} matches. Levels without intervals; the comparisons are in \cref{tab:app_team_paired}.}
+\label{tab:app_team_levels}
+\tabfile{tab_app_team_levels}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Team forecast: paired differences in zone log-loss, test and validation. Team data lower the log-loss of every mixture (the largest gain on test is \num{0.0081}), the lead of \CYL over \IND stays, and only CYL-32 and GMM4-38 are ahead of the team's own matrix (CYL-32 on validation from $\nad=2$). Rows: each forecaster at $\nad=\num{20}$ minus itself at $\nad=0$; \CYL $-$ \IND at $\nad=0$ and $\nad=\num{20}$, at B3 and B4; each mixture minus the team's own matrix at $\nad=1$, $2$ and $\num{20}$. Other values of $\nad$ are not shown. Below zero favors the first forecaster. \num{95}\% paired match-bootstrap intervals (\num{5000} resamples), one bootstrap for all rows of a split, separate from that of the zone forecast; \num{45800} test and \num{45400} validation passes.}
+\label{tab:app_team_paired}
+\tabfile{tab_app_team_paired}
+\end{table}
+
+\subsection{Player retrieval}\label{app:decisions_retrieval}
+
+A player is eligible with at least \num{300} passes in the training split and at least \num{100} in the scored split (\num{722} players on test, \num{721} on validation). The gallery holds the training vectors of all eligible players; each test vector is compared with every gallery vector by the $L_1$ distance, and a tie counts against the player. The heat map of a player is the share of the player's passes in each of the \num{192} start zones; random vectors are the control, at a chance level of $1/\num{722}$, or \num{0.14}\%. These levels cannot be compared with those of SoccerMix, which identifies players across two consecutive seasons \citep{decroos2021soccermix}. Other baselines without a model, such as a histogram over start zone and direction sector or the player's own zone transition matrix, were not tried. \Cref{tab:app_retrieval_levels} gives the levels and \cref{tab:app_retrieval_paired} the paired differences.
+
+\begin{table}[htbp]
+\centering
+\caption{Player retrieval: levels, test. The hierarchical models, with vectors three times as long as those of \CYL and twice as long as those of \IND at the same budget, give the highest top-$1$ rates, and even the best setting finds only about one player in four. Columns: $q$, vector length, top-$1$ rate with interval and mean reciprocal rank, for every model, the four extra \IND models at an equal number of components, the start-zone heat map (\num{192} numbers) and random vectors (estimate only). \num{722} players; gallery from the training passes, queries from the test passes; \num{95}\% percentile intervals from \num{5000} resamples of the players.}
+\label{tab:app_retrieval_levels}
+\tabfile{tab_app_retrieval_levels}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Player retrieval, top-$1$ rate: paired differences, test and validation. \CYL is behind \IND at B2 to B4 on test and at B2 and B3 on validation, and at an equal number of components the two differ only at $K=\num{32}$ on test. Rows: split and budget. Four blocks of three columns, in order: \CYL, \HIERF and \HIERI minus \IND at the same budget; \GMMfour minus \IND, \CYL minus \GMMfour, and CYL-$K$ minus IND-$K$; \IND, \CYL and \HIERF minus the start-zone heat map; \HIERI, \GMMfour and IND-$K$ minus the heat map. In the equal-$K$ columns $K$ is the number of components of the \CYL model of that budget (\num{4}, \num{8}, \num{16}, \num{32}). Above zero favors the first vector. \num{95}\% paired intervals from \num{5000} resamples of the players (\num{722} test, \num{721} validation). An interval end printed as exactly zero is reported as containing zero.}
+\label{tab:app_retrieval_paired}
+\tabfile{tab_app_retrieval_paired}
+\end{table}
+
+\clearpage

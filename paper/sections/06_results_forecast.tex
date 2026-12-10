@@ -1,0 +1,220 @@
+\section{Results: the forecast of the end point}\label{sec:forecast}
+
+Intervals are \num{95}\% paired match-bootstrap intervals (\cref{sec:protocol}).
+
+\subsection{The link against more components}\label{sec:forecast_link}
+
+At all four budgets, \CYL has a higher $\FB$ than \IND on test, so the pre-specified
+decision rule returns ``helps'' (\cref{fig:forecast}(b),
+\cref{tab:forecast}). The differences range from \num{+0.0094} nats per pass at B2 to
+\num{+0.0375} at B3, with all four intervals above zero, as on validation; on the external
+competitions three of eight intervals contain zero (\cref{sec:forecast_external}). The gain
+holds inside each training competition: on test all \num{16} competition-by-budget intervals lie
+above zero, from \num{+0.0075} (Premier League, B2) to \num{+0.0425} (La Liga, B3), and on
+validation all \num{16} do (\cref{tab:app_per_league}).
+
+For $\FB$, $\exp(\bar\delta)$ of a mean difference $\bar\delta$ is the
+geometric mean over passes of the ratio of the two forecast densities at the observed end
+point: \num{1.009} for \CYL against \IND at B2 and \num{1.038} at B3. At B1 to B3 the gain is \num{16}\% to
+\num{66}\% of what \IND gains when its budget doubles (\cref{app:forecast_reading}).
+
+\begin{figure}[tbp]
+  \centering
+  \figfile{fig_forecast}
+  \caption{Forecast score by budget and family. \CYL forecasts better than \IND at every
+    budget; in a post hoc paired comparison \GMMfour forecasts better than \CYL at B1 to B3,
+    and \CYL is ahead only at B4 on test, not on validation. (a)~$\FB$ on the test split against the number of
+    free parameters $q$ (log axis); higher is better; \IND is also drawn at IND-4, IND-8,
+    IND-16 and IND-32 (\cref{app:forecast_equal_k}); the zone transition matrix gives zone
+    probabilities, not a density, so it has no $\FB$ (\cref{sec:decisions_zone}). (b)~Family $-$ \IND at the same budget,
+    with \num{95}\% intervals; above zero favors the family. (c)~\CYL $-$ \GMMfour, post hoc,
+    paired, with \num{95}\% intervals; above zero favors \CYL. In (b) and (c), filled markers
+    show the test split (\num{201434} passes, \num{229} matches) and hollow markers the
+    validation split (\num{195853} passes, \num{227} matches). Budgets B1 to B4 allow
+    $q=\num{71}$, \num{143}, \num{287} and \num{575} free parameters. Models: IND-6, IND-12,
+    IND-24, IND-48; CYL-4, CYL-8, CYL-16, CYL-32, and \HIERF and \HIERI with the same numbers
+    of components as \CYL; GMM4-5, GMM4-10, GMM4-19, GMM4-38 with $q=\num{74}$, \num{149},
+    \num{284} and \num{569}. Intervals: paired percentile bootstrap over matches inside each
+    competition, \num{5000} resamples. $\FB$ and differences in nats per pass. Data:
+    StatsBomb.}
+  \label{fig:forecast}
+\end{figure}
+
+\begin{table}[tb]
+  \centering
+  \caption{Forecast score by budget and family. \CYL is ahead of \IND at every budget on both
+    splits; in the post hoc paired comparison \GMMfour is ahead of \CYL at B1 to B3 on both
+    splits, and at B4 \CYL is ahead on test but not on validation, where the interval contains
+    zero.}
+  \label{tab:forecast}
+  \begin{threeparttable}
+    \tabfile{tab_forecast}
+    \begin{tablenotes}\footnotesize
+    \item $q$: free parameters. $\FB$: mean log density of the length and direction of a pass
+      given its start, among end points on the pitch, in nats per pass, on the test split;
+      higher is better. The rows of \IND are the references.
+      A difference is (model of the row) $-$ (reference) at the same budget; above zero
+      favors the model of the row. The \CYL $-$ \GMMfour block is post hoc. Brackets:
+      \num{95}\% paired percentile bootstrap interval over matches inside each competition,
+      \num{5000} resamples. Test: \num{201434} passes, \num{229} matches; validation:
+      \num{195853} passes, \num{227} matches. Data: StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Where the gain comes from}\label{sec:forecast_parts}
+
+The gain comes from the direction part $D_B$ at every budget and from the length part $L_B$ at
+B2 to B4, while \CYL loses on the start location, where it has fewer components
+(\cref{fig:parts}(a)). On test $D_B$ favors \CYL by \num{+0.0046} to \num{+0.0194}, and
+$L_B$ by \num{+0.0048} to \num{+0.0234} at B2 to B4, all with intervals above zero; at B1 the
+length interval contains zero on test and lies below zero on validation. The location part $A_B$
+is below zero at every budget on both splits (test: \num{-0.0254} at B1 to \num{-0.0013} at B4).
+At B1 this loss outweighs the forecast gain, so \CYL has the lower $\JB$ on test
+(\ci{-0.0063}{-0.0096}{-0.0030}), on validation and on the Bundesliga; on the World Cup the B1
+interval contains zero. The $\JB$ and $A_B$ intervals omit the Monte Carlo error of the pitch
+probability (\cref{app:scores}).
+
+Conditioning on the pitch removes \num{35}\% to \num{67}\% of the raw gain, because \IND puts
+more probability outside the pitch than \CYL (\cref{fig:parts}(b)). In the raw score $F$, \CYL
+$-$ \IND is \num{+0.0285} to \num{+0.0594} on test (\cref{app:forecast_raw}). Given the start,
+\IND puts on average \num{11.4}\% to \num{4.0}\% of its forecast outside the pitch on test (B1
+to B4), and \CYL \num{8.6}\% to \num{2.7}\% (\cref{tab:app_offpitch}).
+
+\begin{figure}[tbp]
+  \centering
+  \figfile{fig_parts}
+  \caption{Where the \CYL $-$ \IND gain comes from, and what the conditioning on the pitch
+    removes. (a)~\CYL $-$ \IND in each score part by budget: location $A_B$, direction $D_B$,
+    length $L_B$, joint $\JB=A_B+D_B+L_B$ and forecast $\FB=D_B+L_B$, with \num{95}\%
+    intervals; filled markers show the test split (\num{201434} passes, \num{229} matches) and
+    hollow markers the validation split (\num{195853} passes, \num{227} matches). The gain
+    comes from direction and, at B2 to B4, length, while \CYL loses on location. (b)~\CYL
+    $-$ \IND in $\FB$ against \CYL $-$ \IND in the raw forecast score $F$, with intervals on
+    both axes: points labeled B1 to B4, the test split; cluster labeled ``simulation, border
+    link only'', the five seeds of the simulation in which only the pitch boundary links the
+    direction to the other variables (CYL-8 $-$ IND-8; \cref{sec:forecast_sim}); gray line,
+    equal gains. On real data the
+    conditioning removes \num{35}\% to \num{67}\% of the raw gain; in the simulation it turns
+    a false raw gain into a small negative difference. The simulation compares equal numbers
+    of components on synthetic passes; the real points compare equal budgets. Above zero favors \CYL; nats per pass.
+    Models as in \cref{fig:forecast}. Intervals: paired percentile bootstrap over matches
+    inside each competition, \num{5000} resamples. Data: StatsBomb.}
+  \label{fig:parts}
+\end{figure}
+
+\subsection{CYL against GMM4 (post hoc)}\label{sec:forecast_gmm4}
+
+In a post hoc paired comparison, \GMMfour has a higher $\FB$ than \CYL at B1 to B3 on both
+splits and at all four budgets on both external competitions (\cref{fig:forecast}(c),
+\cref{tab:forecast}). At B1 to B3, the post hoc difference \CYL $-$ \GMMfour is \num{-0.0313} to
+\num{-0.0077} on test, all intervals below zero. At B4, the post hoc comparison puts \CYL ahead
+on test (\ci{+0.0033}{0.0016}{0.0051}) but not on validation, where the interval contains zero
+(\ci{+0.0016}{-0.00032}{0.0035}); in $\JB$ at B4 the post hoc test interval contains zero and
+\GMMfour is ahead on validation (\cref{tab:app_cyl_gmm4}). As all models are scored on the same
+passes, each paired mean equals (\CYL $-$ \IND) $-$ (\GMMfour $-$ \IND), so the order of the
+point estimates follows from two planned contrasts and only the paired interval is post hoc
+(\cref{app:forecast_gmm4}). No paired split of \CYL $-$ \GMMfour into score parts was computed.
+
+\GMMfour also forecasts better than \IND at every budget (\num{+0.0226} to \num{+0.0453} on
+test; every interval above zero on both splits and both external competitions), but we do not
+attribute this gain to the link: \GMMfour also differs in its coordinates and fitting code, and
+no \GMMfour without the link was fitted (\cref{fig:anatomy}(c)). The paper does not
+show why \GMMfour forecasts better than \CYL.
+
+The post hoc lead of \CYL at B4 is about the size of the noise of the fit, which the match
+bootstrap leaves out: on validation, \CYL $-$ \IND spans \num{0.0020} at B4 over the four
+pairings of two fits per model (\cref{tab:app_seed_forecast}; no interval), against the post hoc B4 lead of \num{+0.0033} on test and \num{+0.0016} on
+validation. \GMMfour was not refitted, so we read
+the post hoc B4 result as a lead on test only, not as a win of \CYL.
+
+\Cref{fig:calibration} shows calibration alone, as the top-label calibration
+error of the zone forecasts. On both splits, \CYL has a lower error than \IND
+at every budget (test: \num{0.0059} to \num{0.0177} against \num{0.0071} to \num{0.0296}),
+\GMMfour a lower one than \CYL at B1 to B3, \CYL a lower one than \GMMfour at B4, and the zone
+transition matrix a lower one than every mixture (\num{0.0028} on test). The uniform forecast
+and the training zone shares ignore the start, yet also have a lower error than every
+mixture (\num{0.0049} and \num{0.0018} on test; \cref{tab:app_zone_levels}). This error alone does not
+reward a sharp forecast \citep{gneiting2007calibration}, and without intervals these levels do
+not show that one forecaster is better calibrated.
+
+\begin{figure}[tbp]
+  \centering
+  \figfile{fig_calibration}
+  \caption{Calibration of the zone forecasts. (a)~Top-label calibration error (lower is
+    better) by budget for the five families; filled markers show the test split and hollow
+    markers the validation split; the dashed line (test) and the crosses at ``matrix'' mark the
+    zone transition matrix. These
+    are levels; no interval was computed. \CYL has a lower error than \IND at every budget,
+    \GMMfour a lower one than \CYL at B1 to B3, and the zone transition matrix a lower one
+    than every mixture. The uniform forecast and the training zone shares, which ignore the start
+    and are not drawn, also have a lower error than every mixture (\cref{tab:app_zone_levels}):
+    this error alone does not reward a sharp forecast. (b)~Reliability diagram at B3 on the test split for the zone
+    transition matrix, IND-24 and CYL-16 (the groups of GMM4-19 were not saved, so it is not
+    shown): observed frequency of the most likely zone
+    against its mean forecast probability, in \num{15} groups of equal size; on the diagonal the forecast is right on
+    average. The zone metrics use a fixed sample of at most \num{200} passes per match
+    (\cref{app:decisions}):
+    \num{45800} test passes of \num{229} matches and \num{45400} validation passes of
+    \num{227} matches. Models as in \cref{fig:forecast}. Data: StatsBomb.}
+  \label{fig:calibration}
+\end{figure}
+
+\subsection{Hierarchical models}\label{sec:forecast_hier}
+
+The two hierarchical families forecast better than \IND only at B1 (\cref{fig:forecast}(b)). At B1 on test, \HIERF $-$ \IND is \num{+0.0089} and \HIERI $-$ \IND
+\num{+0.0080}, both with intervals above zero; at B2 to B4 every interval of both families lies
+below zero on both splits, where \HIERI $-$ \IND falls at every step, to \num{-0.0696} at B4 on
+test. \HIERI follows the two-stage recipe of SoccerMix \citep{decroos2021soccermix}; the result
+concerns this recipe as a forecast, not SoccerMix, which was built to describe playing style.
+The external competitions agree, except two Bundesliga cells with intervals containing zero
+(\HIERF at B3, \HIERI at B1; \cref{tab:app_external}). Of the eight hierarchical fits, \num{5}
+carry a flag because a direction sub-component reached a bound (\cref{tab:app_fits}).
+
+\subsection{External competitions}\label{sec:forecast_external}
+
+On the two external competitions, the \CYL $-$ \IND gain is above zero at B3 and B4
+(\num{+0.0220} to \num{+0.0397}) but its interval contains zero in three of eight cells
+(\cref{tab:app_external}): the Bundesliga at B1 (\ci{+0.0033}{-0.0044}{0.0112}) and B2, and the
+World Cup at B2. The sets hold \num{34} Bundesliga matches (\num{26735} passes)
+and \num{64} World Cup matches (\num{57369} passes). In $\JB$, \CYL is
+behind \IND on the Bundesliga at B1 (\num{-0.0244}) and on the World Cup at B2 (\num{-0.0071}).
+Small and without a validation split, the sets test transfer to two competitions only.
+
+\subsection{Dependence on the fit; equal numbers of components}\label{sec:forecast_fit}
+
+The B1 gain depends on which of two solutions the IND-6 fit reaches. A second IND-6 fit from
+another seed has a lower mean training log-likelihood than the main fit (\num{-11.3504} against
+\num{-11.3374}) but a higher validation $\FB$ (\num{-2.4917} against \num{-2.5057}). Against it,
+the validation gain of CYL-4 falls from \num{+0.0179} to \num{+0.0039}, or to \num{+0.0061} with
+a second fit of CYL-4 (no interval; \cref{tab:app_seed_forecast}). The verdict, which needs
+three of four budgets, uses the fits fixed in advance; at B2 to B4 the gains of the four pairings
+of fits span at most \num{0.0024}.
+
+At an equal number of components, \CYL $-$ \IND is \num{+0.0374} to \num{+0.0679} on test and
+\num{+0.0333} to \num{+0.0691} on validation, all intervals above zero, and the location part no
+longer favors \IND (\cref{tab:app_equal_k}). But \CYL then has about \num{1.5} times as many
+parameters (CYL-16: \num{287}; IND-16: \num{191}), so the matched budget is the harder design
+for \CYL.
+
+\subsection{Simulation with a known truth and controls}\label{sec:forecast_sim}
+
+When the truth has no link, the protocol finds no false gain in $\FB$ at an
+equal number of components (CYL-8 $-$ IND-8 averages \num{-0.000066}, no seed interval above
+zero); at an equal budget, CYL-8 $-$ IND-12 has a largest seed mean of \num{+0.00026}, and one
+of its five seed intervals lies above zero. When the truth has a link, it recovers the gain in all
+five seeds: \CYL gains \num{+0.0795} in $\FB$ over IND-8 and \num{+0.0502} over IND-12, possibly
+too much, as the simulated \IND fits may sit in worse optima (\cref{app:simulation}).
+
+The pitch boundary alone produces a false \CYL gain in the raw score; the conditioned score
+removes it and leaves a small loss for \CYL: when passes without a link are kept
+only if they lie on the pitch, CYL-8 $-$ IND-8 is \num{+0.0115} in $F$ and \num{-0.0027} in
+$\FB$, with all five seed intervals above and below zero, respectively (\cref{fig:parts}(b)).
+Hence $\FB$ is the primary score. Fitting first and conditioning after costs the best
+fitted model about \num{0.02} nats per pass in $\JB$ against the true density.
+
+When the directions are shuffled among the passes, the validation difference CYL-8 $-$ IND-8
+in $J$ is \ci{-0.000022}{-0.000060}{0.000015}; for scale, the real passes give
+\num{+0.0488} in $\JB$. All \num{24} fitted models score above a one-component model, IND-1, on validation in every score,
+with thin margins in $\FB$ at small $K$ (\num{+0.0036} for IND-4, \num{+0.0191} for IND-6), and
+all \num{24} main fits converged (\cref{tab:app_fits}).

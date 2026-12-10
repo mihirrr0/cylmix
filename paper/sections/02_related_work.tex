@@ -1,0 +1,141 @@
+\section{Related work}\label{sec:related}
+
+\Cref{tab:closest} compares the closest works; \cref{app:literature} describes the search
+behind this section.
+
+\begin{table}[tbp]
+  \centering
+  \caption{The closest work. Each row is a work, each column a design choice that the
+  comparison in this paper depends on. Of the works in the table, only this paper links the
+  direction of a single pass to its start and length inside a component and compares the ways
+  to spend a fixed parameter budget on held-out matches. The columns follow the question of this
+  paper, so the table places the other works relative to it and does not rank them. Two of the
+  four other works are not peer reviewed: the thesis and the blog post.}
+  \label{tab:closest}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{threeparttable}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.55cm}
+        *{7}{>{\raggedright\arraybackslash}p{1.83cm}}@{}}
+      \toprule
+      Work & What is modeled & Direction and length & Link inside a component &
+        Pitch boundary & Matched-budget comparison & Held-out evaluation & Decision tasks \\
+      \midrule
+      SoccerMix \citep{decroos2021soccermix} & Each action of any type: type, location,
+        direction; event data & von Mises mixture per location group; length not modeled &
+        None: direction depends on location only through the group & None described & None;
+        number of components chosen by BIC & Players identified across two seasons & Style of
+        teams and players; player identification \\
+      \addlinespace
+      \citet{michels2023nonparametric} & Goalkeeper passes of one tournament: length and angle,
+        as series per team and match & B-spline density; both standardized; no circular treatment
+        described & Joint density in each of two states & None described & No other model fitted
+        to the soccer data & Only to choose the spline basis (cross-validation) & Decoded
+        tactics; effect of score and time on switching \\
+      \addlinespace
+      \citet{garay2026geometry} (thesis) & Synthetic data; one ocean buoy station (wave direction, three
+        sea-state variables) & von Mises-Fisher direction; Gaussian block with mean affine in
+        direction & Yes (and a two-layer hierarchy) & Does not arise & Equal number of
+        components, not of parameters & Next-year test windows & None described \\
+      \addlinespace
+      \citet{erden2025combining} (blog post) & Completed open-play passes, broadcast tracking
+        data: start, length, angle & Gaussian mixture on standardized features; circular
+        treatment not stated & Not stated & None described & None; number of clusters chosen by
+        BIC & None described & Share of positively graded passes per cluster; team use of clusters \\
+      \addlinespace
+      This paper & Open-play passes of four leagues, event data: start, length, direction
+        & von Mises direction; Gaussian start and log-length; also a Gaussian on start and end
+        coordinates & Yes in \CYL; none in \IND (the ablation) & Scores conditioned on the
+        pitch & Five families at four budgets & Later test matches; validation; two external
+        competitions & Five analyst tasks against standard tools \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item Cells are filled only from a source read in full: the text of SoccerMix, the arXiv
+        preprint of \citet{michels2023nonparametric} (of the journal version, only the abstract),
+        the thesis and the whole blog post.
+        ``None described'': the source, read in full, describes no such element. ``Not stated'':
+        the source does not say (the post does not say whether the Gaussian components have full
+        covariance matrices, or whether the angle is treated as circular). BIC: Bayesian
+        information criterion.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Pass destination, value and completion models}\label{sec:related_pass}
+
+The expected threat (xT) of \citet{singh_xt} values each zone of a grid from its shot, goal and
+move probabilities and a zone-to-zone move matrix counted from past data; an action scores the
+value at its end minus that at its start. VAEP \citep{decroos2019actions} values an action by its
+change to the probabilities of scoring and conceding, estimated by two classifiers from the game
+state; the end location is an input, not a forecast. Other models use the positions of the other
+players: the expected possession value of \citet{fernandez2021framework}, with pass probability
+surfaces from deep neural networks; SoccerMap \citep{fernandez2021soccermap}, a fully
+convolutional network for pass success, selection and value; the completion model of
+\citet{anzer2022expected}, with physical models and extreme gradient boosting; and un-xPass
+\citep{robberechts2023unxpass}, which rates the creativity of a pass from models of its
+destination, success and value. A mixture density network \citep{bishop1994mixture}, a neural
+network whose outputs set a mixture density, could model our conditional density more flexibly.
+Our mixtures are small, parametric and see only the start of the pass in event data; we fitted
+none of these systems, and xT and completion enter only as analyst tasks (\cref{sec:decisions}).
+
+\subsection{Mixture and latent-state models of soccer actions}\label{sec:related_mixtures}
+
+SoccerMix \citep{decroos2021soccermix} is the closest model in soccer. It describes an action by
+type, location and direction, fits for each type a Gaussian mixture to the locations and then,
+inside each location component, a von Mises mixture to the directions, and uses the groups to
+describe the style of teams and players. It does not model pass length, and inside a final group
+the location and direction densities share no parameter (our reading of its methods section).
+Player Vectors \citep{decroos2020playervectors}, a convolutional autoencoder of passes
+\citep{cho2022pass2vec} and a topic model \citep{misuric2026identifying} describe style by one
+vector per player or team. Latent-state models cluster whole possessions
+\citep{amezouwui2025model} or classify team tactics from tracking data
+\citep{otting2023football}; the hidden Markov model of \citet{michels2023nonparametric}
+estimates a joint B-spline density of pass length and angle in each of two states for the
+\num{3353} goalkeeper passes of one tournament, with both variables standardized and no circular
+treatment described. Our unit is one pass of any player; a
+parametric cylindrical density links its direction to its start and length inside each
+component; and the families are compared at matched budgets on held-out matches.
+
+\subsection{Cylindrical distributions and their mixtures}\label{sec:related_cylindrical}
+
+\citet{mardia1978model} proposed a cylindrical model for one angle and one linear variable, with
+maximum-likelihood estimators and a test of independence; in the form given by
+\citet{luengo2019directional}, the angle is von Mises and the linear variable is Gaussian with a
+mean linear in the cosine and sine of the angle. Other constructions use given marginals
+\citep{johnson1978angular} or a Weibull linear part \citep{abe2017tractable};
+\citet{pewsey2021recent} review the field. Mixtures with cylindrical components have been fitted
+to weather, environmental and image data
+\citep{sengupta2021model,sadeghianpourhamami2019bayesian,roy2016swgmm}, and hidden Markov models
+to series of waves, wind and animal movement
+\citep{lagona2015hidden,mastrantonio2015bayesian,cortese2026infinite}. Some keep a
+circular-linear dependence inside a component or state
+\citep{lagona2015hidden,mastrantonio2015bayesian,roy2016swgmm}, while
+\citet{cortese2026infinite} take the two parts as independent given the state.
+\citet{luengo2019directional} cluster neuron somas with a mixture of extended Mardia-Sutton
+components, the class of our \CYL family. In sport, a von Mises model describes turn angles in
+American football \citep{nguyen2025bayesian} and a hidden Markov model shot angles in ice hockey
+\citep{sadeghkhani2026hidden}. We found no earlier application of a cylindrical mixture with a
+within-component link to soccer passes (\cref{app:literature}); our question is whether that
+link is worth its parameters against more components.
+
+\subsection{The thesis and the evaluation methods}\label{sec:related_thesis}
+
+The \CYL family, the two-layer hierarchy (\HIERF, \HIERI) and their estimation come from the
+master's thesis of \citet{garay2026geometry}, which is not peer reviewed. It extends
+\citet{mardia1978model} to a Euclidean block and a direction on a sphere, derives an exact
+profile-likelihood result for one component and a stabilized EM-type procedure for mixtures, and
+separates a joint fit of the hierarchy from an isolated two-stage fit, for which it cites
+SoccerMix. At one ocean buoy station (wave direction and three sea-state variables, tested year
+by year), the link raised the held-out density over the independent restriction at every number
+of components, by less as that number grew. The thesis compares the two at equal numbers of
+components, not of parameters, and has no soccer data. We define every family in full
+(\cref{sec:models,app:models,app:estimation}), add a Gaussian mixture on start and end
+coordinates, and compare all families at matched budgets. Our evaluation uses standard tools: the
+strictly proper logarithmic score \citep{gneiting2007strictly}, the Brier score
+\citep{brier1950verification}, a bootstrap \citep{efron1979bootstrap} over matches as clusters
+\citep{field2007bootstrapping} and a top-label calibration error
+\citep{naeini2015obtaining,guo2017calibration}. The contribution of this paper lies in the
+comparison, the measured boundary effect and the analyst tasks, not in the models or these
+methods.

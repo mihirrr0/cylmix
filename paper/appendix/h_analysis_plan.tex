@@ -1,0 +1,126 @@
+\section{The analysis plan and its changes}\label{app:plan}
+
+\paragraph{Hypotheses and decision rule.}
+The analysis plan was written before any model was fitted. Its hypotheses and the decision
+rule of H1 read, word for word:
+\begin{quote}
+  H1 (forecast). At equal parameter budget, the cylindrical mixture (CYL) has a higher
+  held-out forecast score $\FB$ (section~\num{6}) than the independent mixture (IND).
+
+  H2 (decisions). The gain of H1 also shows in the decision metrics of section~\num{7}.
+
+  Decision rule for H1, fixed before any result exists. Let
+  $\Delta=\FB(\mathrm{CYL})-\FB(\mathrm{IND})$ on the test set, with its \num{95}\%
+  match-bootstrap interval, at each of the \num{4} budgets:
+  ``helps'': the interval is above $0$ at \num{3} or \num{4} budgets.
+  ``does not help'': the interval contains $0$ or is below $0$ at \num{3} or \num{4} budgets.
+  ``mixed'': all other cases. Then report at which budgets each model is better.
+
+  All \num{4} budgets are always reported. No budget is dropped after results are seen.
+\end{quote}
+Sections \num{6} and \num{7} of the plan are its sections on the scores and on the decision metrics; in
+this paper they correspond to \cref{sec:protocol_scores} and to \cref{sec:protocol_tasks}.
+The plan itself is not in the code repository. The word \emph{level} for two forecasters
+(\cref{sec:protocol_intervals}) and its rule are a reporting convention of this paper, not
+part of the plan.
+
+\paragraph{When the rule was fixed in code.}
+The code that applies the rule (in \url{src/cylmix/main_tables.py}) and the setting of the
+verdict (in \url{configs/main_experiment.yaml}) entered the repository in commit
+1f4045a, and neither file has changed since. The access log of the test passes
+(\url{results/test_access_log.csv}) records the commit and the time of each scoring step, and
+its first row shows that the first test scoring ran from commit 1f4045a, on
+\num{30}~November~\num[group-digits=none]{2026} at \num{13}:\num{38}~UTC, \num{14}~seconds
+after that commit was made. So the rule was in the code before any test pass was scored. This is a record in the repository, not a registration
+with a third party. The main fits and their validation scores were made before commit
+1f4045a, from a working tree with uncommitted changes (\cref{app:repro}).
+
+\paragraph{Order of the test scorings.}
+Every later test step followed the same order: the code of the step was committed, then the
+test passes were scored from that commit, and each scoring step was logged with its commit. In the
+log, the forecast scores of the test split and of the external competitions ran from commit
+1f4045a, the zone forecasts behind the zone metrics and the predicted endpoint value from commit d603c3f,
+the completion forecasts from commit dfa0d17, the team forecasts and the player retrieval
+from commit 8d2855a, and the post hoc analyses from commits b674766 and abdb4da. The log holds
+\num{292} rows in all: \num{277} for the models and outputs that the steps scored or wrote,
+some outputs more than once, and \num{15} for event files read only for the names of listed
+players.
+
+\paragraph{Changes to the plan.}
+\Cref{tab:app_changes} lists every change to the plan in the order it was made. For each change
+the last column says whether a test result of the same metric was known when the change was
+made. Test results of other metrics were known for every change made after the forecast scores
+of the test split; the column \emph{When} says which.
+
+\begin{table}[p]
+  \centering
+  \caption{Every change to the analysis plan, in the order it was made. The last column says
+    whether a test result of the same metric was known when the change was made.}
+  \label{tab:app_changes}
+  \footnotesize\setlength{\extrarowheight}{3pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}
+    \toprule
+    Change & When & Test result of the same metric known? \\
+    \midrule
+    Names the axes of the zone grid and fixes the zone index. & Before any model was fitted to real passes. & No \\
+    Places the direction nodes of $p(s)$ of CYL, shifted by half a step. & Before any model was fitted to real passes. & No \\
+    $G(s)$ of GMM4 by the polar rule of the other families, exact along the ray; a
+    Cartesian quadrature stays as the test. & Before any model was fitted to real passes. & No \\
+    The edge-panel rule for $G(s)$, after the rule with equally spaced directions failed a
+    numerical check for starts near a border. & Before any model was fitted to real passes. & No \\
+    New start and stop rule for all families (\cref{app:estimation}), after a pilot on
+    training passes showed that the earlier rule found worse optima. & Before
+    any validation or test score of a main model. & No \\
+    Rules of the zone metrics and of the predicted endpoint value left open before: the floor of a zone
+    probability, ties, calibration bins, the zone transition matrix, which metrics get an
+    interval, and the conventions of the expected threat surface. & Before any zone metric
+    existed; test forecast scores known. & No \\
+    Rules of the completion task left open before: the families fitted per class (IND, CYL,
+    HIERF and GMM4), the prior, the settings of the two reference classifiers, which
+    metrics get an interval, and the label-shuffle control. & Before any completion metric
+    existed; test forecast and zone results known. & No \\
+    Second form of the label-shuffle control (\cref{sec:protocol_controls}), after the first
+    form failed on validation; the failed form stays in the record. & Validation only; no
+    test step involved. & No \\
+    No GMM4 class model at B4, by the compute rule (\cref{app:estimation}). & Before the
+    class fits started. & No \\
+    Rules of the team forecasts and the player retrieval left open before; GMM4 added to the
+    team forecasts and to the paired retrieval differences, because of its results in the
+    forecast and the zone metrics. & Before any team or player number existed; test
+    forecast, zone and completion results known. & Partly: with no team matches the team
+    forecast is the plain forecast, whose test score was known. \\
+    Two additions to the player retrieval: paired rows CYL minus IND at an equal number of
+    components, and a control row of random vectors averaged over \num{200} draws. & After the
+    validation retrieval table and before any test retrieval number. & No \\
+    The post hoc analyses listed below, with the words a reader sees. & Before any new
+    number existed, after all planned test results. & Yes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Post hoc analyses.}
+These analyses were added after the planned test results were known. Each is labeled post
+hoc where it appears, and none is part of H1.
+(i) Paired intervals of CYL minus GMM4 at each budget: $\FB$ and $\JB$ on validation, test and
+the two external competitions; zone log-loss and top-label hit rate; completion log-loss at B1
+to B3 for every input.
+(ii) The error of the predicted endpoint value split by outcome (completed and failed passes),
+and the size of the paired differences set against the error itself.
+(iii) The completion input ``start only'', which uses no quantity of the pass itself; the
+length filter still uses the end point.
+(iv) The size of each completion classifier.
+(v) Refits of the completion class models of IND and CYL with two further seeds, to measure
+the noise of the fit.
+(vi) Completion above model expectation by player, with position groups, a split-half check
+and rank intervals (the rank intervals are not shown, since the paper names no player).
+The point-estimate order of CYL and GMM4 in the forecast follows from the planned table and is
+not post hoc; only the paired CYL minus GMM4 intervals and their wording are.
+
+\paragraph{Roles of GMM4 set with test results in view.}
+GMM4 was a planned reference in the forecast and in the tasks of the zone forecast and the
+predicted endpoint value. Four of its roles were set after test results were known: (i) its class models in the completion task,
+chosen with the test forecast and zone results known but before any completion number; (ii) its
+place in the team forecasts and (iii) in the paired retrieval differences, both added because
+of its results in the forecast and the zone metrics; and (iv) every paired CYL minus GMM4
+table, which is post hoc. That GMM4 has no class model at B4 follows from the compute rule,
+fixed before any completion number existed.

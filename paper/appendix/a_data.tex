@@ -1,0 +1,99 @@
+\section{Data details}\label{app:data}
+
+\paragraph{Source and version.}
+The files were read from the repository \texttt{hudl/open-data}, to which the address of
+StatsBomb Open Data \citep{statsbomb_opendata} redirects, at the commit
+\texttt{4b73468fc5b0f1950f9f\allowbreak 66fada70ad3a4f9327cb}: \num{1621} raw files, of which \num{6} are
+match lists and \num{1615} are event files, one per match. The StatsBomb Public Data User
+Agreement forbids redistribution and commercial use of the data and requires a published
+analysis to carry the StatsBomb logo; the README of the data repository asks that a
+publication name StatsBomb as the source. The repository of this paper therefore holds no file
+with one row per pass or event, only aggregated counts, tables, fitted parameters and figures.
+
+\paragraph{Filters.}
+\Cref{tab:app_filters} gives the filters in the order of the code. Open play keeps the passes
+whose StatsBomb pass type is absent, ``Recovery'' or ``Interception''. The completion label is
+$y_n=1$ when the outcome field of pass $n$ is absent and $y_n=0$ for the outcomes
+``Incomplete'', ``Out'' and ``Pass Offside''. A pass recorded as ``Out'' left the pitch
+(\num{31155} passes in all matches, before any filter); the outcome filter keeps it as a
+failed pass, and its recorded end point is clipped to the pitch like every point. A set piece
+is played from a dead ball under
+other rules, so it is a different population; the dropped outcomes say nothing about success;
+and the direction of a pass shorter than \num{1} m is mostly noise, while $\log r$ has no lower
+bound as $r\to0$. In the training split, \num{77.85}\% of the open-play passes are completed.
+\Cref{fig:app_data} shows where the training passes start, their direction and their length.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Filters of the open-play passes, in the order of the code, all six competitions and
+    all splits. The length filter is applied after de-quantization. Data: StatsBomb.}
+  \label{tab:app_filters}
+  \small
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Step & Passes \\
+    \midrule
+    All events of type Pass & \num{1575628} \\
+    Removed: set piece (corner, free kick, goal kick, throw-in, kick-off) & \num{171456} \\
+    Removed: outcome unknown or injury clearance & \num{9827} \\
+    Removed: length below \num{1} m & \num{1850} \\
+    Open-play passes kept & \num{1392495} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Splits.}
+Inside each league the matches are sorted by match date, kick-off time and match identifier.
+With $M$ matches, the first $\Mtrain=\lfloor\num{0.70}M\rfloor$ are training, the next
+$\Mval=\lfloor\num{0.15}M\rfloor$ validation and the rest test; for Ligue~1 this gives
+\num{263}, \num{56} and \num{58} matches. The two external competitions form one split of their
+own. The data card in the repository records a hash of the mapping from match to split, so a
+later build can check that it gives the same split.
+
+\paragraph{Grid step and de-quantization noise.}
+For each competition, the grid step $h$ is the largest tested step for which at least
+\num{99.9}\% of the recorded coordinates are multiples of the step, measured on the training
+matches for the four leagues and on all matches for the external sets. The four coordinates of
+a pass gave the same step in every competition, and the share of coordinates on the grid rounds to
+one in every competition.
+The noise $U(-h/2,h/2)$ is drawn for the passes that remain after the set-piece and outcome
+filters, from one random stream per match, so the noise of a match does not depend on the other
+matches or on their order. After the noise, a point is clipped to the pitch and converted to
+meters with \cref{eq:meters}. The noise has a width of at most \num{0.0875} m in the leagues
+and \num{0.875} m in the World Cup.
+
+\paragraph{Properties of the recorded data.}
+These points do not change the build, but a model can pick them up.
+(i) \num{11} La Liga passes were recorded outside the pitch and are clipped to its border.
+(ii) \num{3712} training passes (\num{0.41}\%) have a start or an end exactly on a border; a
+border point counts as on the pitch.
+(iii) The recorded starts are not smooth along $x^{\mathrm{raw}}$: the counts per unit bin
+show regular peaks, and the bin at $x^{\mathrm{raw}}=\num{60}$, the halfway line, holds about
+\num{0.29} times as many starts as the highest bin nearby. The cause is unknown; all families see
+the same starts, and the location part $\Asc$ of the score is the most exposed.
+(iv) Neighboring cells of the grid differ in count by much more than counting noise would
+give; the noise spreads each value over its own cell only, so this pattern stays.
+(v) World Cup coordinates are whole numbers that run from one grid step to the pitch size, so
+they may be labels of grid cells rather than rounded positions; the noise is centered on the
+recorded value for every competition alike.
+
+\paragraph{Actions for the expected threat surface.}
+The expected threat surface behind the predicted endpoint value (\cref{app:decisions}) uses a
+second table of all passes (set pieces included), carries and shots of the training matches,
+with the recorded coordinates in meters and without noise; a move with a start or an end off
+the pitch, and a shot with a start off the pitch, are dropped there.
+
+\begin{figure}[tbp]
+  \centering
+  \figfile{fig_app_data}
+  \caption{Open-play passes of the training split (\num{911104} passes, four leagues,
+    \num[group-digits=none]{2015}/\num{16}). Attack from left to right; the left touchline is at
+    the top. (a) Share of passes that start in each cell of a grid (\%);
+    the vertical stripes come from uneven counts of the recorded $x^{\mathrm{raw}}$
+    coordinates, not from play. (b) Direction in sectors of equal angle, $\theta=0$ toward the
+    opponent goal and $\theta=\pi/2$ toward the left touchline; the radius is the square root of
+    the share, so the area of a sector is in proportion to its passes; the two rings mark the
+    shares per sector printed under the rose. (c) Length $r$ on a log scale, in bins of equal width in the
+    log-length $\ell=\log r$, the variable of the models. Data: StatsBomb.}
+  \label{fig:app_data}
+\end{figure}

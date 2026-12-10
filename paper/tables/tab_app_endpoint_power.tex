@@ -1,0 +1,19 @@
+\begin{tabular}{@{}l@{\hspace{8pt}}S[table-format=-1.1]@{\hspace{2.5pt}}l@{\hspace{8pt}}S[table-format=1.1]@{\hspace{8pt}}S[table-format=3.1]@{\hspace{8pt}}S[table-format=2.1]@{}}
+\toprule
+Comparison & \multicolumn{2}{@{}c@{\hspace{8pt}}}{\begin{tabular}[b]{@{}c@{}}Difference in MSE \\ (\% of the second)\end{tabular}} & \multicolumn{1}{@{}c@{\hspace{8pt}}}{\begin{tabular}[b]{@{}c@{}}Mean squared \\ difference (\%)\end{tabular}} & \multicolumn{1}{@{}c@{\hspace{8pt}}}{\begin{tabular}[b]{@{}c@{}}Constant \\ forecast (\%)\end{tabular}} & \multicolumn{1}{@{}c@{}}{\begin{tabular}[b]{@{}c@{}}Start-zone \\ bound (\%)\end{tabular}} \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Test}} \\
+CYL-4 $-$ IND-6 & +0.6 & [\num{0.2},\,\num{1.1}] & 1.0 & 144.0 & 89.8 \\
+CYL-8 $-$ IND-12 & +0.7 & [\num{0.4},\,\num{1.0}] & 0.4 & 148.2 & 92.4 \\
+CYL-16 $-$ IND-24 & -1.2 & [\num{-2.6},\,\num{0.05}] & 5.6 & 156.4 & 97.6 \\
+CYL-32 $-$ IND-48 & +0.1 & [\num{-0.9},\,\num{1.0}] & 2.3 & 159.9 & 99.8 \\
+CYL-32 $-$ zone transition matrix & -0.3 & [\num{-1.1},\,\num{0.5}] & 2.4 & 159.3 & 99.4 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Validation}} \\
+CYL-4 $-$ IND-6 & +0.4 & [\num{-0.01},\,\num{0.8}] & 0.8 & 138.8 & 88.3 \\
+CYL-8 $-$ IND-12 & +0.8 & [\num{0.5},\,\num{1.1}] & 0.4 & 142.7 & 90.8 \\
+CYL-16 $-$ IND-24 & -3.2 & [\num{-4.6},\,\num{-1.9}] & 4.9 & 150.3 & 95.6 \\
+CYL-32 $-$ IND-48 & -0.5 & [\num{-1.3},\,\num{0.4}] & 2.1 & 154.8 & 98.5 \\
+CYL-32 $-$ zone transition matrix & +0.1 & [\num{-0.7},\,\num{0.8}] & 2.2 & 155.6 & 99.0 \\
+\bottomrule
+\end{tabular}

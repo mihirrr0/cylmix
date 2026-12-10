@@ -1,0 +1,70 @@
+\section{Data}\label{sec:data}
+
+We use StatsBomb Open Data \citep{statsbomb_opendata}, read from one fixed commit of its
+repository (\cref{app:data}). StatsBomb provides the data under its public data user
+agreement, which forbids redistribution and commercial use; every table and figure built from
+the data credits StatsBomb.
+
+\paragraph{Competitions.}
+Fitting and the main evaluation use the \num[group-digits=none]{2015}/\num{16} season of the
+Premier League, La Liga, Serie~A and Ligue~1. The open data list \num{380} matches for each of
+the first three leagues and \num{377} for Ligue~1. Two external competitions are only scored,
+never used for fitting or tuning: the Bundesliga of the same season, for which the open data
+list only \num{34} matches, and the FIFA World Cup \num[group-digits=none]{2018}, with
+\num{64} matches of national teams. We use every listed match; which matches are listed was
+decided by the data provider, not by us.
+
+\paragraph{Splits.}
+Inside each league we sort the $M$ matches by date, kick-off time and match identifier, and
+assign the first $\lfloor \num{0.70} M\rfloor$ to training, the next
+$\lfloor \num{0.15} M\rfloor$ to validation and the rest to test. All passes of a match are in
+one split, and the test matches are the latest of the season: \num{1061}, \num{227} and
+\num{229} matches (\cref{tab:data}).
+
+\paragraph{Passes.}
+The unit of analysis is one open-play pass: we drop set pieces (corner, free kick, goal kick,
+throw-in and kick-off), passes with the outcome unknown or injury clearance, and passes
+shorter than \num{1} m after the noise step below, which leaves \num{1392495} passes
+(\num{911104} in training). A pass is \emph{completed} when StatsBomb records no outcome, and
+failed when it is recorded as incomplete, out or offside. The length filter uses the recorded
+end point, so it also shapes the population of the completion input that uses only the start
+(\cref{sec:decisions}).
+
+\paragraph{Representation.}
+StatsBomb records a point $(x^{\mathrm{raw}},y^{\mathrm{raw}})$ on a
+$\num{120}\times\num{80}$ grid, with the team in possession attacking toward
+$x^{\mathrm{raw}}=\num{120}$. We convert to meters on a $\num{105}\times\num{68}$ m pitch,
+\begin{equation}\label{eq:meters}
+  X = x^{\mathrm{raw}}\cdot\frac{\num{105}}{\num{120}},\qquad
+  Y = \bigl(\num{80}-y^{\mathrm{raw}}\bigr)\cdot\frac{\num{68}}{\num{80}},
+\end{equation}
+so the team attacks to the right and $Y=\num{68}$ m is its left touchline; every pitch figure
+shows this touchline at the top. A pass with start $s=(s_x,s_y)$ and end $e=(e_x,e_y)$ is
+described by its start, its length $r=\lVert e-s\rVert$ and its direction
+$\theta=\operatorname{atan2}(e_y-s_y,\,e_x-s_x)\in(-\pi,\pi]$, so that $e=s+r\,u(\theta)$ with
+$u(\theta)=(\cos\theta,\sin\theta)^{\top}$; $\theta=0$ points at the opponent goal and
+$\theta=\pi/2$ to the left. The models use the log-length $\ell=\log r$.
+
+\paragraph{De-quantization and external sets.}
+Coordinates are recorded on a grid with step $h=\num{0.1}$ StatsBomb units in the five leagues
+and $h=\num{1}$ in the World Cup (\cref{app:data}). A continuous density fitted to points on a
+grid can reach an arbitrarily high likelihood, so, following \citet{theis2016note}, we add
+independent noise $U(-h/2,h/2)$ to each recorded coordinate, clip the point to the pitch and
+convert it to meters. The external sets go through the same filters and noise step and give \num{26735} and
+\num{57369} passes; only the forecast scores are computed on them.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Data and splits. Matches and open-play passes per competition and split. The four
+    leagues are split by match in time order inside each league; the two external
+    competitions are used only for scoring the frozen models. Data: StatsBomb.}
+  \label{tab:data}
+  \tabfile{tab_data}
+  \par\smallskip
+  \begin{minipage}{0.95\linewidth}\footnotesize
+    Open-play passes exclude set pieces, passes with the outcome unknown or injury clearance,
+    and passes shorter than \num{1} m after de-quantization. All five leagues are from the
+    \num[group-digits=none]{2015}/\num{16} season; the external sets are the Bundesliga and
+    the FIFA World Cup \num[group-digits=none]{2018}.
+  \end{minipage}
+\end{table}

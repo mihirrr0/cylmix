@@ -1,0 +1,94 @@
+% Switches: a driver may preset them before this file is read.
+\expandafter\ifx\csname iflinenumbers\endcsname\relax
+  \expandafter\newif\csname iflinenumbers\endcsname
+  \csname linenumberstrue\endcsname
+\fi
+\expandafter\ifx\csname ifnofigures\endcsname\relax
+  \expandafter\newif\csname ifnofigures\endcsname
+  \csname nofiguresfalse\endcsname
+\fi
+
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[group-separator={,},group-minimum-digits=4,group-digits=integer,retain-explicit-plus]{siunitx}
+\usepackage{threeparttable}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round]{natbib}
+\usepackage[mathlines]{lineno}
+\usepackage[colorlinks=true,linkcolor=blue!40!black,citecolor=green!30!black,urlcolor=blue!40!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\graphicspath{{figures/}{paper/figures/}}
+
+% Float placement: large floats share a page with text; a float page must be well filled.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{1}
+\setcounter{totalnumber}{3}
+
+% No single line of a paragraph alone at the top or bottom of a page.
+\widowpenalty=10000
+\clubpenalty=10000
+
+% Paragraphs not split across pages, so that a run of float pages falls between
+% paragraphs (used in Appendices E to I, which hold many large floats).
+\newcommand{\wholeparagraphs}{\interlinepenalty=10000\relax}
+\newcommand{\splitparagraphs}{\interlinepenalty=0\relax}
+
+% Names that are never split at a line end.
+\hyphenation{Dempster Duchesnay}
+
+% Line numbers, with amsmath displays numbered (lineno v4).
+\newcommand*\patchAmsMathEnvironmentForLineno[1]{%
+  \expandafter\let\csname old#1\expandafter\endcsname\csname #1\endcsname
+  \expandafter\let\csname oldend#1\expandafter\endcsname\csname end#1\endcsname
+  \renewenvironment{#1}{\linenomath\csname old#1\endcsname}{\csname oldend#1\endcsname\endlinenomath}}
+\newcommand*\patchBothAmsMathEnvironmentsForLineno[1]{%
+  \patchAmsMathEnvironmentForLineno{#1}\patchAmsMathEnvironmentForLineno{#1*}}
+\AtBeginDocument{%
+  \patchBothAmsMathEnvironmentsForLineno{equation}%
+  \patchBothAmsMathEnvironmentsForLineno{align}%
+  \patchBothAmsMathEnvironmentsForLineno{gather}%
+  \patchBothAmsMathEnvironmentsForLineno{multline}}
+\iflinenumbers
+  \linenumbers
+  \renewcommand\linenumberfont{\normalfont\tiny\sffamily\color{black!50}}
+\fi
+
+% Estimate with its interval: "est [lo, hi]".
+\newcommand{\ci}[3]{\num{#1}~[\num{#2},~\num{#3}]}
+
+% Figures and tables. A missing file prints a framed note.
+\newcommand{\missingbox}[1]{\fbox{\parbox{0.6\textwidth}{\centering\ttfamily missing: \detokenize{#1}}}}
+\newcommand{\figfile}[1]{%
+  \IfFileExists{figures/#1.pdf}{\def\figpath{figures/#1.pdf}}{%
+    \IfFileExists{paper/figures/#1.pdf}{\def\figpath{paper/figures/#1.pdf}}{\let\figpath\relax}}%
+  \ifx\figpath\relax\missingbox{#1}\else
+    \ifnofigures
+      \setbox0\hbox{\includegraphics{\figpath}}%
+      \fbox{\rule{0pt}{\dimexpr\ht0-2\fboxsep-2\fboxrule\relax}\rule{\dimexpr\wd0-2\fboxsep-2\fboxrule\relax}{0pt}}%
+    \else
+      \includegraphics{\figpath}%
+    \fi
+  \fi}
+\newcommand{\tabfile}[1]{%
+  \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{%
+    \IfFileExists{paper/tables/#1.tex}{\input{paper/tables/#1.tex}}{\missingbox{#1}}}}
+
+% Decisions that belong to the owner.
+\newcommand{\ownerdecision}[1]{\par\noindent\fbox{\parbox{0.9\linewidth}{\small\textbf{Owner decision:} #1}}\par}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}

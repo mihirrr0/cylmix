@@ -1,0 +1,32 @@
+\begin{tabular}{@{}lS[table-format=1.4]S[table-format=4.4]S[table-format=4.4]S[table-format=4.4]S[table-format=4.4]S[table-format=4.4]@{}}
+\toprule
+ & \multicolumn{6}{c@{}}{Zone log-loss (nats per pass) with team weights from $\nad$ matches} \\
+\cmidrule(l){2-7}
+Forecaster & \multicolumn{1}{c}{$\nad=0$} & \multicolumn{1}{c}{$\nad=1$} & \multicolumn{1}{c}{$\nad=2$} & \multicolumn{1}{c}{$\nad=5$} & \multicolumn{1}{c}{$\nad=10$} & \multicolumn{1}{c@{}}{$\nad=20$} \\
+\midrule
+IND-24 & 4.1228 & 4.1207 & 4.1199 & 4.1180 & 4.1169 & 4.1167 \\
+CYL-16 & 4.0905 & 4.0892 & 4.0889 & 4.0870 & 4.0866 & 4.0860 \\
+HIERF-16 & 4.1281 & 4.1269 & 4.1264 & 4.1255 & 4.1251 & 4.1249 \\
+GMM4-19 & 4.0843 & 4.0832 & 4.0826 & 4.0810 & 4.0805 & 4.0802 \\
+IND-48 & 4.0753 & 4.0729 & 4.0712 & 4.0690 & 4.0675 & 4.0671 \\
+CYL-32 & 4.0546 & 4.0526 & 4.0514 & 4.0490 & 4.0480 & 4.0477 \\
+HIERF-32 & 4.0847 & 4.0835 & 4.0825 & 4.0810 & 4.0799 & 4.0796 \\
+GMM4-38 & 4.0555 & 4.0537 & 4.0530 & 4.0509 & 4.0499 & 4.0497 \\
+Team's own matrix & 4.0590 & 4.0589 & 4.0589 & 4.0587 & 4.0584 & 4.0579 \\
+Zone transition matrix & 4.0590 &  &  &  &  &  \\
+\midrule
+ & \multicolumn{6}{c@{}}{Chosen $\tau$ with team weights from $\nad$ matches} \\
+\cmidrule(l){2-7}
+Forecaster & \multicolumn{1}{c}{$\nad=0$} & \multicolumn{1}{c}{$\nad=1$} & \multicolumn{1}{c}{$\nad=2$} & \multicolumn{1}{c}{$\nad=5$} & \multicolumn{1}{c}{$\nad=10$} & \multicolumn{1}{c@{}}{$\nad=20$} \\
+\midrule
+IND-24 &  & 1000 & 300 & 100 & 100 & 100 \\
+CYL-16 &  & 1000 & 300 & 300 & 100 & 100 \\
+HIERF-16 &  & 1000 & 300 & 300 & 100 & 100 \\
+GMM4-19 &  & 1000 & 1000 & 300 & 100 & 100 \\
+IND-48 &  & 1000 & 1000 & 1000 & 300 & 100 \\
+CYL-32 &  & 1000 & 1000 & 300 & 100 & 100 \\
+HIERF-32 &  & 1000 & 1000 & 300 & 100 & 100 \\
+GMM4-38 &  & 1000 & 1000 & 300 & 100 & 100 \\
+Team's own matrix &  & 1000 & 3000 & 3000 & 3000 & 3000 \\
+\bottomrule
+\end{tabular}

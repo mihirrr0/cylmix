@@ -1,0 +1,35 @@
+\begin{tabular}{@{}l@{\hspace{8pt}}l@{\hspace{8pt}}S[table-format=3]@{\hspace{8pt}}S[table-format=-1.4]@{\hspace{8pt}}S[table-format=-1.4]@{\hspace{2.5pt}}l@{\hspace{8pt}}S[table-format=-1.4]@{\hspace{2.5pt}}l@{}}
+\toprule
+ &  &  & \multicolumn{5}{@{}c@{}}{Nats per pass} \\
+\cmidrule(l){4-8}
+Budget & Model & \multicolumn{1}{@{}c@{\hspace{8pt}}}{$q$} & \multicolumn{1}{@{}c@{\hspace{8pt}}}{$\FB$, test} & \multicolumn{2}{@{}c@{\hspace{8pt}}}{Difference, test} & \multicolumn{2}{@{}c@{}}{Difference, validation} \\
+\midrule
+\multicolumn{8}{@{}l@{}}{\emph{Model of the row $-$ \IND at the same budget}} \\
+B1 & IND-6 & 71 & -2.5004 & \multicolumn{2}{@{}c@{\hspace{8pt}}}{--} & \multicolumn{2}{@{}c@{}}{--} \\
+ & CYL-4 & 71 & -2.4813 & +0.0191 & [\num{0.0162},\,\num{0.0219}] & +0.0179 & [\num{0.0150},\,\num{0.0209}] \\
+ & HIERF-4 & 71 & -2.4915 & +0.0089 & [\num{0.0071},\,\num{0.0107}] & +0.0083 & [\num{0.0063},\,\num{0.0103}] \\
+ & HIERI-4 & 71 & -2.4924 & +0.0080 & [\num{0.0055},\,\num{0.0103}] & +0.0074 & [\num{0.0045},\,\num{0.0101}] \\
+ & GMM4-5 & 74 & -2.4721 & +0.0283 & [\num{0.0248},\,\num{0.0316}] & +0.0315 & [\num{0.0284},\,\num{0.0347}] \\
+B2 & IND-12 & 143 & -2.4374 & \multicolumn{2}{@{}c@{\hspace{8pt}}}{--} & \multicolumn{2}{@{}c@{}}{--} \\
+ & CYL-8 & 143 & -2.4280 & +0.0094 & [\num{0.0073},\,\num{0.0116}] & +0.0111 & [\num{0.0088},\,\num{0.0133}] \\
+ & HIERF-8 & 143 & -2.4511 & -0.0137 & [\num{-0.0156},\,\num{-0.0117}] & -0.0117 & [\num{-0.0140},\,\num{-0.0096}] \\
+ & HIERI-8 & 143 & -2.4582 & -0.0207 & [\num{-0.0234},\,\num{-0.0180}] & -0.0204 & [\num{-0.0232},\,\num{-0.0177}] \\
+ & GMM4-10 & 149 & -2.3967 & +0.0407 & [\num{0.0375},\,\num{0.0440}] & +0.0449 & [\num{0.0420},\,\num{0.0479}] \\
+B3 & IND-24 & 287 & -2.3786 & \multicolumn{2}{@{}c@{\hspace{8pt}}}{--} & \multicolumn{2}{@{}c@{}}{--} \\
+ & CYL-16 & 287 & -2.3411 & +0.0375 & [\num{0.0352},\,\num{0.0399}] & +0.0393 & [\num{0.0369},\,\num{0.0418}] \\
+ & HIERF-16 & 287 & -2.3874 & -0.0088 & [\num{-0.0108},\,\num{-0.0068}] & -0.0077 & [\num{-0.0098},\,\num{-0.0056}] \\
+ & HIERI-16 & 287 & -2.4238 & -0.0451 & [\num{-0.0477},\,\num{-0.0425}] & -0.0432 & [\num{-0.0461},\,\num{-0.0404}] \\
+ & GMM4-19 & 284 & -2.3334 & +0.0453 & [\num{0.0423},\,\num{0.0483}] & +0.0485 & [\num{0.0455},\,\num{0.0516}] \\
+B4 & IND-48 & 575 & -2.3217 & \multicolumn{2}{@{}c@{\hspace{8pt}}}{--} & \multicolumn{2}{@{}c@{}}{--} \\
+ & CYL-32 & 575 & -2.2958 & +0.0260 & [\num{0.0241},\,\num{0.0278}] & +0.0254 & [\num{0.0235},\,\num{0.0275}] \\
+ & HIERF-32 & 575 & -2.3340 & -0.0123 & [\num{-0.0137},\,\num{-0.0107}] & -0.0137 & [\num{-0.0153},\,\num{-0.0121}] \\
+ & HIERI-32 & 575 & -2.3913 & -0.0696 & [\num{-0.0724},\,\num{-0.0669}] & -0.0688 & [\num{-0.0719},\,\num{-0.0658}] \\
+ & GMM4-38 & 569 & -2.2991 & +0.0226 & [\num{0.0205},\,\num{0.0249}] & +0.0238 & [\num{0.0215},\,\num{0.0262}] \\
+\midrule
+\multicolumn{8}{@{}l@{}}{\emph{\CYL $-$ \GMMfour at the same budget, post hoc}} \\
+B1 & \multicolumn{3}{@{}l@{\hspace{8pt}}}{CYL-4 $-$ GMM4-5} & -0.0092 & [\num{-0.0123},\,\num{-0.0062}] & -0.0136 & [\num{-0.0167},\,\num{-0.0106}] \\
+B2 & \multicolumn{3}{@{}l@{\hspace{8pt}}}{CYL-8 $-$ GMM4-10} & -0.0313 & [\num{-0.0346},\,\num{-0.0281}] & -0.0338 & [\num{-0.0370},\,\num{-0.0306}] \\
+B3 & \multicolumn{3}{@{}l@{\hspace{8pt}}}{CYL-16 $-$ GMM4-19} & -0.0077 & [\num{-0.0099},\,\num{-0.0056}] & -0.0092 & [\num{-0.0115},\,\num{-0.0069}] \\
+B4 & \multicolumn{3}{@{}l@{\hspace{8pt}}}{CYL-32 $-$ GMM4-38} & +0.0033 & [\num{0.0016},\,\num{0.0051}] & +0.0016 & [\num{-0.00032},\,\num{0.0035}] \\
+\bottomrule
+\end{tabular}

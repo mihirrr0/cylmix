@@ -1,0 +1,168 @@
+\section{The literature search}\label{app:literature}
+
+\paragraph{Question and date.}
+The search asked one question: has a mixture model whose components link the direction of a
+pass, an angle on the circle, to its linear variables been applied to soccer passes? It was run on
+\num{23}~November~\num[group-digits=none]{2026} and revised on the same day, after a sample check
+of the entries found an error in one entry; every entry was then checked again, statement by
+statement, against its source. Each work that the search kept has a page that was opened on
+that date. Titles, authors and venues were copied from that page, and what a work does was taken
+from its abstract or from the part of its text that was read. While this paper was written, the
+bibliographic records were checked again, and the arXiv preprint of
+\citet{michels2023nonparametric} was read again, this time in full, for \cref{tab:closest}.
+
+\paragraph{Sources.}
+We used a general web search; the alphaXiv search over arXiv papers; the Consensus search over
+peer-reviewed papers; the Semantic Scholar API, for the works that cite SoccerMix
+\citep{decroos2021soccermix} and for keyword searches; the arXiv API; and Google Scholar, for one
+check of the works that cite SoccerMix. Pages of arXiv, Crossref, IDEAS,
+university repositories and blogs were fetched directly. Pages of Springer, Wiley, Taylor \&
+Francis, IEEE, De Gruyter and ProQuest were opened in a browser. The publisher page of
+\citet{mardia1978model} showed a bot check, so its summary was read in the Crossref record.
+\Cref{tab:app_queries} lists the queries.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Queries of the literature search and what came back. Query strings are given as
+  typed; the questions of the alphaXiv search are given in full.}
+  \label{tab:app_queries}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}
+      >{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+    \toprule
+    Source & Query & What came back \\
+    \midrule
+    Web search & \texttt{cylindrical mixture soccer passes} & Coaching drill pages only \\
+    Web search & \texttt{Mardia-Sutton soccer} & School team pages only \\
+    Web search & \texttt{von Mises mixture passes football} & SoccerMix; \citet{nguyen2025bayesian} \\
+    Web search & \texttt{directional statistics football passes} & \citet{nguyen2025bayesian}; a
+      study of player alignment; a K-means study of pass clusters \\
+    Web search & \texttt{circular-linear model pass direction length soccer} & Linear regression
+      studies of pass length; no circular model \\
+    Web search & \texttt{"von Mises" OR "circular statistics" soccer pass angle distribution model
+      event data} & The alignment study; \citet{nguyen2025bayesian} \\
+    Web search & \texttt{"cylindrical" distribution OR mixture "soccer" OR "football" passes "pass
+      length" "pass direction" joint model dependence von Mises Gaussian} & SoccerMix only \\
+    Web search & \texttt{"SoccerMix" mixture model soccer actions extension OR "builds on" OR
+      "inspired by" paper} & No paper that extends the SoccerMix model \\
+    Web search & \texttt{Gaussian mixture model clustering passes soccer start end location pass
+      types event data paper} & SoccerMix; \citet{erden2025combining};
+      \citet{amezouwui2025model} \\
+    \addlinespace
+    alphaXiv & Mixture models with cylindrical or circular-linear (von Mises, Mardia-Sutton)
+      components applied to soccer / football pass direction and length & \num{13} papers on
+      cylindrical statistics or on soccer passes, none on both \\
+    alphaXiv & Papers that extend or build on SoccerMix: mixture models to represent soccer
+      actions and playing style from event data & None with a circular or cylindrical model \\
+    alphaXiv & Finite mixtures and hidden Markov models with cylindrical (circular-linear)
+      component distributions such as Abe-Ley or Mardia-Sutton & Statistics papers only, no
+      sport \\
+    alphaXiv & Directional statistics or circular distributions (von Mises, wrapped normal) used in
+      soccer or football analytics, for example for pass angle or pass direction & Two papers on
+      American football; no soccer paper with a circular model \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+  \ContinuedFloat
+  \centering
+  \caption{Queries of the literature search and what came back (continued).}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}
+      >{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+    \toprule
+    Source & Query & What came back \\
+    \midrule
+    Consensus & \texttt{directional statistics von Mises mixture soccer football pass direction} &
+      SoccerMix; \citet{nguyen2025bayesian}; nothing else on passes \\
+    Consensus & \texttt{finite mixture model clustering soccer passes or playing style event data}
+      & SoccerMix; \citet{amezouwui2025model}; topic models; K-means studies \\
+    Consensus & \texttt{cylindrical distribution mixture model soccer pass direction and length} &
+      SoccerMap; SoccerMix; \citet{cho2022pass2vec}; other pass studies; no cylindrical model \\
+    Consensus & \texttt{circular-linear dependence pass angle distance football event data von
+      Mises} & \citet{nguyen2025bayesian}; \citet{abe2017tractable}; the alignment study; no
+      soccer pass model \\
+    \addlinespace
+    Semantic Scholar & Works that cite SoccerMix (by its DOI) & \num{20} works; no title with
+      ``cylindrical'', ``von Mises'', ``circular'' or ``directional''; the only probability
+      model of pass length and angle is \citet{michels2023nonparametric} \\
+    Semantic Scholar & \texttt{circular-linear model pass direction length} & Wind, tree-growth and
+      antenna papers; no sport \\
+    Semantic Scholar & \texttt{Mardia-Sutton soccer} & \num{45} hits; the top eight are sports
+      science and robot soccer, none cylindrical \\
+    Semantic Scholar & \texttt{von Mises mixture passes football} & Five hits: the alignment study
+      and four unrelated papers \\
+    Semantic Scholar & Three more keyword searches & Refused (too many requests); not counted \\
+    arXiv API & Six keyword queries & Empty lists, also for a control query that should
+      match a known paper; not counted \\
+    Google Scholar & \texttt{"SoccerMix: Representing Soccer Actions with Mixture Models"}, then
+      \texttt{cylindrical} inside the citing works & \num{53} citing works; one matches
+      ``cylindrical'': the thesis \citep{garay2026geometry} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Coverage and reading depth.}
+The search kept \num{25} works: the thesis, which has the ProQuest dissertation record
+\num[group-digits=none]{32861583}, and the works of five groups (SoccerMix and its follow-ups,
+\num{3}; pass destination and value models, \num{6}; other mixture models in soccer, \num{3};
+cylindrical and directional-linear distributions, \num{4}; mixtures of cylindrical
+distributions, \num{8}). It also opened ten additional works that it did not keep as entries: four
+are cited in this paper (\citet{nguyen2025bayesian}, \citet{sadeghkhani2026hidden},
+\citet{cho2022pass2vec} and \citet{erden2025combining}), and six are described below. The full
+text, or the passages that matter here, was read for SoccerMix, the thesis, the arXiv preprint
+of \citet{michels2023nonparametric}, the method part of \citet{singh_xt}, the action language and
+the two classifiers of \citet{decroos2019actions}, the inputs and the pass selection of
+\citet{fernandez2021soccermap}, the models and data of \citet{robberechts2023unxpass}, the
+method of \citet{misuric2026identifying}, the extended Mardia-Sutton density of
+\citet{luengo2019directional}, the model and applications of \citet{cortese2026infinite}, the
+methods compared by \citet{pandolfo2026geometry}, and the whole post of
+\citet{erden2025combining}. The text of \citet{amezouwui2025model} was searched by word and not
+read line by line. For \citet{decroos2020playervectors}, \citet{fernandez2021framework},
+\citet{anzer2022expected}, \citet{otting2023football}, \citet{mardia1978model},
+\citet{johnson1978angular}, \citet{abe2017tractable}, \citet{pewsey2021recent},
+\citet{lagona2015hidden}, \citet{mastrantonio2015bayesian}, \citet{roy2016swgmm},
+\citet{sadeghianpourhamami2019bayesian}, \citet{sengupta2021model}, \citet{cho2022pass2vec},
+\citet{nguyen2025bayesian} and \citet{sadeghkhani2026hidden} only the abstract and the citation
+data were read, so what this paper says about them rests on the abstract.
+For \citet{mardia1978model}, the abstract is the summary in the Crossref record; the form of the
+model given in \cref{sec:related_cylindrical} was read in \citet{luengo2019directional}.
+
+\paragraph{Answer.}
+We found no paper, preprint or blog post that fits a mixture model to soccer passes with a
+cylindrical component that links the direction to the linear variables inside the component.
+The thesis cites SoccerMix once, for the isolated two-stage fit, and has no soccer data. The
+closest works are those of \cref{tab:closest}. A mixture of extended Mardia-Sutton components
+\citep{luengo2019directional} is the same model class, applied to neuron shapes. The models of
+\citet{nguyen2025bayesian} and \citet{sadeghkhani2026hidden} treat an angle as circular in
+American football and ice hockey, but neither is about passes. \citet{cho2022pass2vec} combine
+the location, length and direction of soccer passes in a convolutional autoencoder, with no
+mixture and no circular distribution named in their abstract. \citet{pandolfo2026geometry}
+cluster cylindrical data by K-means with a cylinder distance, which gives no density. A second
+search, run separately with Google Scholar, OpenAlex and the arXiv search page and aimed at
+finding a counterexample, found none.
+
+\paragraph{Left out, and why.}
+Six of the ten additional works are not cited, because they are further from the question than
+those above: two models of player movement (in American football and in soccer), a hidden Markov
+random field for sea currents, a partial membership model of player counts, a mixture of
+circular regressions for wind data, and a marked point process for soccer event sequences
+whose abstract names no mixture. Three works named in the plan of the search or found by it
+were left out because no page with their content could be opened (bot checks or errors; only a
+citation record without an abstract was seen): a regression
+model for an angular response, dependent models for observations that include angles, and a
+conference paper on soccer passes.
+
+\paragraph{What remains uncertain.}
+Coverage of the works that cite SoccerMix is incomplete: Semantic Scholar returned \num{20},
+the publisher page shows \num{21} and Google Scholar \num{53}, and the \num{53} were checked only
+with the word ``cylindrical'', not read one by one. Most searches match titles and abstracts, so
+a paper that fits a cylindrical mixture to passes as a side result, without saying so in its
+abstract, would be missed. Statements about what the abstract-only works do not contain rest on
+their abstracts. Master's and doctoral dissertations in university repositories, conference
+posters and talks, work inside clubs and companies, and texts not in English were not covered.
+We cite the journal version of \citet{michels2023nonparametric} but read only its abstract; what
+we say about that work rests on its arXiv preprint, read in full.

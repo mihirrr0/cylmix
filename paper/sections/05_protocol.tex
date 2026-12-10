@@ -1,0 +1,102 @@
+\section{Evaluation protocol}\label{sec:protocol}
+
+\subsection{Scores}\label{sec:protocol_scores}
+
+Scores are log-densities of held-out passes, averaged over a split. Logarithms are natural, so scores are in \emph{nats per pass}; higher is
+better. The joint score $\Jsc=\log p(s,\ell,\theta)$ splits exactly into three parts,
+\begin{equation}\label{eq:parts}
+  \Jsc=\Asc+\Dsc+\Lsc,\qquad \Asc=\log p(s),\quad \Dsc=\log p(\theta\mid s),\quad
+  \Lsc=\log p(\ell\mid s,\theta),
+\end{equation}
+for where passes start, the direction given the start, and the length given both. The
+forecast score $\Fsc=\Dsc+\Lsc=\log p(\ell,\theta\mid s)$ scores only what a model says once
+the start is known, the analyst's question. For GMM4, $\Fsc=\Jsc-\Asc$ is not split.
+
+No family knows the pitch, so each puts some probability on passes that end outside it. We
+condition each fitted model on the feasible set $\feas$ of passes whose start and end are on
+the pitch and whose length is at least \num{1} m,
+\begin{equation}\label{eq:pB}
+  \pB(x)=\frac{p(x)\,\mathbf{1}[x\in\feas]}{\Pfeas},
+\end{equation}
+and mark scores under $\pB$ with the subscript $B$: $\FB=\Fsc-\log G(s)$ and
+$\JB=\Jsc-\log\Pfeas$, where $G(s)$ is the probability under the model that a pass from $s$
+ends in a feasible place (\cref{app:scores}). $\FB$ is the primary score. The
+log score is strictly proper \citep{gneiting2007strictly}, so $\FB$ rewards
+calibration and sharpness together. As a view of calibration alone we report the top-label calibration error of the
+zone forecasts (\cref{sec:protocol_tasks}).
+
+\subsection{Paired intervals}\label{sec:protocol_intervals}
+
+Forecasters are compared on the same passes, through the mean $\bar\delta$ of the
+per-pass differences $\delta_n=\zeta_n(\text{first model})-\zeta_n(\text{second model})$ of a
+score or loss $\zeta$. Passes of one match are dependent, so we resample
+whole matches \citep{efron1979bootstrap,field2007bootstrapping}: one resample draws, inside
+each competition, as many matches as it has, with replacement, and its replicate is the sum of
+$\delta_n$ over the drawn matches divided by their number of passes. The \num{95}\% interval
+is the percentile interval of \num{5000} replicates. For $\FB$ and
+$\JB$ a positive difference favors the first model; for a loss, a negative one. We call
+two forecasters \emph{level} when at least one of the test and validation intervals of their
+difference contains zero and the two intervals do not exclude zero on opposite sides; we then
+give both intervals. Level is a reporting convention, not a test of equivalence.
+
+\subsection{Hypotheses, post hoc analyses and inference}\label{sec:protocol_plan}
+
+The analysis plan, written before any model was fitted but not public (\cref{app:plan}), states
+the hypothesis H1: ``At
+equal parameter budget, the cylindrical mixture (CYL) has a higher held-out forecast score
+$\FB$ [\ldots] than the independent mixture (IND).'' Its decision rule reads:
+\begin{quote}
+  Decision rule for H1, fixed before any result exists. Let
+  $\Delta=\FB(\mathrm{CYL})-\FB(\mathrm{IND})$ on the test set, with its \num{95}\%
+  match-bootstrap interval, at each of the \num{4} budgets:
+  ``helps'': the interval is above $0$ at \num{3} or \num{4} budgets.
+  ``does not help'': the interval contains $0$ or is below $0$ at \num{3} or \num{4} budgets.
+  ``mixed'': all other cases. Then report at which budgets each model is better.
+\end{quote}
+An interval that touches zero contains zero. The rule sets no smallest effect of interest.
+H1 is the only confirmatory test. H2, that
+the gain of H1 also shows in the decision metrics, has no decision rule and is reported
+descriptively, with no verdict.
+
+GMM4, HIERF and HIERI were planned reference models in the planned forecast table
+(\cref{tab:forecast}). Only the paired
+$\mathrm{CYL}-\mathrm{GMM4}$ intervals and their wording came after the test results; we label
+them post hoc wherever they appear. Of the twelve changes to the plan, one (the post hoc
+additions) was made with a test result of the same metric known, and one (the rules of the
+team forecasts) with it partly known. \Cref{app:plan} lists all changes
+and post hoc analyses.
+
+The test split and the external competitions were scored after the models were frozen in a
+commit, and each scoring step is logged with its commit (\cref{app:plan}). Validation served development
+(checks before the freeze; tuning of the zone transition matrix, team weights and
+reference classifiers), so agreement with test shows stability, not an independent
+replication. Every interval outside the H1 rule
+is a marginal \num{95}\% interval with no correction for multiplicity; we read those
+comparisons as estimates and give weight to patterns across budgets and splits, not to single
+intervals. They describe the mean per pass over these teams and this season, with the fitted
+models held fixed, so the noise of the fit is not in them (\cref{sec:forecast}).
+
+\subsection{Decision tasks}\label{sec:protocol_tasks}
+
+Five decision tasks each set the forecast against an analyst's usual tool
+(\cref{sec:decisions,app:decisions}). \emph{Where will the ball go:} the forecast summed over
+$\num{16}\times\num{12}$ zones, against a zone transition matrix. \emph{Predicted endpoint
+value:} the forecast mean of the expected threat surface of \citet{singh_xt}, against the
+zone transition matrix. \emph{Will the pass be completed:} Bayes' rule on class fits to
+completed and failed passes, against logistic regression and gradient boosting \citep{friedman2001greedy}. \emph{Can a
+team be learned from a few matches:} weights from the team's $\nad$ latest training
+matches, shrunk toward the global weights, against the team's own matrix. \emph{Can a player be recognized:} style vectors of mean
+responsibilities, against a start-zone heat map, after the retrieval check used by
+\citet{decroos2021soccermix}.
+
+\subsection{Controls and simulation}\label{sec:protocol_controls}
+
+Each control had an expected outcome fixed before it ran: with shuffled directions the
+interval of CYL-8 minus IND-8 in $\Jsc$ must contain zero; every model must beat a
+one-component IND on validation. The label-shuffle control of the completion classifiers (CYL-8 and
+IND-8, $K=8$, validation only) failed in its first form, one shuffle with the area under the
+ROC curve required to lie in $[\num{0.49},\num{0.51}]$; a second form, written after that
+failure, uses \num{11} shuffles and an interval of the mean area, and passed. A simulation with a
+known truth, run before the main experiment (generators: fitted IND-8, CYL-8, and IND-8 kept
+on the pitch), checks that the pipeline finds a link only when one exists and measures the
+gain that the boundary alone creates (\cref{app:simulation}).

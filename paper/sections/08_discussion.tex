@@ -1,0 +1,112 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{What the answer means}\label{sec:discussion_answer}
+
+The link between direction and start and length is worth its parameters against more
+components: \CYL forecasts better than \IND at all four budgets on test and validation, while
+three of eight external intervals contain zero (\cref{sec:forecast_link}). In a post hoc
+comparison, its cylindrical parameterization is not
+needed for this forecast: \GMMfour, which also links start and end inside each component,
+forecasts better than \CYL at B1 to B3 and on both external competitions, and \CYL is ahead
+only at B4 on test, not on validation or in the joint score (\cref{sec:forecast_gmm4}). The
+paper does not show why \GMMfour does better: \GMMfour without the link, the empty cell of
+\cref{fig:anatomy}(c), was not fitted.
+
+Fewer components cost \CYL in two places: the start location and the length of its style
+vectors (one entry per component). Its location
+part $A_B$ is below zero at every budget, so at B1 its $\JB$ is lower than that
+of \IND, except on the World Cup, where the interval contains zero (\cref{sec:forecast_parts}). \CYL
+finds players less often than \IND at B2 to B4 on test (B2 and B3 on validation); at an
+equal number of components the intervals contain zero up to $K=\num{16}$ on both splits,
+and at $K=\num{32}$ \CYL is worse on test while the validation interval contains zero
+(\cref{sec:decisions_retrieval}).
+
+Conditioning on the pitch matters: it removes \num{35}\% to \num{67}\% of the raw \CYL $-$
+\IND gain on real data, because \IND puts more probability outside the pitch, and in the
+simulation it removes a false raw gain created by a boundary alone and
+leaves a small loss for \CYL (\num{-0.0027} in $\FB$; \cref{sec:forecast_parts,sec:forecast_sim}).
+
+All gains here are small per pass: \CYL gains \num{0.0094} to \num{0.0375} nats over \IND
+in $\FB$, and the largest team-data gain in zone log-loss is \num{0.0081}.
+
+\subsection{Why gains do and do not carry over}\label{sec:discussion_transfer}
+
+Within the zone forecast, the gain carries over where a task uses all of it and fades where a
+task collapses it. The zone log-loss uses the whole forecast, and \CYL leads \IND there at every
+budget on both splits. The hit rate uses only the most likely zone, which a small shift of
+probability seldom changes, and favors \CYL at one budget on test and three on validation.
+The predicted endpoint value collapses \num{192} zone probabilities into one number, and
+failed passes carry \num{69.5}\% to
+\num{76.7}\% of its squared error (post hoc; \cref{sec:decisions_value}). In completion the information lies mostly in
+the recorded end point: with the start alone (post
+hoc), the best classifier lowers the log-loss of a constant by only \num{4.7}\%, far less
+than with the inputs built from the end point (\cref{sec:decisions_completion}). Team data
+change only the weights of frozen components and help \CYL and \IND by similar small
+amounts, so the lead of \CYL stays and, in point estimates, does not grow.
+
+\subsection{Implications for analysts}\label{sec:discussion_analysts}
+
+\begin{enumerate}
+\item For a compact forecast, the standard Gaussian mixture \GMMfour forecasts better than
+  \CYL at three of four budgets in $\FB$ and has a
+  lower zone log-loss at B2 and B3 (post hoc), while \CYL names the most likely zone slightly
+  more often.
+\item CYL-32 and GMM4-38, with about \num{575} parameters, are level with a zone transition
+  matrix of \num{36672} free cells in zone log-loss, but the matrix has the lower calibration
+  error, and training zone shares, which ignore the start, a lower one still
+  (\num{0.0018} against \num{0.0028} on test; levels, no intervals;
+  \cref{tab:app_zone_levels}). With team data from two or more matches both mixtures are
+  ahead of the team's own matrix, by \num{0.0052} to \num{0.0102} nats per pass at two and
+  \num{20} matches (\cref{tab:tools}), while that matrix gains only \num{0.0011} from \num{20}
+  matches on test (\GMMfour was added here after test results were known).
+\item For pass completion, gradient boosting is ahead of every mixture classifier with every
+  input; with the start alone no forecaster gains much over a constant (post hoc).
+\item The forecasters differ little in the predicted endpoint value, where failed passes
+  dominate the error (post hoc). On test, no style vector at B1 or B2 identifies players
+  better than a start-zone heat map (on validation, HIERF-8 does), and the best vectors miss
+  \num{73.55}\% of the test players.
+\end{enumerate}
+
+\subsection{Limitations}\label{sec:discussion_limits}
+
+Event data hold no positions of defenders, and our models use no match context such as the
+score, the time or the previous action, so they forecast what
+is typical from a start point, not which pass is open. The data cover one season of four
+leagues: the intervals describe the mean per pass over these teams and this season, the
+external competitions (\num{34} and \num{64} matches, forecast scores only) test transfer to
+two competitions only, and the decision tasks hold for the four leagues only.
+
+No
+neural or other flexible conditional density model was fitted, so every statement about the
+mixtures as a tool is relative to the tools compared. Only four budgets were fitted;
+\num{575} parameters was the largest fixed in advance, and $\FB$ still rises from B3 to B4
+for every family, so the ranking may change at larger budgets. The post hoc \CYL $-$
+\GMMfour difference moves in no single direction over the budgets, so we read no trend from
+it. The parameter count is our only measure of cost, and the amount of training data was not
+varied. The models of every family were conditioned on the pitch after the fit, not fitted
+under truncation; in the simulation this cost about \num{0.02} nats per pass
+against the truth and biased $\FB$ slightly against \CYL (\cref{sec:forecast_sim}), so a
+truncated fit could change the sizes of the differences. Every family was fitted to the joint
+density but scored given the start; a conditional fit could change the comparison.
+
+The match bootstrap holds the fits fixed, and refits exist only for \IND and \CYL: on
+validation they moved \CYL $-$ \IND at B2 to B4 by up to \num{0.0024}, about the size of the
+post hoc B4 lead of \CYL over \GMMfour, which was not refitted, and the B1 gain depends on
+the solution of the \IND fit. Apart from H1, every interval is marginal, with no correction
+for multiplicity. The calibration levels have no intervals, and the coverage of the
+continuous forecast density was not checked. Most test and external numbers come from one
+scoring of the passes, checked by rebuilding the tables from the saved per-pass scores.
+
+\subsection{Future work}\label{sec:discussion_future}
+
+None of the following was run; we make no claim about what it would show. Fitting the empty
+cell of \cref{fig:anatomy}(c) would show whether the gain of \GMMfour comes from its link of start
+and end. A mixture density network \citep{bishop1994mixture}, a neural
+network whose outputs set the parameters of a mixture, at a matched budget would measure the
+distance to a flexible forecaster. The coverage of highest-density regions of the continuous
+forecast would check its calibration directly. A larger budget, fits truncated to the pitch
+(for Gaussian mixtures, \citealp{lee2012truncated}), conditional fits, such as a mixture of
+experts \citep{jacobs1991experts}, refits of every family from several seeds, a zone
+classifier on the start and a second season would test how far the ranking holds. A model of
+the previous action and the match context, and defender positions from tracking data, would let the forecast use the
+situation of the pass.

@@ -1,0 +1,181 @@
+\section{Model details, parameter counts and notation}\label{app:models}
+
+\paragraph{Units.}
+The models are fitted in natural units (meters for $s$, log-meters for $\ell$, radians for
+$\theta$) without standardization, so the parameters stay readable in meters. Every family
+has full covariance matrices, so under unconstrained maximum likelihood a linear change of
+the units of $z$ would not change which model fits better. The fits here keep this only
+approximately, because the eigenvalue floor, the relative tolerance of the stop rule, and the
+diagonal addition and the Euclidean start of GMM4 depend on the units (\cref{app:estimation}).
+
+\paragraph{Blocks.}
+We split $z$ into the start $s$ (two entries) and $\ell$ (one entry). The blocks of $\alpha_j$
+are $\alpha_{j,s}$ and $\alpha_{j,\ell}$; those of $B_j$ are $B_{j,s}$ (its first two rows)
+and $B_{j,\ell}$ (its third row); those of $S_j$ are $S_{j,ss}$, $S_{j,s\ell}$, $S_{j,\ell s}$
+and $S_{j,\ell\ell}$; and $m_{j,s}$, $m_{j,\ell}$ are the blocks of $m_j$. For GMM4,
+$\nu_j=(\nu_{j,s},\nu_{j,e})$ and $\Gamma_j$ has the $2\times2$ blocks $\Gamma_{j,ss}$,
+$\Gamma_{j,se}$, $\Gamma_{j,es}$ and $\Gamma_{j,ee}$.
+
+\paragraph{Start and direction.}
+For CYL, the density of component $j$ over the start and the direction is
+\begin{equation}\label{eq:app_s_theta}
+  p_j(s,\theta)=\vM(\theta;\mu_j,\kappa_j)\,
+  \Normal\bigl(s;\alpha_{j,s}+B_{j,s}u(\theta),S_{j,ss}\bigr),\qquad
+  p(s,\theta)=\sum_{j=1}^{K}\pi_j\,p_j(s,\theta).
+\end{equation}
+IND is the same with $B_j=0$ and $\alpha_j=m_j$. For HIERF and HIERI,
+\begin{equation*}
+  p_j(s,\theta)=\Normal(s;m_{j,s},S_{j,ss})\sum_{k=1}^{\Lch}\pi_{jk}\vM(\theta;\mu_{jk},\kappa_{jk}).
+\end{equation*}
+Inside a CYL component, the direction given the whole linear part $z$ follows a generalized
+von Mises law of order two \citep{gatto2007generalized}: the Gaussian factor of \cref{eq:cyl} adds to the exponent of the
+von Mises factor a term linear in $u(\theta)$ and a quadratic form in $u(\theta)$, which
+brings in $\cos2\theta$ and $\sin2\theta$. One component can therefore have two modes in
+direction given $z$.
+
+\paragraph{Length given start and direction.}
+Inside component $j$ of IND or CYL the log-length given $(s,\theta)$ is Gaussian with mean and
+variance
+\begin{equation}\label{eq:app_ell}
+  \bar\ell_j(s,\theta)=\alpha_{j,\ell}+B_{j,\ell}u(\theta)
+  +S_{j,\ell s}S_{j,ss}^{-1}\bigl(s-\alpha_{j,s}-B_{j,s}u(\theta)\bigr),\qquad
+  v_j=S_{j,\ell\ell}-S_{j,\ell s}S_{j,ss}^{-1}S_{j,s\ell},
+\end{equation}
+and the mixture is
+\begin{equation}\label{eq:app_ell_mix}
+  p(\ell\mid s,\theta)=\sum_{j=1}^{K}\omega_j(s,\theta)\,\Normal\bigl(\ell;\bar\ell_j(s,\theta),v_j\bigr),
+  \qquad \omega_j(s,\theta)=\frac{\pi_j\,p_j(s,\theta)}{p(s,\theta)} .
+\end{equation}
+For HIERF and HIERI the same holds with $\alpha_j=m_j$, $B_j=0$ and the hierarchical
+$p_j(s,\theta)$ in $\omega_j$.
+
+\paragraph{Start alone.}
+For IND, HIERF and HIERI, $p(s)=\sum_j\pi_j\Normal(s;m_{j,s},S_{j,ss})$, and for GMM4,
+$p(s)=\sum_j\pi_j\Normal(s;\nu_{j,s},\Gamma_{j,ss})$, both in closed form. CYL has no closed
+form, because the mean of $s$ moves with $\theta$; its $p(s)=\int p(s,\theta)\dd\theta$ is
+computed by quadrature (\cref{app:scores}).
+
+\paragraph{End point given start for GMM4.}
+In component $j$ of GMM4 the end point given the start is Gaussian with
+\begin{equation}\label{eq:app_gmm4_cond}
+  \tilde m_j(s)=\nu_{j,e}+\Gamma_{j,es}\Gamma_{j,ss}^{-1}(s-\nu_{j,s}),\qquad
+  C_j=\Gamma_{j,ee}-\Gamma_{j,es}\Gamma_{j,ss}^{-1}\Gamma_{j,se}.
+\end{equation}
+In logarithms the factor $r^{2}$ of \cref{eq:gmm4} adds $2\ell$.
+
+\paragraph{Parameter counts.}
+With $q=(K-1)+Kq_1$ (\cref{eq:params}), the count per component is, for IND, a mean of
+\num{3}, a covariance of \num{6} and $(\mu_j,\kappa_j)$, so $q_1=\num{11}$; CYL adds the
+\num{6} entries of $B_j$, so $q_1=\num{17}$; HIERF and HIERI have a mean of \num{3}, a
+covariance of \num{6}, $\Lch-1$ free sub-component weights and $2\Lch$ direction parameters,
+so $q_1=\num{17}$ for $\Lch=3$; GMM4 has a mean of \num{4} and a covariance of \num{10}, so
+$q_1=\num{14}$. IND, CYL, HIERF and HIERI meet each budget exactly. No $K$ puts GMM4 on a
+budget, so it takes the closest $K$, which the analysis plan allows within \num{5}\% of the
+budget. The secondary comparison at an equal number of components fits IND also at $K=4$,
+\num{8}, \num{16} and \num{32}, so IND is fitted at eight values of $K$ and \num{24} models are
+fitted in all. \Cref{tab:app_params} lists every model.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Free parameters of every fitted model: the count $q_1$ per component, the total
+    $q=(K-1)+Kq_1$, and the budget of the model. IND-4, IND-8, IND-16 and IND-32 serve only the
+    comparison at an equal number of components.}
+  \label{tab:app_params}
+  \tabfile{tab_app_params}
+\end{table}
+
+\paragraph{Nesting.}
+CYL with $B_j=0$ is IND, and a hierarchical model with one sub-component per parent is IND.
+Unit tests check that both give the log-likelihood of the corresponding IND model.
+
+\paragraph{Notation.}
+\Cref{tab:app_notation_models,tab:app_notation_scores} define each symbol of the data, the
+models, the estimation and the scores once.
+The letter $B$ has three uses that the text keeps apart: the link matrix $B_j$ of CYL, the
+subscript $B$ of a score conditioned on the pitch, and the budget names B1 to B4. The few
+symbols of the decision tasks are defined where they are used (\cref{app:decisions}).
+
+\begin{table}[p]
+  \centering
+  \caption{Notation, part one: data, models and estimation.}
+  \label{tab:app_notation_models}
+  \footnotesize
+  \begin{tabular}{@{}p{0.27\linewidth}p{0.47\linewidth}p{0.2\linewidth}@{}}
+    \toprule
+    Symbol & Meaning & Defined in \\
+    \midrule
+    $(x^{\mathrm{raw}},y^{\mathrm{raw}})$ & recorded StatsBomb coordinates & \cref{sec:data} \\
+    $(X,Y)$ & pitch coordinates in meters & \cref{sec:data} \\
+    $h$ & grid step of the recorded coordinates & \cref{sec:data} \\
+    $M$, $\Mtrain$, $\Mval$ & matches of a league, of its training and of its validation split & \cref{sec:data}, \cref{app:data} \\
+    $s=(s_x,s_y)$, $e=(e_x,e_y)$ & start and end point of a pass (m) & \cref{sec:data} \\
+    $r$, $\ell$ & length of a pass (m) and log-length $\log r$ & \cref{sec:data} \\
+    $\theta$, $u(\theta)$ & direction and its unit vector $(\cos\theta,\sin\theta)^{\top}$ & \cref{sec:data} \\
+    $y_n$ & completion label of pass $n$ (one when completed) & \cref{app:data} \\
+    $x=(z,\theta)$, $z$ & one pass and its linear part $(s_x,s_y,\ell)$ & \cref{sec:models} \\
+    $d_z$ & number of entries of $z$ (three) & \cref{app:estimation} \\
+    $p_4$ & density on start and end coordinates & \cref{sec:models} \\
+    $\Normal$, $\Normal_4$ & Gaussian density (four entries for $\Normal_4$) & \cref{sec:models} \\
+    $\vM(\theta;\mu,\kappa)$ & von Mises density, mean direction $\mu$, concentration $\kappa$ & \cref{sec:models} \\
+    $\Iz$, $\Io$ & modified Bessel functions of the first kind, orders zero and one & \cref{sec:models} \\
+    $K$, $j$, $\pi_j$ & number of components, component index, mixture weight & \cref{sec:models} \\
+    $j'$ & second component index in a sum & \cref{app:estimation} \\
+    $m_j$, $S_j$ & mean (IND, HIER) and covariance of the linear part of component $j$ & \cref{sec:models} \\
+    $\mu_j$, $\kappa_j$ & von Mises parameters of component $j$ & \cref{sec:models} \\
+    $\alpha_j$, $B_j$ & intercept and $3\times2$ link matrix of CYL & \cref{sec:models} \\
+    $\Lch$, $k$, $\pi_{jk}$, $\mu_{jk}$, $\kappa_{jk}$ & sub-components per parent, their index, weights and von Mises parameters (HIER) & \cref{sec:models} \\
+    $\nu_j$, $\Gamma_j$ & mean and covariance of a GMM4 component & \cref{sec:models} \\
+    $q_1$, $q$ & free parameters per component and in total & \cref{sec:models} \\
+    $\alpha_{j,s}$, $B_{j,s}$, $S_{j,ss}$, \ldots & blocks for the start and the log-length & \cref{app:models} \\
+    $p_j(s,\theta)$ & density of component $j$ over start and direction & \cref{app:models} \\
+    $\bar\ell_j(s,\theta)$, $v_j$ & mean and variance of $\ell$ given $(s,\theta)$ in component $j$ & \cref{app:models} \\
+    $\omega_j(s,\theta)$ & weight of component $j$ given $(s,\theta)$ & \cref{app:models} \\
+    $\tilde m_j(s)$, $C_j$ & mean and covariance of the GMM4 end point given the start & \cref{app:models} \\
+    $N$, $n$, $u_n$ & passes in use, pass index, $u(\theta_n)$ & \cref{app:estimation} \\
+    $p_j(x)$ & density of component $j$ & \cref{app:estimation} \\
+    $\gamma_{nj}$, $N_j$ & responsibility of component $j$ for pass $n$; mass of component $j$ & \cref{app:estimation} \\
+    $\meanll$, $\meanll^{(t)}$, $t$ & mean log-likelihood, after iteration $t$ & \cref{sec:models}, \cref{app:estimation} \\
+    $\bar z_j$, $\bar u_j$ & weighted means of $z$ and $u$ in component $j$ & \cref{app:estimation} \\
+    $W^{zz}_j$, $W^{zu}_j$, $W^{uu}_j$ & weighted centered scatter sums & \cref{app:estimation} \\
+    $\eta$, $\varepsilon_S$, $\varepsilon_\pi$ & ridge, eigenvalue floor, weight floor & \cref{app:estimation} \\
+    $\Ivec_2$, $\Floor_{\varepsilon_S}$ & identity matrix; eigenvalue floor of a covariance & \cref{app:estimation} \\
+    $\Upsilon_j$, $\Rbar_j$ & resultant vector and mean resultant length & \cref{app:estimation} \\
+    $\vartrho(\kappa)$, $\kappa_{\min}$, $\kappa_{\max}$ & $\Io(\kappa)/\Iz(\kappa)$; bounds of $\kappa$ & \cref{app:estimation} \\
+    $\gamma_{nk\mid j}$, $\gamma_{njk}$, $N_{jk}$ & sub-component and leaf responsibilities, leaf mass (HIER) & \cref{app:estimation} \\
+    $\gamma^{(1)}_{nj}$ & frozen stage-one responsibilities of HIERI & \cref{app:estimation} \\
+    $\Dcyl$, $\lambda_{\mathrm{km}}$ & cylindrical distance and the weight of its direction term & \cref{app:estimation} \\
+    $S_{\mathrm{glob}}$, $\Rbar_{\mathrm{glob}}$ & covariance of $z$ and mean resultant length of $\theta$ on the subsample & \cref{app:estimation} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Notation, part two: scores and statistics.}
+  \label{tab:app_notation_scores}
+  \footnotesize
+  \begin{tabular}{@{}p{0.27\linewidth}p{0.47\linewidth}p{0.2\linewidth}@{}}
+    \toprule
+    Symbol & Meaning & Defined in \\
+    \midrule
+    $\Jsc$, $\Asc$, $\Dsc$, $\Lsc$, $\Fsc$ & joint score; location, direction and length parts; forecast score & \cref{sec:protocol} \\
+    $\feas$, $\Pfeas$ & feasible set of passes and its probability under a model & \cref{sec:protocol} \\
+    $\pB$, subscript $B$ & model conditioned on $\feas$; score under it ($\FB$, $\JB$, \ldots) & \cref{sec:protocol} \\
+    $G(s)$ & probability that a pass from $s$ ends in a feasible place & \cref{sec:protocol}, \cref{app:scores} \\
+    $H(s,\theta)$ & feasible share of the lengths in direction $\theta$ & \cref{app:scores} \\
+    $R$, $\Rmax(s,\theta)$ & length along a ray (m); distance from $s$ to the pitch edge along $\theta$ & \cref{app:scores} \\
+    $Q(s,\theta,R)$ & ray kernel: mass of the lengths from one meter to $R$ & \cref{app:scores} \\
+    $\Phi$ & standard normal distribution function & \cref{app:scores} \\
+    $i$, $\vartheta_i$ & index of a direction node; equally spaced nodes of $p(s)$ of CYL & \cref{app:scores} \\
+    $E$, $\theta_E$, $d_E$, $a$ & pitch edge, its outward normal direction, distance to it, distance along it to a corner & \cref{app:scores} \\
+    $\sigma$, $\psi$, $w$ & side of the normal, angle from the normal, panel variable & \cref{app:scores} \\
+    $w_{\mathrm{lo}}$, $w_{\mathrm{hi}}$, $\varsigma_i$, $\varpi_i$, $w_i$, $\theta_i$, $\xi_i$ & panel limits; Gauss--Legendre nodes and weights; nodes of a panel and their weights & \cref{app:scores} \\
+    $\chi_j$, $\beta_j$, $\Delta_j$, $\varphi_R$ & terms of the ray integral of GMM4 & \cref{app:scores} \\
+    $\hat P_{\feas}$ & Monte Carlo estimate of $\Pfeas$ & \cref{app:scores} \\
+    $\zeta_n$, $\delta_n$, $\bar\delta$ & per-pass value of a model, paired difference, its mean & \cref{sec:protocol} \\
+    $\match$, $\Lambda_{\match}$, $n_{\match}$ & a match, its sum of differences, its number of passes & \cref{app:scores} \\
+    $\bar\delta^{*}$, $\Nboot$ & bootstrap replicate; number of resamples & \cref{app:scores} \\
+    $\Delta$ & $\FB(\mathrm{CYL})-\FB(\mathrm{IND})$ on the test split, in the rule of H1 & \cref{sec:protocol} \\
+    \bottomrule
+  \end{tabular}
+\end{table}

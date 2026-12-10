@@ -1,0 +1,40 @@
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}\hspace{2\tabcolsep}}S[table-format=-1.4]@{\extracolsep{0pt}\hspace{2.5pt}}l@{\extracolsep{\fill}\hspace{2\tabcolsep}}S[table-format=-1.4]@{\extracolsep{0pt}\hspace{2.5pt}}l@{}}
+\toprule
+Model & \multicolumn{2}{@{}c@{\hspace{2\tabcolsep}}}{Model $-$ tool, test} & \multicolumn{2}{@{}c@{}}{Model $-$ tool, validation} \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\rlap{\emph{Zone transition matrix (\num{36672} cells): zone log-loss without team data; below 0 favors the model}}} \\
+CYL-32 & -0.0044 & [\num{-0.0084},\,\num{-0.00056}] & -0.0012 & [\num{-0.0051},\,\num{0.0027}] \\
+IND-48 & +0.0163 & [\num{0.0117},\,\num{0.0210}] & +0.0205 & [\num{0.0159},\,\num{0.0252}] \\
+GMM4-38 & -0.0035 & [\num{-0.0074},\,\num{0.00038}] & -0.0026 & [\num{-0.0064},\,\num{0.0013}] \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\rlap{\emph{Team's own matrix, $\nad=2$ matches (\num{36672} cells): zone log-loss; below 0 favors the model}}} \\
+CYL-32 & -0.0075 & [\num{-0.0116},\,\num{-0.0036}] & -0.0052 & [\num{-0.0091},\,\num{-0.0012}] \\
+IND-48 & +0.0123 & [\num{0.0075},\,\num{0.0173}] & +0.0167 & [\num{0.0121},\,\num{0.0215}] \\
+GMM4-38 & -0.0059 & [\num{-0.0101},\,\num{-0.0018}] & -0.0059 & [\num{-0.0098},\,\num{-0.0019}] \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\rlap{\emph{Team's own matrix, $\nad=20$ matches (\num{36672} cells): zone log-loss; below 0 favors the model}}} \\
+CYL-32 & -0.0102 & [\num{-0.0144},\,\num{-0.0061}] & -0.0077 & [\num{-0.0117},\,\num{-0.0035}] \\
+IND-48 & +0.0092 & [\num{0.0043},\,\num{0.0142}] & +0.0136 & [\num{0.0090},\,\num{0.0184}] \\
+GMM4-38 & -0.0082 & [\num{-0.0124},\,\num{-0.0040}] & -0.0085 & [\num{-0.0125},\,\num{-0.0045}] \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\rlap{\emph{Logistic regression (\num{4} numbers): completion log-loss, start only; below 0 favors the model}}} \\
+CYL-32 & -0.0202 & [\num{-0.0213},\,\num{-0.0191}] & -0.0208 & [\num{-0.0219},\,\num{-0.0196}] \\
+IND-48 & -0.0197 & [\num{-0.0209},\,\num{-0.0185}] & -0.0203 & [\num{-0.0215},\,\num{-0.0191}] \\
+GMM4-19 & -0.0192 & [\num{-0.0204},\,\num{-0.0181}] & -0.0196 & [\num{-0.0207},\,\num{-0.0184}] \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\rlap{\emph{Gradient boosting (\num{6644} numbers): completion log-loss, start only; below 0 favors the model}}} \\
+CYL-32 & +0.0011 & [\num{0.00093},\,\num{0.0014}] & +0.0011 & [\num{0.00085},\,\num{0.0013}] \\
+IND-48 & +0.0017 & [\num{0.0014},\,\num{0.0019}] & +0.0016 & [\num{0.0013},\,\num{0.0018}] \\
+GMM4-19 & +0.0021 & [\num{0.0018},\,\num{0.0025}] & +0.0022 & [\num{0.0019},\,\num{0.0025}] \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\rlap{\emph{Gradient boosting (\num{105834} numbers): completion log-loss, full input; below 0 favors the model}}} \\
+CYL-32 & +0.0096 & [\num{0.0088},\,\num{0.0104}] & +0.0095 & [\num{0.0086},\,\num{0.0104}] \\
+IND-48 & +0.0186 & [\num{0.0176},\,\num{0.0197}] & +0.0185 & [\num{0.0174},\,\num{0.0196}] \\
+GMM4-19 & +0.0131 & [\num{0.0119},\,\num{0.0142}] & +0.0156 & [\num{0.0144},\,\num{0.0168}] \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\rlap{\emph{Start-zone heat map (\num{192} numbers per player): retrieval top-$1$ rate; above 0 favors the model}}} \\
+CYL-32 & +0.0623 & [\num{0.0319},\,\num{0.0942}] & +0.1137 & [\num{0.0818},\,\num{0.1470}] \\
+IND-48 & +0.1247 & [\num{0.0914},\,\num{0.1579}] & +0.1318 & [\num{0.0985},\,\num{0.1664}] \\
+GMM4-38 & +0.1080 & [\num{0.0762},\,\num{0.1399}] & +0.1442 & [\num{0.1110},\,\num{0.1776}] \\
+\bottomrule
+\end{tabular*}

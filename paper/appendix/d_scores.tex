@@ -1,0 +1,118 @@
+\section{Scores and conditioning on the pitch}\label{app:scores}
+
+\paragraph{Score parts.}
+For IND, CYL, HIERF and HIERI, $\Asc=\log p(s)$,
+$\Dsc=\log p(s,\theta)-\log p(s)$ and $\Lsc=\Jsc-\log p(s,\theta)$, with $p(s,\theta)$ and
+$p(\ell\mid s,\theta)$ from \cref{eq:app_s_theta,eq:app_ell_mix}. For CYL,
+\begin{equation}\label{eq:app_ps}
+  p(s)=\int_{-\pi}^{\pi}p(s,\theta)\dd\theta\approx\frac{2\pi}{\num{720}}\sum_{i=0}^{\num{719}}
+  p(s,\vartheta_i),\qquad \vartheta_i=-\pi+\bigl(i+\tfrac{1}{2}\bigr)\frac{2\pi}{\num{720}},
+\end{equation}
+the periodic trapezoid rule shifted by half a step. For a smooth periodic function it
+converges very fast (see \citealp{trefethen2014trapezoidal}), and the shift keeps every node off the
+directions that run exactly along a pitch edge. The same nodes give $p(s)$ in $\Asc$, in
+$\Dsc$ and in $G(s)$ below. For each fitted model, doubling the nodes changes $\log p(s)$ by less than
+\num[print-unity-mantissa=false]{1e-6} on \num{2000} passes. For GMM4,
+$\Jsc=\log\sum_j\pi_j\Normal_4((s,e);\nu_j,\Gamma_j)+2\ell$, $\Asc=\log p(s)$ in closed form
+and $\Fsc=\Jsc-\Asc$.
+
+\paragraph{Feasible length in one direction.}
+Let $\Rmax(s,\theta)$ be the distance from $s$ to the pitch edge along $\theta$; the border
+belongs to the pitch, and $R$ denotes a length along the ray in meters. The ray kernel, the
+mass of the lengths from one meter to $R$, is
+\begin{equation}\label{eq:app_Q}
+  Q(s,\theta,R)=\int_{0}^{\log R}p(s,\ell,\theta)\dd\ell
+  =\sum_{j=1}^{K}\pi_j\,p_j(s,\theta)\Bigl[\Phi\Bigl(\frac{\log R-\bar\ell_j(s,\theta)}{\sqrt{v_j}}\Bigr)
+  -\Phi\Bigl(\frac{-\bar\ell_j(s,\theta)}{\sqrt{v_j}}\Bigr)\Bigr]_{+},
+\end{equation}
+with $\Phi$ the standard normal distribution function and $[\cdot]_+=\max(\cdot,0)$. The feasible
+share of the lengths in direction $\theta$ is $H(s,\theta)=Q(s,\theta,\Rmax)/p(s,\theta)$, and
+$H=0$ when $\Rmax\le1$.
+
+\paragraph{Feasible mass of a start.}
+\begin{equation}\label{eq:app_G}
+  G(s)=\int_{-\pi}^{\pi}p(\theta\mid s)\,H(s,\theta)\dd\theta
+  =\frac{1}{p(s)}\int_{-\pi}^{\pi}Q\bigl(s,\theta,\Rmax(s,\theta)\bigr)\dd\theta .
+\end{equation}
+For a start near a border the feasible mass changes with the direction faster than equally
+spaced nodes can follow, so $G(s)$ uses an edge-panel rule. The circle of directions is cut
+into \num{8} panels, one for each of the \num{4} pitch edges $E$ and each side $\sigma=\pm1$:
+$\theta=\theta_E+\sigma\psi$ with $\psi\in[0,\arctan(a/d_E)]$, where $\theta_E$ is the outward
+normal direction of edge $E$ ($0$ for $X=\num{105}$, $\pi/2$ for $Y=\num{68}$, $\pi$ for $X=0$
+and $-\pi/2$ for $Y=0$), $d_E$ the distance from $s$ to the edge, and $a$ the distance along
+the edge from the foot of $s$ to the corner on that side. On a panel the ray ends on edge $E$,
+so $\Rmax=d_E/\cos\psi$. The substitution $\psi=\arctan(\sinh w)$ gives $\Rmax=d_E\cosh w$
+and $\dd\psi=\dd w/\cosh w$ on $[w_{\mathrm{lo}},w_{\mathrm{hi}}]$, with
+$w_{\mathrm{hi}}=\operatorname{asinh}(a/d_E)$, $w_{\mathrm{lo}}=0$ if $d_E\ge1$ and
+$w_{\mathrm{lo}}=\operatorname{acosh}(1/d_E)$ if $d_E<1$; a panel with $d_E=0$ or
+$w_{\mathrm{lo}}\ge w_{\mathrm{hi}}$ contributes nothing. With Gauss--Legendre nodes
+$\varsigma_i\in(-1,1)$ and weights $\varpi_i$, $i=1,\ldots,\num{180}$,
+\begin{equation}\label{eq:app_panels}
+  w_i=w_{\mathrm{lo}}+\tfrac{1}{2}(w_{\mathrm{hi}}-w_{\mathrm{lo}})(\varsigma_i+1),\quad
+  \theta_i=\theta_E+\sigma\arctan(\sinh w_i),\quad
+  \xi_i=\tfrac{1}{2}(w_{\mathrm{hi}}-w_{\mathrm{lo}})\frac{\varpi_i}{\cosh w_i},
+\end{equation}
+and $G(s)\approx p(s)^{-1}\sum_{\text{panels}}\sum_{i}\xi_i\,Q(s,\theta_i,d_E\cosh w_i)$, so
+\num{1440} directions per start. The panels cut the directions at the four corners, and in
+the variable $w$ the ray length grows smoothly, also for a start on the border.
+
+\paragraph{Ray integral of GMM4.}
+With $\tilde m_j(s)$ and $C_j$ from \cref{eq:app_gmm4_cond}, $u=u(\theta)$,
+$\chi_j=u^{\top}C_j^{-1}u$, $\beta_j=u^{\top}C_j^{-1}(\tilde m_j(s)-s)/\sqrt{\chi_j}$,
+$\Delta_j=(s-\tilde m_j(s))^{\top}C_j^{-1}(s-\tilde m_j(s))-\beta_j^{2}$ and
+$\varphi_R=R\sqrt{\chi_j}-\beta_j$, the mass along the ray is exact:
+\begin{equation}\label{eq:app_gmm4_ray}
+  \int_{1}^{R}\Normal\bigl(s+r u;\tilde m_j(s),C_j\bigr)\,r\dd r=
+  \frac{\exp(-\Delta_j/2)}{2\pi\lvert C_j\rvert^{1/2}\chi_j}
+  \Bigl[\exp(-\varphi_1^{2}/2)-\exp(-\varphi_R^{2}/2)
+  +\beta_j\sqrt{2\pi}\bigl(\Phi(\varphi_R)-\Phi(\varphi_1)\bigr)\Bigr],
+\end{equation}
+and $Q(s,\theta,R)=\sum_j\pi_j\Normal(s;\nu_{j,s},\Gamma_{j,ss})$ times this integral. $G(s)$
+of GMM4 uses the same panel nodes. A two-dimensional Cartesian quadrature checks the formula in
+the tests.
+
+\paragraph{Total feasible mass and conditioned scores.}
+$\Pfeas$ is estimated by Monte Carlo with \num{5000000} draws from the model in blocks of
+\num{250000}: $\hat P_{\feas}$ is the share of feasible draws, with standard error
+$\sqrt{\hat P_{\feas}(1-\hat P_{\feas})/\num{5000000}}$, and a grid quadrature over $s$ checks it
+in the tests. For a pass in $\feas$,
+\begin{equation}\label{eq:app_condscores}
+  A_B=\Asc+\log G(s)-\log\Pfeas,\quad D_B=\Dsc+\log H(s,\theta)-\log G(s),\quad
+  L_B=\Lsc-\log H(s,\theta),
+\end{equation}
+so $\FB=D_B+L_B=\Fsc-\log G(s)$ and $\JB=A_B+D_B+L_B=\Jsc-\log\Pfeas$. $\FB$ does not need
+$\Pfeas$. For GMM4 we computed only $\JB$, $A_B$ and $\FB$. Inside a component, its direction
+given the start follows a projected normal law \citep{presnell1998projected}, whose density is
+\cref{eq:app_gmm4_ray} with the integral taken from $r=0$ to $\infty$, so $D_B$ and $L_B$ of
+GMM4 exist but were not computed. The feasibility test of a single pass
+allows a slack of \num[print-unity-mantissa=false]{1e-9} m. After the clip and the length
+filter every real pass is feasible, so no pass is dropped from a conditioned score.
+
+\paragraph{Paired match bootstrap.}
+For each match $\match$ let $\Lambda_{\match}=\sum_{n\in\match}\delta_n$ and $n_{\match}$ its
+number of passes. One resample draws, inside each competition, as many matches as the
+competition has, with replacement, and gives the replicate
+\begin{equation}\label{eq:app_boot}
+  \bar\delta^{*}=\frac{\sum_{\match\in\text{draw}}\Lambda_{\match}}{\sum_{\match\in\text{draw}}n_{\match}} .
+\end{equation}
+With $\Nboot=\num{5000}$ resamples, the \num{95}\% interval runs from the \num{2.5}\% to the
+\num{97.5}\% quantile of the replicates. The seed is fixed per split and per task, so all
+comparisons of one task on one split use the same drawn matches. A ratio is used because matches differ in size.
+
+\paragraph{Probability outside the pitch.}
+The leak of a model is $1-\Pfeas$, and its leak given the start is the mean of $1-G(s_n)$ over
+the held-out passes (\cref{tab:app_offpitch}). Every fitted model puts some probability outside
+the pitch, and less of it as the model grows: from B1 to B4, \num{13.1}\% to \num{5.1}\% of the
+whole density for IND, \num{12.1}\% to \num{3.9}\% for CYL and \num{9.9}\% to \num{3.3}\% for
+GMM4. This is why all scores are conditioned on the pitch. The order of the families is a
+description, not a tested difference.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Probability outside the pitch of each main model, with its number of free parameters
+    $q$: the Monte Carlo estimate of the joint probability $1-\Pfeas$ with its standard error,
+    and the mean over the test passes of $1-G(s)$, the probability outside the pitch given the
+    start.}
+  \label{tab:app_offpitch}
+  \tabfile{tab_app_offpitch}
+\end{table}

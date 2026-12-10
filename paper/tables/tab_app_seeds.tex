@@ -1,0 +1,36 @@
+\begin{tabular}{@{}l@{\hspace{7pt}}l@{\hspace{7pt}}S[table-format=-1.5]@{\hspace{7pt}}S[table-format=-1.6]@{\hspace{7pt}}S[table-format=1]@{\hspace{7pt}}S[table-format=1]@{\hspace{7pt}}S[table-format=-1.5]@{\hspace{5pt}}l@{}}
+\toprule
+ &  & \multicolumn{4}{@{}c@{\hspace{7pt}}}{Gap over the nine pairs} & \multicolumn{2}{@{}c@{}}{Main pair} \\
+\cmidrule(lr){3-6}
+\cmidrule(l){7-8}
+Budget & Input & \multicolumn{1}{@{}c@{\hspace{7pt}}}{Smallest} & \multicolumn{1}{@{}c@{\hspace{7pt}}}{Largest} & \multicolumn{1}{@{}c@{\hspace{7pt}}}{$<0$} & \multicolumn{1}{@{}c@{\hspace{7pt}}}{$>0$} & \multicolumn{2}{@{}c@{}}{Gap with interval} \\
+\midrule
+\multicolumn{8}{@{}l@{}}{\emph{Test}: \CYL $-$ \IND (nats per pass)} \\
+B1 & full input & -0.0177 & -0.0112 & 9 & 0 & -0.0176 & [\num{-0.0192},\,\num{-0.0161}] \\
+ & start + direction & -0.0151 & -0.0095 & 9 & 0 & -0.0151 & [\num{-0.0163},\,\num{-0.0139}] \\
+ & start only & -0.0083 & -0.0052 & 9 & 0 & -0.0082 & [\num{-0.0092},\,\num{-0.0072}] \\
+B2 & full input & +0.0021 & +0.0036 & 0 & 9 & +0.0033 & [\num{0.0019},\,\num{0.0048}] \\
+ & start + direction & +0.0027 & +0.0042 & 0 & 9 & +0.0042 & [\num{0.0033},\,\num{0.0052}] \\
+ & start only & +0.0040 & +0.0043 & 0 & 9 & +0.0041 & [\num{0.0036},\,\num{0.0046}] \\
+B3 & full input & -0.0083 & -0.0024 & 9 & 0 & -0.0034 & [\num{-0.0043},\,\num{-0.0024}] \\
+ & start + direction & -0.0030 & -0.00052 & 9 & 0 & -0.00052 & [\num{-0.0012},\,\num{0.00013}] \\
+ & start only & -0.00071 & +0.00021 & 6 & 3 & +0.00011 & [\num{-0.00014},\,\num{0.00035}] \\
+B4 & full input & -0.0096 & -0.0072 & 9 & 0 & -0.0090 & [\num{-0.0099},\,\num{-0.0081}] \\
+ & start + direction & -0.0032 & -0.0018 & 9 & 0 & -0.0031 & [\num{-0.0037},\,\num{-0.0024}] \\
+ & start only & -0.00053 & -0.00015 & 9 & 0 & -0.00053 & [\num{-0.00079},\,\num{-0.00027}] \\
+\midrule
+\multicolumn{8}{@{}l@{}}{\emph{Validation}: \CYL $-$ \IND (nats per pass)} \\
+B1 & full input & -0.0184 & -0.0120 & 9 & 0 & -0.0184 & [\num{-0.0200},\,\num{-0.0167}] \\
+ & start + direction & -0.0149 & -0.0092 & 9 & 0 & -0.0148 & [\num{-0.0160},\,\num{-0.0137}] \\
+ & start only & -0.0086 & -0.0054 & 9 & 0 & -0.0086 & [\num{-0.0095},\,\num{-0.0077}] \\
+B2 & full input & +0.00057 & +0.0025 & 0 & 9 & +0.0018 & [\num{0.00046},\,\num{0.0031}] \\
+ & start + direction & +0.0015 & +0.0029 & 0 & 9 & +0.0029 & [\num{0.0020},\,\num{0.0038}] \\
+ & start only & +0.0034 & +0.0039 & 0 & 9 & +0.0034 & [\num{0.0030},\,\num{0.0039}] \\
+B3 & full input & -0.0090 & -0.0034 & 9 & 0 & -0.0038 & [\num{-0.0048},\,\num{-0.0029}] \\
+ & start + direction & -0.0030 & -0.00031 & 9 & 0 & -0.00031 & [\num{-0.00089},\,\num{0.00029}] \\
+ & start only & -0.00050 & +0.00064 & 5 & 4 & +0.00038 & [\num{0.00012},\,\num{0.00063}] \\
+B4 & full input & -0.0090 & -0.0065 & 9 & 0 & -0.0090 & [\num{-0.0099},\,\num{-0.0080}] \\
+ & start + direction & -0.0032 & -0.0019 & 9 & 0 & -0.0030 & [\num{-0.0036},\,\num{-0.0024}] \\
+ & start only & -0.00050 & -0.000037 & 9 & 0 & -0.00050 & [\num{-0.00074},\,\num{-0.00026}] \\
+\bottomrule
+\end{tabular}

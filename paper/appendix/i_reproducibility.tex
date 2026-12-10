@@ -1,0 +1,51 @@
+\section{Reproducibility details}\label{app:repro}
+
+\paragraph{Hardware and software.}
+All computations ran on the CPU of one MacBook Air with an Apple~M4 chip. The code is a Python package with a lock file that pins every
+dependency; the result files record Python 3.12.13, NumPy 2.5.5 \citep{harris2020numpy}, pandas 3.1.1 and
+Matplotlib 3.11.2, and the lock file pins SciPy 1.18.1 \citep{virtanen2020scipy}, scikit-learn 1.9.1 and pyarrow 26.0.1.
+
+\paragraph{Seeds.}
+Every random stream comes from the master seed \num[group-digits=none]{20261115}. A stream has
+a name and integer keys (for example the number of components and the run), and its seed
+sequence depends only on the master seed, the name and the keys, not on how many other streams
+exist or on the order in which they are made. The score files record the master seed, the
+configuration and the commit of the code; the forecast score files of the test split and the external competitions were made
+with no uncommitted change to a tracked file, and those of the validation split record that a
+tracked file had such a change (the other result files are described below).
+
+\paragraph{Run times.}
+A single main fit took between about \num{21} seconds (IND-4) and \num{9223} seconds, about
+\num{2.6} hours (GMM4-38), of wall time; \cref{tab:app_fits} gives the time of each fit.
+
+\paragraph{What can be run again.}
+The repository holds the code, the configurations, the fitted parameters of every model and all
+tables and figures. A reader can download the data from the pinned commit, build the table of
+passes, fit the models again, score them on the validation split, and build every validation
+table and figure; these steps write to the same result files, so a difference to the committed
+files shows at once. The per-pass files are not in the repository, because the data license
+does not allow redistribution, so there is no single command that rebuilds everything.
+
+\paragraph{Test results.}
+The test split and the external competitions were scored after the models were frozen. Each
+analysis scored them only in its own final step, after a commit of its code, and each scoring
+step is logged (\cref{app:plan}). The final steps are not meant to run again, and they refuse a
+read that is already in the log. Reads outside the scoring steps are not in the log:
+descriptive checks of the data before any model existed, and the checks of the test tables,
+which recomputed table values from saved test outputs, once read the end zones of the sampled
+test passes, and once read the test passes to recompute some forecasts from the model parameters
+and to rebuild the tables by outcome and by player; no choice was changed after them. The committed test tables are the record of the test results.
+
+\paragraph{Provenance of the result files.}
+Where a result file records the state of the work tree, the outputs of the test and external
+steps record a clean tree, except the summary record of the last completion test step
+(commit abdb4da) and the tables and figures of the completion task built from it, which record
+an uncommitted change to a tracked file; the per-model scores of that step record a clean
+tree. The records do not say which file, and no code changed between that commit and the one
+before it. Among the outputs of training and validation steps,
+these record an uncommitted change, untracked code or both: the main model fits, the fits of
+the controls and the validation scores, which record the commit before the one that added the
+code of the main experiment (1f4045a); the fitted models and the tables of the simulation;
+and the fits and
+validation outputs of the completion task, the team forecasts, the player retrieval and the
+post hoc analyses.

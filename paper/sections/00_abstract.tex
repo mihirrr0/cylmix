@@ -1,0 +1,22 @@
+\begin{abstract}
+How should a mixture forecasting where soccer passes end spend a fixed parameter budget? We
+fitted five families at four matched budgets to one season's open-play passes in four leagues
+and scored end points by pitch-conditioned log density on \num{229} later matches
+(match-bootstrap intervals). In the pre-specified test, CYL (direction linked to start and
+length within components) outperforms IND (more components, independent direction) at every
+budget, by \num{0.0094} to \num{0.0375} nats per pass; three of eight external intervals
+contain zero; the smallest-budget gain depends on the IND fit. Pitch conditioning removes
+\num{35}\% to \num{67}\% of the unconditioned gain, because IND puts more probability off the
+pitch. Post hoc paired comparisons favor a Gaussian mixture on start and end coordinates
+(GMM4) over CYL at the three smaller budgets and on both external sets; at the largest budget
+CYL leads on test, not on validation or in the joint score. Zone calibration errors (levels, no
+intervals) are lower for CYL than IND at every budget, for GMM4 than CYL at the three smaller
+budgets, and lowest for training zone shares that ignore the start. In five analyst tasks
+(descriptive), the gain over IND reaches zone log-loss and, not at every budget, pass
+completion, not predicted endpoint value, team scouting or player retrieval (CYL worse at three
+of four budgets on test, two on validation). Without team data, only the largest CYL and GMM4
+are level with a zone transition matrix of about \num{64} cells per mixture parameter; gradient
+boosting classifies completion best.
+\end{abstract}
+\noindent\textbf{Keywords:} mixture models; matched parameter budgets; proper scoring rules;
+conditional density forecasting; soccer analytics; pass destination

@@ -1,0 +1,241 @@
+\section{Further forecast results}\label{app:forecast}
+
+This appendix gives the full forecast tables behind \cref{sec:forecast}. A difference is (first
+model) $-$ (second model) at the same budget, in nats per pass; above zero favors the first
+model. Unless marked, an interval is a \num{95}\% paired percentile bootstrap interval over
+matches inside each competition with \num{5000} resamples, on the test split (\num{201434}
+passes, \num{229} matches) or the validation split (\num{195853} passes, \num{227} matches).
+
+\subsection{Validation split and all score parts}\label{app:forecast_val}
+
+\Cref{tab:app_forecast_val} gives the difference to \IND in every score and score part by
+budget and family on validation, and \cref{fig:app_parts} shows \CYL $-$ \IND in every part at all budgets on both
+splits. In $\FB$, every family $-$ \IND interval lies on the same side of zero on validation as
+on test. Over all score parts, three cells differ between the splits: the length part $L_B$ of
+CYL-4, whose interval contains zero on test and lies below zero on validation, and the location
+part $A_B$ of HIERI-8 and HIERI-32, above zero on test and containing zero on validation.
+Validation was used during development (\cref{sec:protocol}), so this agreement shows stability
+across matches, not an independent test.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Differences to \IND in all scores by budget and family on the validation split.
+    Every $\FB$ difference lies on the same side of zero as on test (\cref{tab:forecast}).}
+  \label{tab:app_forecast_val}
+  \begin{threeparttable}
+    \tabfile{tab_app_forecast_val}
+    \begin{tablenotes}\footnotesize
+    \item Family $-$ \IND at the same budget (column) in $\JB$, $A_B$, $D_B$, $L_B$ and $\FB$
+      (rows), nats per pass, on the validation split (\num{195853} passes, \num{227} matches),
+      with its \num{95}\% paired percentile bootstrap interval over matches inside each
+      competition (\num{5000} resamples); above zero favors the family. Lower block: \GMMfour
+      $-$ \IND in $\JB$, $A_B$ and $\FB$; \GMMfour has no split of $\FB$ into direction and
+      length. No levels are shown. Models as in \cref{fig:forecast}. Data: StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \figfile{fig_app_parts}
+  \caption{\CYL $-$ \IND in every score part by budget, on test and validation. The direction
+    part favors \CYL at every budget and the length part at B2 to B4, while the location part
+    favors \IND at every budget. (a)~Location $A_B$, (b)~direction $D_B$, (c)~length
+    $L_B$, (d)~joint $\JB=A_B+D_B+L_B$ and (e)~forecast $\FB=D_B+L_B$, in nats per pass; above
+    zero favors \CYL. Each panel has its own y scale; filled markers show the test split and
+    hollow markers the validation split.
+    Test: \num{201434} passes, \num{229} matches; validation: \num{195853} passes, \num{227}
+    matches. Intervals: \num{95}\%, paired percentile bootstrap over matches inside each
+    competition, \num{5000} resamples. Models: CYL-4, CYL-8, CYL-16, CYL-32 against IND-6,
+    IND-12, IND-24, IND-48. Data: StatsBomb.}
+  \label{fig:app_parts}
+\end{figure}
+
+\subsection{Planned contrasts and the post hoc comparison with GMM4}\label{app:forecast_gmm4}
+
+\Cref{tab:app_cyl_gmm4} gives the post hoc paired differences \CYL $-$ \GMMfour in $\FB$ and
+$\JB$ on test, validation and both external competitions. On test, \CYL $-$ \IND is
+\num{+0.0191}, \num{+0.0094}, \num{+0.0375} and \num{+0.0260} at B1 to B4, and \GMMfour $-$
+\IND is \num{+0.0283}, \num{+0.0407}, \num{+0.0453} and \num{+0.0226}; both contrasts were
+planned. Their difference, \num{-0.0092}, \num{-0.0313}, \num{-0.0077} and \num{+0.0033},
+equals the post hoc paired mean of \CYL $-$ \GMMfour at each budget, because all models are
+scored on the same passes. What is post hoc is the paired interval, which needs the per-pass
+differences, and its wording. \GMMfour has about \num{4.2}\% more free parameters than the
+budget at B1 and B2 and about \num{1}\% fewer at B3 and B4 (\cref{fig:forecast}); the sign of
+\CYL $-$ \GMMfour does not follow this pattern.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Post hoc paired comparison of \CYL with \GMMfour. \GMMfour is ahead in $\FB$ at B1
+    to B3 on every set and at B4 on both external competitions. At B4, \CYL is ahead in $\FB$
+    on test, but its validation interval contains zero; in $\JB$ at B4 the test interval
+    contains zero and \GMMfour is ahead on validation.}
+  \label{tab:app_cyl_gmm4}
+  \begin{threeparttable}
+    \tabfile{tab_app_cyl_gmm4}
+    \begin{tablenotes}\footnotesize
+    \item Post hoc: the paired table and its wording were fixed after the test results were
+      known. \CYL $-$ \GMMfour at the same budget in $\FB$ and $\JB$, nats per pass; above zero
+      favors \CYL. Brackets: \num{95}\% paired percentile bootstrap interval over matches
+      inside each competition, \num{5000} resamples. Test: \num{201434} passes, \num{229}
+      matches; validation: \num{195853} passes, \num{227} matches; Bundesliga: \num{26735}
+      passes, \num{34} matches; World Cup: \num{57369} passes, \num{64} matches. World Cup
+      coordinates are recorded on a coarser grid than those of the leagues (\cref{sec:data}).
+      Models as in \cref{fig:forecast}. Data: StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{External competitions}\label{app:forecast_external}
+
+\Cref{tab:app_external} gives $\FB$ and $\JB$ by budget and family on the two external
+competitions, which were never used for fitting. The interval of \CYL $-$ \IND contains zero in three of eight
+$\FB$ cells (\cref{sec:forecast_external}), and \GMMfour $-$ \IND lies above zero in all eight.
+\HIERF and \HIERI lie above \IND at B1 and below it at B2 to B4, except in two Bundesliga cells
+whose intervals contain zero (\HIERI at B1, \HIERF at B3). No validation split exists for these
+sets, and they were scored for $\FB$ and $\JB$ only.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Forecast scores on the two external competitions. \CYL $-$ \IND in $\FB$ is above
+    zero at B3 and B4 on both sets, and its interval contains zero in three of eight cells.}
+  \label{tab:app_external}
+  \begin{threeparttable}
+    \tabfile{tab_app_external}
+    \begin{tablenotes}\footnotesize
+    \item Mean $\FB$ and $\JB$ of each model in nats per pass (higher is better), and (model
+      of the row) $-$ \IND at the same budget (\IND has no row) with its \num{95}\% paired percentile bootstrap interval
+      over matches (\num{5000} resamples); above zero favors the model of the row.
+      Bundesliga: \num{26735} passes, \num{34} matches; World Cup: \num{57369}
+      passes, \num{64} matches; no model was fitted on these competitions. World Cup
+      coordinates are recorded on a coarser grid than those of the leagues
+      (\cref{sec:data}). Models as in
+      \cref{fig:forecast}. Data: StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Equal number of components}\label{app:forecast_equal_k}
+
+\Cref{tab:app_equal_k} compares CYL-$K$ with IND-$K$ for the four numbers of components of
+\CYL. Here \CYL has about \num{1.5} times as many free parameters as \IND, so the table is not
+the test of the hypothesis; it shows what the link adds to a component. \CYL $-$ \IND in $\FB$
+lies above zero for every $K$ on both splits, and so does the location part $A_B$, which at an
+equal budget favors \IND (\cref{sec:forecast_parts}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{\CYL against \IND at an equal number of components. \CYL is ahead in $\FB$ and in
+    the location part for every $K$, but it has about \num{1.5} times as many free
+    parameters, so this is not the comparison at an equal budget.}
+  \label{tab:app_equal_k}
+  \begin{threeparttable}
+    \tabfile{tab_app_equal_k}
+    \begin{tablenotes}\footnotesize
+    \item $q$: free parameters. CYL-$K$ $-$ IND-$K$ in $\FB$ and in the location part $A_B$,
+      nats per pass; above zero favors \CYL. Brackets: \num{95}\%
+      paired percentile bootstrap interval over matches inside each competition, \num{5000}
+      resamples. Test: \num{201434} passes, \num{229} matches; validation: \num{195853}
+      passes, \num{227} matches. Data: StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Raw scores}\label{app:forecast_raw}
+
+\Cref{tab:app_raw} gives the same differences to \IND for the raw scores, without the
+conditioning on the pitch. On test, the raw gain of \CYL over \IND in $F$ is \num{+0.0524}, \num{+0.0285},
+\num{+0.0594} and \num{+0.0402} at B1 to B4, against the $\FB$ gains of
+\cref{app:forecast_gmm4}. With $\bar\delta_{\FB}$ and $\bar\delta_{F}$ the \CYL $-$ \IND mean
+differences in $\FB$ and $F$, the conditioning thus removes the share
+$1-\bar\delta_{\FB}/\bar\delta_{F}$ of the raw gain: \num{63.6}\%, \num{67.0}\%, \num{36.8}\% and
+\num{35.5}\% at B1 to B4. These shares come from point estimates and have no interval. The raw differences
+are not a result: part of them comes from probability that the models put outside the pitch
+(\cref{tab:app_offpitch}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{Differences to \IND in the raw scores, without the conditioning on the pitch, on
+    test. In point estimates the raw gain of \CYL over \IND is larger than the conditioned
+    gain at every budget; part of the difference is probability that the models put outside
+    the pitch.}
+  \label{tab:app_raw}
+  \begin{threeparttable}
+    \tabfile{tab_app_raw}
+    \begin{tablenotes}\footnotesize
+    \item Family $-$ \IND at the same budget (column) in the raw scores $J$, $A$, $D$, $L$ and
+      $F$ (rows) on all test passes, in nats per pass, with its \num{95}\% paired percentile
+      bootstrap interval over matches inside each competition (\num{5000} resamples); above
+      zero favors the family. Lower block: \GMMfour $-$ \IND in $J$, $A$ and $F$. No levels
+      are shown. Test: \num{201434}
+      passes, \num{229} matches. Models as in \cref{fig:forecast}. Data: StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Scores per competition}\label{app:forecast_league}
+
+\Cref{tab:app_per_league} gives \CYL $-$ \IND in $\FB$ per training competition and budget.
+All \num{16} test intervals and all \num{16} validation intervals lie above zero. Each
+competition has \num{56} to \num{58} matches per split, so these intervals are wider than those
+of the pooled splits.
+
+\begin{table}[tbp]
+  \centering
+  \caption{\CYL $-$ \IND in $\FB$ per training competition. Every interval lies above zero, on
+    test and on validation.}
+  \label{tab:app_per_league}
+  \begin{threeparttable}
+    \tabfile{tab_app_per_league}
+    \begin{tablenotes}\footnotesize
+    \item CYL-4 $-$ IND-6, CYL-8 $-$ IND-12, CYL-16 $-$ IND-24 and CYL-32 $-$ IND-48 in nats
+      per pass; above zero favors \CYL. Brackets: \num{95}\% paired percentile bootstrap
+      interval over the matches of the competition, \num{5000} resamples. Test: \num{201434}
+      passes, \num{229} matches; validation: \num{195853} passes, \num{227} matches. Data:
+      StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Seed replicates of the forecast}\label{app:forecast_seeds}
+
+\Cref{tab:app_seed_forecast} gives \CYL $-$ \IND in $\FB$ on validation for the four pairings of
+a first and a second fit of each model. The second fits use another random stream for the
+starts of the fit; the main results use the first fits, fixed in advance. The table has no
+interval: it shows how much of a difference can come from the start of the fits alone, which
+the match bootstrap does not cover. The four values span \num{0.0162} at B1, \num{0.0024} at
+B2, \num{0.0016} at B3 and \num{0.0020} at B4. At B1 the second fit of IND-6 forecasts better
+than the first although its training log-likelihood is lower (\cref{sec:forecast_fit}); the
+three final runs of the first IND-6 fit spread by \num{0.0117} in training log-likelihood, the
+most of all main fits (\cref{tab:app_fits}). \GMMfour, \HIERF and \HIERI were not refitted, and
+no second fit was scored on test. Each main fit keeps, as planned, the final run with the highest
+training log-likelihood (\cref{sec:models_estimation}); a choice by validation $\FB$ was not
+tried. The bootstrap resamples matches, not teams (\cref{sec:protocol_intervals}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{Seed replicates of the forecast (validation; no interval). At B2 to B4 the four
+    values of \CYL $-$ \IND span at most \num{0.0024} nats per pass; at B1 they span
+    \num{0.0162}.}
+  \label{tab:app_seed_forecast}
+  \begin{threeparttable}
+    \tabfile{tab_app_seed_forecast}
+    \begin{tablenotes}\footnotesize
+    \item \CYL $-$ \IND in $\FB$, nats per pass, on the validation split (\num{195853}
+      passes, \num{227} matches), for the four pairings of the first (main) and the second
+      fit of each model, and the range of the four values; above zero favors \CYL. No
+      interval was computed. \GMMfour was not refitted. Data: StatsBomb.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Reading the size of the gains}\label{app:forecast_reading}
+
+On test, the $\FB$ of \IND is \num{-2.5004}, \num{-2.4374}, \num{-2.3786} and \num{-2.3217} at
+B1 to B4. Each step to the next budget, which about doubles the number of free parameters,
+thus gains \IND \num{0.0630}, \num{0.0588} and \num{0.0569} nats per pass. The \CYL $-$ \IND
+gain at B1, B2 and B3 (\cref{app:forecast_gmm4}) is \num{30}\%, \num{16}\% and \num{66}\% of
+the gain from the next step. A mean difference $\bar\delta$ in $\FB$ means that the geometric
+mean, over the observed passes, of the ratio of the two forecast densities at the observed end
+points is $\exp(\bar\delta)$; for the \CYL $-$ \IND gains of B1 to B4 this ratio is \num{1.019},
+\num{1.009}, \num{1.038} and \num{1.026}.

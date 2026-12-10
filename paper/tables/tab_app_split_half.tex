@@ -1,0 +1,20 @@
+\begin{tabular}{@{}lS[table-format=2]S[table-format=1.4]S[table-format=1.4]S[table-format=1.4]S[table-format=1.4]@{}}
+\toprule
+ &  & \multicolumn{2}{c}{Correlation of the halves} & \multicolumn{2}{c@{}}{Spearman-Brown} \\
+\cmidrule(lr){3-4}
+\cmidrule(l){5-6}
+Scores & \multicolumn{1}{c}{Players} & \multicolumn{1}{c}{Pearson} & \multicolumn{1}{c}{Spearman} & \multicolumn{1}{c}{Pearson} & \multicolumn{1}{c@{}}{Spearman} \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Test}} \\
+CYL-16 & 83 & 0.2973 & 0.2966 & 0.4583 & 0.4575 \\
+IND-24 & 83 & 0.2885 & 0.2831 & 0.4479 & 0.4413 \\
+Gradient boosting & 83 & 0.2566 & 0.2770 & 0.4084 & 0.4338 \\
+CYL-16 with boosting & 83 &  & 0.9690 &  &  \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Validation}} \\
+CYL-16 & 71 & 0.4100 & 0.4700 & 0.5815 & 0.6394 \\
+IND-24 & 71 & 0.3912 & 0.4603 & 0.5624 & 0.6304 \\
+Gradient boosting & 71 & 0.4646 & 0.4943 & 0.6344 & 0.6616 \\
+CYL-16 with boosting & 71 &  & 0.9670 &  &  \\
+\bottomrule
+\end{tabular}
