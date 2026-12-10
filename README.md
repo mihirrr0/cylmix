@@ -454,8 +454,8 @@ and the heat map has 13.4%.
 ## Labels in the code
 
 Comments, docstrings and some file names point to a design document ("SPEC") that was
-written before the code and later changed by numbered amendments. The document is not part
-of this repository. This key is enough to follow the comments.
+written before the code and later changed by numbered amendments. A copy of its last
+version is in `docs/analysis_plan.md`. This key is enough to follow the comments.
 
 | Label | Meaning |
 |---|---|

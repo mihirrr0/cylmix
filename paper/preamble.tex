@@ -1,7 +1,7 @@
 % Switches: a driver may preset them before this file is read.
 \expandafter\ifx\csname iflinenumbers\endcsname\relax
   \expandafter\newif\csname iflinenumbers\endcsname
-  \csname linenumberstrue\endcsname
+  \csname linenumbersfalse\endcsname
 \fi
 \expandafter\ifx\csname ifnofigures\endcsname\relax
   \expandafter\newif\csname ifnofigures\endcsname
@@ -27,7 +27,7 @@
 \usepackage[colorlinks=true,linkcolor=blue!40!black,citecolor=green!30!black,urlcolor=blue!40!black]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
 
-\graphicspath{{figures/}{paper/figures/}}
+\graphicspath{{figures/}{paper/figures/}{logos/}{paper/logos/}}
 
 % Float placement: large floats share a page with text; a float page must be well filled.
 \renewcommand{\topfraction}{0.85}
